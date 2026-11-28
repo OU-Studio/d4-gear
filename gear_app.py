@@ -1,0 +1,79 @@
+"""Joins the saved builds to the scanner and the panel's editing windows."""
+import gear_dialogs as dialogs
+import gear_library as library
+
+
+class App:
+    def __init__(self, root, store, tracker, seen_stats=(), seen_uniques=None):
+        self.root, self.library, self.tracker = root, store, tracker
+        self.seen_stats, self.seen_uniques = set(seen_stats), seen_uniques or {}
+        self.panel = None
+        self.dialog = None
+        self.skills = None
+        self.watcher = None
+
+    def known(self):
+        """Everything the editor can offer: stats, and uniques per slot type."""
+        stats, uniques = self.library.known()
+        stats |= self.seen_stats | set(dialogs.COMMON_STATS)
+        for kind, names in self.seen_uniques.items():
+            have = uniques.setdefault(kind, set())
+            lower = {n.casefold() for n in have}
+            have |= {n for n in names if n.casefold() not in lower}
+        return stats, uniques
+
+    def reload(self):
+        """Score against the build and version now chosen."""
+        self.tracker.use(self.library.active_build(), self.library.other_builds(),
+                         self.library.levelling, self.library.core_stat())
+        if self.skills:
+            self.skills.use(self.library.active_skills())
+        if self.watcher:
+            folder = self.tree_folder()
+            if self.watcher.map.folder != folder:
+                self.watcher.closed()
+                self.watcher.map = self.tree_map()
+
+    def tree_folder(self):
+        """Each class has its own skill tree map."""
+        name = (self.library.plan.get("class") or "").strip().lower() or "unknown-class"
+        return self.library.folder / "skill trees" / name
+
+    def tree_map(self):
+        import gear_treemap
+        return gear_treemap.TreeMap(self.tree_folder())
+        self.panel.refresh()
+
+    def toggle_levelling(self):
+        self.library.set_levelling(not self.library.levelling)
+        self.reload()
+
+    # Called by the panel ---------------------------------------------------
+    def edit_slot(self, slot):
+        dialogs.SlotDialog(self, slot)
+
+    def import_build(self):
+        dialogs.ImportDialog(self)
+
+    def builds(self):
+        dialogs.BuildsDialog(self)
+
+    def use_version(self, ident):
+        if self.dialog:
+            self.dialog.close()
+        self.library.plan["active"] = ident
+        self.library.save()
+        self.reload()
+
+    def add_version(self):
+        library.add_version(self.library.plan, "New version")
+        self.library.save()
+        self.reload()
+        dialogs.VersionDialog(self, "New version")
+
+    def edit_version(self):
+        dialogs.VersionDialog(self)
+
+    def close_dialog(self):
+        if self.dialog:
+            self.dialog.close()

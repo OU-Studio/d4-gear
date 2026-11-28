@@ -1,0 +1,813 @@
+[2026-11-28 10:28:02.716] [speech] 3.2.4.74043
+[2026-11-28 10:28:02.716] [speech] prod.actual.battle.net
+[2026-11-28 10:28:03.279] [speech] QUEUED FOR LOGIN - AUTHENTICATION PENDING...
+[2026-11-28 10:28:03.746] [speech] LOGGING INTO BATTLE.NET...
+[2026-11-28 10:28:04.411] [speech] LOGGING INTO BATTLE.NET...
+[2026-11-28 10:28:04.644] [speech] CONNECTING TO DIABLO IV SERVICES...
+[2026-11-28 10:28:07.978] [speech] QUEUED...
+[2026-11-28 10:28:07.978] [speech] QUEUED FOR LOGIN - &lt;1 MINUTE LEFT...
+[2026-11-28 10:28:09.945] [speech] LOGGING INTO DIABLO IV...
+[2026-11-28 10:28:12.386] [speech] LOGGING INTO BATTLE.NET...
+[2026-11-28 10:28:13.567] [speech] Items lose Durability and become less effective when you revive from death. You can repair your equipment at a   Blacksmith.
+[2026-11-28 10:28:19.437] [speech] START GAME
+[2026-11-28 10:28:20.522] [speech] QUEUED FOR GAME - START GAME PENDING...
+[2026-11-28 10:28:20.760] [speech] QUEUED FOR GAME - &lt;1 MINUTE LEFT...
+[2026-11-28 10:28:25.166] [speech]  Iron Chunks are obtained from salvaging Weapons and Jewelry. Rawhide is obtained from salvaging Armor.
+[2026-11-28 10:28:25.167] [speech] Local
+[2026-11-28 10:28:30.980] [speech] SaNyLi | 70 (209)
+[2026-11-28 10:28:30.980] [speech] Subo
+[2026-11-28 10:28:30.980] [speech] Missed Equipment tab in the Stash is full (10/10). . Go to any Stash to clean out.. Old equipment will be deleted to make room for new loot.
+[2026-11-28 10:28:31.015] [speech] AnnzeN | 70 (236)
+[2026-11-28 10:28:31.143] [speech] Blade | 70 (146)
+[2026-11-28 10:28:31.144] [speech] SaNyLi | 70 (209)
+[2026-11-28 10:28:31.191] [speech] Razul | 70 (258)
+[2026-11-28 10:28:31.191] [speech] brudda | 70 (148)
+[2026-11-28 10:28:31.323] [speech] damagen | 70 (212)
+[2026-11-28 10:28:31.323] [speech] BlazingMerc | 70 (282)
+[2026-11-28 10:28:31.471] [speech] PapaSmerf | 70 (247)
+[2026-11-28 10:28:32.932] [speech] Динн | 70 (232)
+[2026-11-28 10:28:32.948] [speech] Lionsrest | 70 (127)
+[2026-11-28 10:28:33.061] [speech] damagen | 70 (212)
+[2026-11-28 10:28:33.396] [speech] Larry | 70 (205)
+[2026-11-28 10:28:33.593] [speech] Cris | 70 (233)
+[2026-11-28 10:28:33.602] [speech] Кхалати | 70 (251) (1)
+[2026-11-28 10:28:33.806] [speech] Evie | 70 (267)
+[2026-11-28 10:28:33.963] [speech] brudda | 70 (148)
+[2026-11-28 10:28:34.382] [speech] Evie | 70 (267)
+[2026-11-28 10:28:36.461] [speech] THE UNKNOWN HERO
+[2026-11-28 10:28:36.461] [speech] Set titles within Profile
+[2026-11-28 10:28:36.461] [speech] Weapon Damage
+[2026-11-28 10:28:36.461] [speech] Toughness
+[2026-11-28 10:28:36.462] [speech] Strength
+[2026-11-28 10:28:36.462] [speech] Intelligence
+[2026-11-28 10:28:36.462] [speech] Willpower
+[2026-11-28 10:28:36.462] [speech] Dexterity
+[2026-11-28 10:28:36.463] [speech] 207,880,413 Gold
+[2026-11-28 10:28:36.463] [speech] 1,262 Murmuring Obols
+[2026-11-28 10:28:36.463] [speech] Equipment
+[2026-11-28 10:28:36.469] [speech] CHARACTER
+[2026-11-28 10:28:36.469] [speech] Shift key + M
+[2026-11-28 10:28:36.893] [speech] CHARACTER
+[2026-11-28 10:28:36.894] [speech] C
+[2026-11-28 10:28:36.894] [speech] BLADE
+[2026-11-28 10:28:36.895] [speech] No Title Selected
+[2026-11-28 10:28:36.895] [speech] Weapon Damage
+[2026-11-28 10:28:36.895] [speech] 4,098
+[2026-11-28 10:28:36.896] [speech] Toughness
+[2026-11-28 10:28:36.896] [speech] 323,951
+[2026-11-28 10:28:36.896] [speech] Strength
+[2026-11-28 10:28:36.896] [speech] 306
+[2026-11-28 10:28:36.896] [speech] Intelligence
+[2026-11-28 10:28:36.897] [speech] 304
+[2026-11-28 10:28:36.897] [speech] Willpower
+[2026-11-28 10:28:36.897] [speech] 181
+[2026-11-28 10:28:36.897] [speech] Dexterity
+[2026-11-28 10:28:36.897] [speech] 1,244
+[2026-11-28 10:28:36.898] [speech] 207,880,413 Gold
+[2026-11-28 10:28:36.898] [speech] 1,262 Murmuring Obols
+[2026-11-28 10:28:36.898] [speech] Equipment
+[2026-11-28 10:28:36.898] [speech] 146
+[2026-11-28 10:28:39.020] [speech] Head
+[2026-11-28 10:28:39.021] [speech]   Slot Transmog: ON
+[2026-11-28 10:28:39.021] [speech] EQUIPPED
+[2026-11-28 10:28:39.021] [speech] [FAVORITED ITEM]. LEORIC&apos;S CROWN  
+[2026-11-28 10:28:39.021] [speech] Ancestral Unique Helm
+[2026-11-28 10:28:39.022] [speech] 900 Item Power
+[2026-11-28 10:28:39.022] [speech] 25 ( +25) Quality
+[2026-11-28 10:28:39.022] [speech]  Transfigured
+[2026-11-28 10:28:39.023] [speech] 2,004 Armor
+[2026-11-28 10:28:39.023] [speech] 
+[2026-11-28 10:28:39.023] [speech] +182 Dexterity
+[2026-11-28 10:28:39.024] [speech] 
+[2026-11-28 10:28:39.024] [speech] +1,620 Maximum Life [1,226 - 1,450]
+[2026-11-28 10:28:39.024] [speech] 
+[2026-11-28 10:28:39.024] [speech] +11.0% Attack Speed [4.4 - 10.0]%
+[2026-11-28 10:28:39.024] [speech] 
+[2026-11-28 10:28:39.025] [speech] +4 to Imbuement Skills [2 - 4]
+[2026-11-28 10:28:39.025] [speech] 
+[2026-11-28 10:28:39.025] [speech] Indestructible
+[2026-11-28 10:28:39.025] [speech] 
+[2026-11-28 10:28:39.025] [speech] +2,250 Maximum Life
+[2026-11-28 10:28:39.025] [speech] 
+[2026-11-28 10:28:39.025] [speech] This item counts as Jewelry and increases the effect of any gem socketed into the helm by 49%[x] [35 - 50]%
+[2026-11-28 10:28:39.026] [speech] You deal 60%[x] increased damage, but lose 100% Critical Strike Chance.+558 Resistance to All Elements
+[2026-11-28 10:28:39.027] [speech] Your kills absorb a soul for 10 seconds. Each soul increases your damage by 2.2%[x] but increases your damage taken by 1%. This effect stacks up to 200 times, but does not refresh.+30 All Stats
+[2026-11-28 10:28:39.027] [speech] &quot;Heavy, isn&apos;t it?&quot; Leoric said, fussing with his new crown, &quot;The weight alone might topple me from the throne.&quot; Archbishop Lazarus only smiled, calm and cold. &quot;It catches the Light well, your grace.&quot;
+[2026-11-28 10:28:39.027] [speech] Requires Level 70. Account Bound. Unique Equipped
+[2026-11-28 10:28:39.028] [speech] Unmodifiable
+[2026-11-28 10:28:39.028] [speech] Sell Value: 149,727 Gold
+[2026-11-28 10:28:39.028] [speech] Durability: Indestructible
+[2026-11-28 10:28:39.028] [speech] Right mouse button
+[2026-11-28 10:28:39.029] [speech] Unequip
+[2026-11-28 10:28:39.029] [speech] Shift key
+[2026-11-28 10:28:39.029] [speech] Left mouse button
+[2026-11-28 10:28:39.030] [speech] Link
+[2026-11-28 10:28:39.030] [speech] Spacebar
+[2026-11-28 10:28:39.030] [speech] Unmark Item
+[2026-11-28 10:28:41.937] [speech] brudda | 70 (148)
+[2026-11-28 10:28:42.389] [speech] Torso
+[2026-11-28 10:28:42.390] [speech]   Slot Transmog: ON
+[2026-11-28 10:28:42.390] [speech] EQUIPPED
+[2026-11-28 10:28:42.390] [speech] STEALTH
+[2026-11-28 10:28:42.390] [speech] Unique Chest Armor
+[2026-11-28 10:28:42.391] [speech] 850 Item Power
+[2026-11-28 10:28:42.391] [speech] TalEth
+[2026-11-28 10:28:42.391] [speech] 2,231 Armor
+[2026-11-28 10:28:42.392] [speech] 
+[2026-11-28 10:28:42.392] [speech] +94 Dexterity +[83 - 99]
+[2026-11-28 10:28:42.392] [speech] 
+[2026-11-28 10:28:42.392] [speech] +1,651 Maximum Life [1,526 - 1,830]
+[2026-11-28 10:28:42.393] [speech] 
+[2026-11-28 10:28:42.393] [speech] 15.0% Resource Generation [15.0]%
+[2026-11-28 10:28:42.393] [speech] 
+[2026-11-28 10:28:42.394] [speech] +25.0% Attack Speed [25.0]%
+[2026-11-28 10:28:42.394] [speech] 
+[2026-11-28 10:28:42.394] [speech] +25% Movement Speed [25]%
+[2026-11-28 10:28:42.394] [speech] 
+[2026-11-28 10:28:42.395] [speech] 15.0% Damage Reduction [15.0]%
+[2026-11-28 10:28:42.395] [speech] YaxQua (200/50) - Imbibing Wind Walk
+[2026-11-28 10:28:42.395] [speech] Drink a Healing Potion. (1 time). Gain 10% Movement Speed for 20 seconds, up to 50%. . (Overflow: Increased Duration)
+[2026-11-28 10:28:42.395] [speech] Requires Level 70. Account Bound. Unique Equipped. Lord of Hatred Item 
+[2026-11-28 10:28:42.396] [speech]  Seasonal Item
+[2026-11-28 10:28:42.396] [speech] Sell Value: 131,532 Gold
+[2026-11-28 10:28:42.396] [speech] Durability: 90/100. Tempers: 1/1
+[2026-11-28 10:28:42.396] [speech] Right mouse button
+[2026-11-28 10:28:42.396] [speech] Unequip
+[2026-11-28 10:28:42.397] [speech] Shift key
+[2026-11-28 10:28:42.397] [speech] Left mouse button
+[2026-11-28 10:28:42.397] [speech] Link
+[2026-11-28 10:28:42.397] [speech] Spacebar
+[2026-11-28 10:28:42.397] [speech] Mark as Favorite
+[2026-11-28 10:28:43.462] [speech] Hands
+[2026-11-28 10:28:43.462] [speech]   Slot Transmog: ON
+[2026-11-28 10:28:43.462] [speech] EQUIPPED
+[2026-11-28 10:28:43.463] [speech] PRIMAL GAUNTLETS OF IMITATED IMBUEMENT
+[2026-11-28 10:28:43.463] [speech] Legendary Gloves
+[2026-11-28 10:28:43.463] [speech] 850 Item Power
+[2026-11-28 10:28:43.464] [speech] 638 Armor
+[2026-11-28 10:28:43.464] [speech] 
+[2026-11-28 10:28:43.464] [speech] +149 Dexterity +[125 - 149]
+[2026-11-28 10:28:43.465] [speech] 
+[2026-11-28 10:28:43.465] [speech] x24% Physical Damage Multiplier [14 - 24]%
+[2026-11-28 10:28:43.465] [speech] 
+[2026-11-28 10:28:43.465] [speech] +1,827 Fire Resistance [1,800 - 2,274]
+[2026-11-28 10:28:43.466] [speech] 
+[2026-11-28 10:28:43.466] [speech] +3 to Dance of Knives [2 - 3]
+[2026-11-28 10:28:43.467] [speech] 
+[2026-11-28 10:28:43.467] [speech] 6.3% Imbuement Potency [4.5 - 7.5]%
+[2026-11-28 10:28:43.467] [speech] 
+[2026-11-28 10:28:43.468] [speech] Imprinted: Your Shadow Clones and Shades also mimic the Imbuements applied to your Skills. . Casting an Imbuement Skill increases your Non-physical damage by 52%[x] [40 - 60]% increased damage for 9 seconds.
+[2026-11-28 10:28:43.468] [speech] Requires Level 70. Account Bound
+[2026-11-28 10:28:43.468] [speech] Sell Value: 18,733 Gold
+[2026-11-28 10:28:43.468] [speech] Durability: 90/100. Tempers: 2/3
+[2026-11-28 10:28:43.469] [speech] Right mouse button
+[2026-11-28 10:28:43.469] [speech] Unequip
+[2026-11-28 10:28:43.469] [speech] Shift key
+[2026-11-28 10:28:43.470] [speech] Left mouse button
+[2026-11-28 10:28:43.470] [speech] Link
+[2026-11-28 10:28:43.470] [speech] Spacebar
+[2026-11-28 10:28:43.471] [speech] Mark as Favorite
+[2026-11-28 10:28:44.704] [speech] Legs
+[2026-11-28 10:28:44.704] [speech]   Slot Transmog: ON
+[2026-11-28 10:28:44.704] [speech] EQUIPPED
+[2026-11-28 10:28:44.704] [speech] SHROUDED GIFT
+[2026-11-28 10:28:44.704] [speech] Ancestral Unique Pants
+[2026-11-28 10:28:44.705] [speech] 900 Item Power
+[2026-11-28 10:28:44.705] [speech] 2,004 Armor
+[2026-11-28 10:28:44.705] [speech] 
+[2026-11-28 10:28:44.705] [speech] +113 Dexterity +[100 - 121]
+[2026-11-28 10:28:44.705] [speech] 
+[2026-11-28 10:28:44.706] [speech] +1,424 Maximum Life [1,226 - 1,450]
+[2026-11-28 10:28:44.706] [speech] 
+[2026-11-28 10:28:44.707] [speech] +298 Life on Kill +[263 - 300]
+[2026-11-28 10:28:44.707] [speech] 
+[2026-11-28 10:28:44.707] [speech] +23% Movement Speed [20 - 24]%
+[2026-11-28 10:28:44.707] [speech] 
+[2026-11-28 10:28:44.708] [speech] Whenever you gain Stealth, you also gain Concealment. Gain 27% [25 - 30]% increased Damage Reduction while Stealthed and for 8 seconds after breaking it.
+[2026-11-28 10:28:44.708] [speech] &quot;Deep in the Labyrinth, I found true darkness. The Hidden became my shadow, their attacks sudden and relentless. But I studied them, and found I too can enter the ether.&quot; -Moreina&apos;s Journals
+[2026-11-28 10:28:44.708] [speech] Requires Level 70. Account BoundRogue. Only. Unique Equipped
+[2026-11-28 10:28:44.709] [speech] Sell Value: 97,604 Gold
+[2026-11-28 10:28:44.709] [speech] Durability: 90/100. Tempers: 3/3
+[2026-11-28 10:28:44.709] [speech] Right mouse button
+[2026-11-28 10:28:44.710] [speech] Unequip
+[2026-11-28 10:28:44.710] [speech] Shift key
+[2026-11-28 10:28:44.710] [speech] Left mouse button
+[2026-11-28 10:28:44.710] [speech] Link
+[2026-11-28 10:28:44.711] [speech] Spacebar
+[2026-11-28 10:28:44.711] [speech] Mark as Favorite
+[2026-11-28 10:28:44.711] [speech] Stealthed characters cannot be directly targeted by enemies. Using an attack or taking damage will instantly remove Stealth.
+[2026-11-28 10:28:46.040] [speech] Feet
+[2026-11-28 10:28:46.041] [speech]   Slot Transmog: ON
+[2026-11-28 10:28:46.041] [speech] EQUIPPED
+[2026-11-28 10:28:46.041] [speech] EARTHSTRIKER&apos;S EXCEPTIONAL BOOTS
+[2026-11-28 10:28:46.042] [speech] Legendary Boots
+[2026-11-28 10:28:46.042] [speech] 835 Item Power
+[2026-11-28 10:28:46.042] [speech] 626 Armor
+[2026-11-28 10:28:46.042] [speech] 
+[2026-11-28 10:28:46.043] [speech] +771 Maximum Life [741 - 1,000]
+[2026-11-28 10:28:46.043] [speech] 
+[2026-11-28 10:28:46.043] [speech] +3 Energy Regeneration +[3 - 4]
+[2026-11-28 10:28:46.043] [speech] 
+[2026-11-28 10:28:46.044] [speech] +23% Movement Speed [20 - 24]%
+[2026-11-28 10:28:46.044] [speech] 
+[2026-11-28 10:28:46.044] [speech] +1,759 Poison Resistance [1,600 - 1,799]
+[2026-11-28 10:28:46.044] [speech] 
+[2026-11-28 10:28:46.045] [speech] +10% Movement Speed [7 - 10]%
+[2026-11-28 10:28:46.045] [speech] 
+[2026-11-28 10:28:46.045] [speech] Imprinted: Gain 1 Overpower stack each time you swap weapons. You deal 18.0%[x] [15.5 - 20.5]% increased damage while you have Overpower.
+[2026-11-28 10:28:46.045] [speech] Requires Level 69. Account Bound
+[2026-11-28 10:28:46.045] [speech] Sell Value: 20,753 Gold
+[2026-11-28 10:28:46.045] [speech] Durability: 90/100. Tempers: 2/3
+[2026-11-28 10:28:46.045] [speech] Right mouse button
+[2026-11-28 10:28:46.046] [speech] Unequip
+[2026-11-28 10:28:46.046] [speech] Shift key
+[2026-11-28 10:28:46.047] [speech] Left mouse button
+[2026-11-28 10:28:46.047] [speech] Link
+[2026-11-28 10:28:46.047] [speech] Spacebar
+[2026-11-28 10:28:46.048] [speech] Mark as Favorite
+[2026-11-28 10:28:46.048] [speech] Overpower increases your Damage by 15%[+] per stack. This effect stacks up to 4 times and each lasts for 4 seconds.
+[2026-11-28 10:28:46.929] [speech] damagen | 70 (212)
+[2026-11-28 10:28:47.293] [speech] Ranged
+[2026-11-28 10:28:47.294] [speech] EQUIPPED
+[2026-11-28 10:28:47.294] [speech] TRICKSTER&apos;S MAMMALBANE BOW
+[2026-11-28 10:28:47.294] [speech] Legendary Bow
+[2026-11-28 10:28:47.295] [speech] 850 Item Power
+[2026-11-28 10:28:47.295] [speech] 45 ( +25) Quality
+[2026-11-28 10:28:47.295] [speech]  Transfigured
+[2026-11-28 10:28:47.295] [speech] 3,707 Damage Per Second
+[2026-11-28 10:28:47.296] [speech] 
+[2026-11-28 10:28:47.296] [speech] [2,858 - 3,882] Damage per Hit
+[2026-11-28 10:28:47.297] [speech] 
+[2026-11-28 10:28:47.297] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-28 10:28:47.297] [speech] 
+[2026-11-28 10:28:47.298] [speech] +300 Weapon Damage [153 - 255]
+[2026-11-28 10:28:47.298] [speech] 
+[2026-11-28 10:28:47.299] [speech] +5,197 Maximum Life [3,052 - 3,660]
+[2026-11-28 10:28:47.299] [speech] 
+[2026-11-28 10:28:47.299] [speech] x39% All Damage Multiplier [12 - 20]%
+[2026-11-28 10:28:47.299] [speech] 
+[2026-11-28 10:28:47.300] [speech] x58% Damage Over Time Multiplier [30 - 60]%
+[2026-11-28 10:28:47.300] [speech] 
+[2026-11-28 10:28:47.300] [speech] +20 Item Quality [2 - 30]
+[2026-11-28 10:28:47.300] [speech] 
+[2026-11-28 10:28:47.301] [speech] 16.8% Imbuement Potency [9.0 - 15.0]%
+[2026-11-28 10:28:47.301] [speech] 
+[2026-11-28 10:28:47.301] [speech] Imprinted: Trap and Grenade Skills deal 90%[x] [80 - 120]% increased damage.
+[2026-11-28 10:28:47.301] [speech] x22% Poison Damage Multiplier
+[2026-11-28 10:28:47.301] [speech] x22% Poison Damage Multiplier
+[2026-11-28 10:28:47.301] [speech] Requires Level 70. Account BoundRogue. Only. Lord of Hatred Item 
+[2026-11-28 10:28:47.302] [speech] Unmodifiable
+[2026-11-28 10:28:47.302] [speech] Sell Value: 98,876 Gold
+[2026-11-28 10:28:47.302] [speech] Durability: 90/100
+[2026-11-28 10:28:47.302] [speech] Right mouse button
+[2026-11-28 10:28:47.303] [speech] Unequip
+[2026-11-28 10:28:47.303] [speech] Shift key
+[2026-11-28 10:28:47.303] [speech] Left mouse button
+[2026-11-28 10:28:47.304] [speech] Link
+[2026-11-28 10:28:47.304] [speech] Spacebar
+[2026-11-28 10:28:47.304] [speech] Mark as Favorite
+[2026-11-28 10:28:49.053] [speech] Neck
+[2026-11-28 10:28:49.054] [speech] EQUIPPED
+[2026-11-28 10:28:49.054] [speech] WRITHING LION&apos;S EYE
+[2026-11-28 10:28:49.054] [speech] Legendary Amulet
+[2026-11-28 10:28:49.055] [speech] 850 Item Power
+[2026-11-28 10:28:49.055] [speech] 157 All Resist 
+[2026-11-28 10:28:49.055] [speech] 
+[2026-11-28 10:28:49.055] [speech] +136 Dexterity +[125 - 149]
+[2026-11-28 10:28:49.055] [speech] 
+[2026-11-28 10:28:49.055] [speech] x18% Vulnerable Damage Multiplier [16 - 28]%
+[2026-11-28 10:28:49.056] [speech] 
+[2026-11-28 10:28:49.057] [speech] x30% Damage Over Time Multiplier [30 - 60]%
+[2026-11-28 10:28:49.057] [speech] 
+[2026-11-28 10:28:49.057] [speech] x18% Poison Damage Multiplier [14 - 24]%
+[2026-11-28 10:28:49.058] [speech] 
+[2026-11-28 10:28:49.058] [speech] Imprinted: Enemies take 11.3% [9.0 - 13.5]% increased Damage Over Time for every second they&apos;ve been affected by a Damage Over Time, up to 10 seconds.
+[2026-11-28 10:28:49.058] [speech] +450 Poison Resistance
+[2026-11-28 10:28:49.059] [speech] Requires Level 70. Account Bound
+[2026-11-28 10:28:49.059] [speech] Sell Value: 40,342 Gold
+[2026-11-28 10:28:49.059] [speech] Tempers: 3/3
+[2026-11-28 10:28:49.059] [speech] Right mouse button
+[2026-11-28 10:28:49.059] [speech] Unequip
+[2026-11-28 10:28:49.060] [speech] Shift key
+[2026-11-28 10:28:49.060] [speech] Left mouse button
+[2026-11-28 10:28:49.060] [speech] Link
+[2026-11-28 10:28:49.060] [speech] Spacebar
+[2026-11-28 10:28:49.061] [speech] Mark as Favorite
+[2026-11-28 10:28:50.300] [speech] Ring
+[2026-11-28 10:28:50.300] [speech] EQUIPPED
+[2026-11-28 10:28:50.301] [speech] STONE OF JORDAN
+[2026-11-28 10:28:50.301] [speech] Unique Ring
+[2026-11-28 10:28:50.301] [speech] 355 Item Power
+[2026-11-28 10:28:50.301] [speech] 49 All Resist 
+[2026-11-28 10:28:50.302] [speech] 
+[2026-11-28 10:28:50.302] [speech] +17 Dexterity +[16 - 19]
+[2026-11-28 10:28:50.302] [speech] 
+[2026-11-28 10:28:50.302] [speech] +30 Maximum Life [28 - 43]
+[2026-11-28 10:28:50.303] [speech] 
+[2026-11-28 10:28:50.303] [speech] +2 Energy On Kill +[1 - 2]
+[2026-11-28 10:28:50.303] [speech] 
+[2026-11-28 10:28:50.303] [speech] +1 to All Skills [1]
+[2026-11-28 10:28:50.304] [speech] 
+[2026-11-28 10:28:50.304] [speech] +7% Damage [5 - 10]%
+[2026-11-28 10:28:50.304] [speech] 
+[2026-11-28 10:28:50.304] [speech] Your Resistances are each equal to your highest, and you deal 21%[x] [15 - 25]% more damage of that Element.
+[2026-11-28 10:28:50.304] [speech] +450 Poison Resistance
+[2026-11-28 10:28:50.305] [speech] Nine out of ten appraisers would see a dull stone. Crudely cut. Simply set. But a trained eye might see past the illusion placed by its Ammuit craftsman...and marvel at the wellspring of magic within.
+[2026-11-28 10:28:50.305] [speech] Requires Level 28. Account Bound. Unique Equipped
+[2026-11-28 10:28:50.305] [speech] Sell Value: Cannot Be Sold
+[2026-11-28 10:28:50.305] [speech] Tempers: 1/1
+[2026-11-28 10:28:50.305] [speech] Right mouse button
+[2026-11-28 10:28:50.305] [speech] Unequip
+[2026-11-28 10:28:50.305] [speech] Shift key
+[2026-11-28 10:28:50.305] [speech] Left mouse button
+[2026-11-28 10:28:50.306] [speech] Link
+[2026-11-28 10:28:50.306] [speech] Spacebar
+[2026-11-28 10:28:50.306] [speech] Mark as Favorite
+[2026-11-28 10:28:51.439] [speech] Ring
+[2026-11-28 10:28:51.439] [speech] EQUIPPED
+[2026-11-28 10:28:51.439] [speech] SPIRITOMACHY CORE OF ALCHEMICAL ADVANTAGE
+[2026-11-28 10:28:51.439] [speech] Legendary Ring
+[2026-11-28 10:28:51.440] [speech] 850 Item Power
+[2026-11-28 10:28:51.440] [speech] 118 All Resist 
+[2026-11-28 10:28:51.440] [speech] 
+[2026-11-28 10:28:51.441] [speech] +222 Life on Kill +[219 - 263]
+[2026-11-28 10:28:51.441] [speech] 
+[2026-11-28 10:28:51.441] [speech] +6.7% Attack Speed [5.0 - 8.0]%
+[2026-11-28 10:28:51.441] [speech] 
+[2026-11-28 10:28:51.442] [speech] x10% Physical Damage Multiplier [7 - 10]%
+[2026-11-28 10:28:51.442] [speech] 
+[2026-11-28 10:28:51.442] [speech] 2.5% Cooldown Reduction [2.0 - 4.0]%
+[2026-11-28 10:28:51.442] [speech] 
+[2026-11-28 10:28:51.443] [speech] Imprinted: Dealing Non-Physical damage increases your Attack Speed and Lucky Hit Chance by 5.1%[+] [4.0 - 6.0]% for 8 seconds, up to 51.0%[+] [40.0 - 60.0]%.
+[2026-11-28 10:28:51.443] [speech] +450 Poison Resistance
+[2026-11-28 10:28:51.443] [speech] Requires Level 70. Account Bound
+[2026-11-28 10:28:51.444] [speech] Sell Value: 32,314 Gold
+[2026-11-28 10:28:51.444] [speech] Tempers: 3/3
+[2026-11-28 10:28:51.444] [speech] Right mouse button
+[2026-11-28 10:28:51.445] [speech] Unequip
+[2026-11-28 10:28:51.445] [speech] Shift key
+[2026-11-28 10:28:51.445] [speech] Left mouse button
+[2026-11-28 10:28:51.445] [speech] Link
+[2026-11-28 10:28:51.446] [speech] Spacebar
+[2026-11-28 10:28:51.446] [speech] Mark as Favorite
+[2026-11-28 10:28:53.065] [speech] Main Hand
+[2026-11-28 10:28:53.065] [speech] EQUIPPED
+[2026-11-28 10:28:53.065] [speech] ETNA&apos;S LOST DAGGER
+[2026-11-28 10:28:53.065] [speech] Unique Dagger
+[2026-11-28 10:28:53.066] [speech] 850 Item Power
+[2026-11-28 10:28:53.066] [speech] 25 ( +25) Quality
+[2026-11-28 10:28:53.067] [speech]  Transfigured
+[2026-11-28 10:28:53.067] [speech] 1,840 Damage Per Second
+[2026-11-28 10:28:53.068] [speech] 
+[2026-11-28 10:28:53.068] [speech] [1,299 - 1,769] Damage per Hit
+[2026-11-28 10:28:53.068] [speech] 
+[2026-11-28 10:28:53.069] [speech] 1.20 Attacks per Second (Very Fast)
+[2026-11-28 10:28:53.069] [speech] 
+[2026-11-28 10:28:53.069] [speech] +127 Weapon Damage [70 - 117]
+[2026-11-28 10:28:53.069] [speech] 
+[2026-11-28 10:28:53.070] [speech] x24% Damage Over Time Multiplier [15 - 30]%
+[2026-11-28 10:28:53.070] [speech] 
+[2026-11-28 10:28:53.070] [speech] x9% Cold Damage Multiplier [7 - 10]%
+[2026-11-28 10:28:53.071] [speech] 
+[2026-11-28 10:28:53.071] [speech] +3 to Imbuement Skills [1 - 3]
+[2026-11-28 10:28:53.071] [speech] 
+[2026-11-28 10:28:53.071] [speech] 27.5% Gem Strength in this Item [20.0 - 30.0]%
+[2026-11-28 10:28:53.072] [speech] 
+[2026-11-28 10:28:53.072] [speech] 16.1% Imbuement Potency [7.0 - 10.0]%
+[2026-11-28 10:28:53.072] [speech] 
+[2026-11-28 10:28:53.072] [speech] Dealing 2 different types of Non-Physical damage increases the Potency of your Imbuement Skills by 56%[x] [45 - 60]% and Non-Physical damage by 56%[x] [45 - 60]% for 8 seconds. . Basic Skills are now Imbueable.
+[2026-11-28 10:28:53.072] [speech] x28% Poison Damage Multiplier
+[2026-11-28 10:28:53.072] [speech] &quot;Prepare thoroughly before approaching any warlock. Fill your elixirs, replenish your arrows. Oil and sheath your blades before you depart.&quot; -Arts of the Viz-Jaq&apos;taar
+[2026-11-28 10:28:53.073] [speech] Requires Level 70. Account BoundRogue. Only. Unique Equipped. Lord of Hatred Item 
+[2026-11-28 10:28:53.073] [speech] Unmodifiable
+[2026-11-28 10:28:53.073] [speech] Sell Value: 148,456 Gold
+[2026-11-28 10:28:53.073] [speech] Durability: 90/100
+[2026-11-28 10:28:53.073] [speech] Right mouse button
+[2026-11-28 10:28:53.074] [speech] Unequip
+[2026-11-28 10:28:53.074] [speech] Shift key
+[2026-11-28 10:28:53.074] [speech] Left mouse button
+[2026-11-28 10:28:53.075] [speech] Link
+[2026-11-28 10:28:53.075] [speech] Spacebar
+[2026-11-28 10:28:53.075] [speech] Mark as Favorite
+[2026-11-28 10:28:54.165] [speech] Off-Hand
+[2026-11-28 10:28:54.165] [speech] EQUIPPED
+[2026-11-28 10:28:54.166] [speech] ASHEARA&apos;S KHANJAR
+[2026-11-28 10:28:54.166] [speech] Ancestral Unique Dagger
+[2026-11-28 10:28:54.166] [speech] 900 Item Power
+[2026-11-28 10:28:54.167] [speech] 34 ( +25) Quality
+[2026-11-28 10:28:54.167] [speech]  Transfigured
+[2026-11-28 10:28:54.168] [speech] 2,257 Damage Per Second
+[2026-11-28 10:28:54.168] [speech] 
+[2026-11-28 10:28:54.168] [speech] [1,593 - 2,169] Damage per Hit
+[2026-11-28 10:28:54.168] [speech] 
+[2026-11-28 10:28:54.168] [speech] 1.20 Attacks per Second (Very Fast)
+[2026-11-28 10:28:54.169] [speech] 
+[2026-11-28 10:28:54.169] [speech] +154 Weapon Damage [86 - 143]
+[2026-11-28 10:28:54.169] [speech] 
+[2026-11-28 10:28:54.170] [speech] +2,597 Maximum Life [1,831 - 2,200]
+[2026-11-28 10:28:54.170] [speech] 
+[2026-11-28 10:28:54.170] [speech] x11% All Damage Multiplier [6 - 10]%
+[2026-11-28 10:28:54.171] [speech] 
+[2026-11-28 10:28:54.171] [speech] x39% Damage Over Time Multiplier [15 - 30]%
+[2026-11-28 10:28:54.171] [speech] 
+[2026-11-28 10:28:54.172] [speech] +9 Item Quality [1 - 15]
+[2026-11-28 10:28:54.172] [speech] 
+[2026-11-28 10:28:54.172] [speech] 12.7% Imbuement Potency [7.0 - 10.0]%
+[2026-11-28 10:28:54.172] [speech] 
+[2026-11-28 10:28:54.173] [speech] Hits with this weapon increase your Attack Speed by 4.4%[+] [3.5 - 5.0]% and damage by 14.7%[x] [11.7 - 16.7]% for 4 seconds, up to 13.2%[+] [10.5 - 15.0]% and 44.0%[x] [35.0 - 50.0]% respectively.
+[2026-11-28 10:28:54.173] [speech] x18% Poison Damage Multiplier
+[2026-11-28 10:28:54.173] [speech] When Caldeum&apos;s gates closed, Asheara led her Iron Wolves out of the city knowing full well they would never return. Instead they roamed Kehjistan pledging their blades to any who were in need.
+[2026-11-28 10:28:54.174] [speech] Requires Level 70. Account BoundRogue. Only. Unique Equipped. Lord of Hatred Item 
+[2026-11-28 10:28:54.174] [speech] Unmodifiable
+[2026-11-28 10:28:54.174] [speech] Sell Value: 145,127 Gold
+[2026-11-28 10:28:54.175] [speech] Durability: 90/100
+[2026-11-28 10:28:54.175] [speech] Mousewheel scroll down
+[2026-11-28 10:28:54.175] [speech] Scroll Down
+[2026-11-28 10:28:54.175] [speech] Right mouse button
+[2026-11-28 10:28:54.175] [speech] Unequip
+[2026-11-28 10:28:54.175] [speech] Shift key
+[2026-11-28 10:28:54.176] [speech] Left mouse button
+[2026-11-28 10:28:54.177] [speech] Link
+[2026-11-28 10:28:54.177] [speech] Spacebar
+[2026-11-28 10:28:54.177] [speech] Mark as Favorite
+[2026-11-28 10:28:55.470] [speech] Main Hand
+[2026-11-28 10:28:55.471] [speech] EQUIPPED
+[2026-11-28 10:28:55.471] [speech] ETNA&apos;S LOST DAGGER
+[2026-11-28 10:28:55.471] [speech] Unique Dagger
+[2026-11-28 10:28:55.472] [speech] 850 Item Power
+[2026-11-28 10:28:55.472] [speech] 25 ( +25) Quality
+[2026-11-28 10:28:55.472] [speech]  Transfigured
+[2026-11-28 10:28:55.473] [speech] 1,840 Damage Per Second
+[2026-11-28 10:28:55.473] [speech] 
+[2026-11-28 10:28:55.473] [speech] [1,299 - 1,769] Damage per Hit
+[2026-11-28 10:28:55.473] [speech] 
+[2026-11-28 10:28:55.474] [speech] 1.20 Attacks per Second (Very Fast)
+[2026-11-28 10:28:55.474] [speech] 
+[2026-11-28 10:28:55.474] [speech] +127 Weapon Damage [70 - 117]
+[2026-11-28 10:28:55.475] [speech] 
+[2026-11-28 10:28:55.475] [speech] x24% Damage Over Time Multiplier [15 - 30]%
+[2026-11-28 10:28:55.475] [speech] 
+[2026-11-28 10:28:55.475] [speech] x9% Cold Damage Multiplier [7 - 10]%
+[2026-11-28 10:28:55.475] [speech] 
+[2026-11-28 10:28:55.475] [speech] +3 to Imbuement Skills [1 - 3]
+[2026-11-28 10:28:55.475] [speech] 
+[2026-11-28 10:28:55.476] [speech] 27.5% Gem Strength in this Item [20.0 - 30.0]%
+[2026-11-28 10:28:55.477] [speech] 
+[2026-11-28 10:28:55.477] [speech] 16.1% Imbuement Potency [7.0 - 10.0]%
+[2026-11-28 10:28:55.477] [speech] 
+[2026-11-28 10:28:55.478] [speech] Dealing 2 different types of Non-Physical damage increases the Potency of your Imbuement Skills by 56%[x] [45 - 60]% and Non-Physical damage by 56%[x] [45 - 60]% for 8 seconds. . Basic Skills are now Imbueable.
+[2026-11-28 10:28:55.478] [speech] x28% Poison Damage Multiplier
+[2026-11-28 10:28:55.478] [speech] &quot;Prepare thoroughly before approaching any warlock. Fill your elixirs, replenish your arrows. Oil and sheath your blades before you depart.&quot; -Arts of the Viz-Jaq&apos;taar
+[2026-11-28 10:28:55.478] [speech] Requires Level 70. Account BoundRogue. Only. Unique Equipped. Lord of Hatred Item 
+[2026-11-28 10:28:55.479] [speech] Unmodifiable
+[2026-11-28 10:28:55.479] [speech] Sell Value: 148,456 Gold
+[2026-11-28 10:28:55.479] [speech] Durability: 90/100
+[2026-11-28 10:28:55.479] [speech] Mousewheel scroll down
+[2026-11-28 10:28:55.479] [speech] Scroll Down
+[2026-11-28 10:28:56.893] [speech] Ranged
+[2026-11-28 10:28:56.893] [speech] EQUIPPED
+[2026-11-28 10:28:56.893] [speech] TRICKSTER&apos;S MAMMALBANE BOW
+[2026-11-28 10:28:56.894] [speech] Legendary Bow
+[2026-11-28 10:28:56.894] [speech] 850 Item Power
+[2026-11-28 10:28:56.894] [speech] 45 ( +25) Quality
+[2026-11-28 10:28:56.894] [speech]  Transfigured
+[2026-11-28 10:28:56.895] [speech] 3,707 Damage Per Second
+[2026-11-28 10:28:56.895] [speech] 
+[2026-11-28 10:28:56.895] [speech] [2,858 - 3,882] Damage per Hit
+[2026-11-28 10:28:56.895] [speech] 
+[2026-11-28 10:28:56.895] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-28 10:28:56.895] [speech] 
+[2026-11-28 10:28:56.896] [speech] +300 Weapon Damage [153 - 255]
+[2026-11-28 10:28:56.897] [speech] 
+[2026-11-28 10:28:56.897] [speech] +5,197 Maximum Life [3,052 - 3,660]
+[2026-11-28 10:28:56.897] [speech] 
+[2026-11-28 10:28:56.897] [speech] x39% All Damage Multiplier [12 - 20]%
+[2026-11-28 10:28:56.897] [speech] 
+[2026-11-28 10:28:56.898] [speech] x58% Damage Over Time Multiplier [30 - 60]%
+[2026-11-28 10:28:56.898] [speech] 
+[2026-11-28 10:28:56.898] [speech] +20 Item Quality [2 - 30]
+[2026-11-28 10:28:56.898] [speech] 
+[2026-11-28 10:28:56.899] [speech] 16.8% Imbuement Potency [9.0 - 15.0]%
+[2026-11-28 10:28:56.899] [speech] 
+[2026-11-28 10:28:56.899] [speech] Imprinted: Trap and Grenade Skills deal 90%[x] [80 - 120]% increased damage.
+[2026-11-28 10:28:56.900] [speech] x22% Poison Damage Multiplier
+[2026-11-28 10:28:56.900] [speech] x22% Poison Damage Multiplier
+[2026-11-28 10:28:56.900] [speech] Requires Level 70. Account BoundRogue. Only. Lord of Hatred Item 
+[2026-11-28 10:28:56.900] [speech] Unmodifiable
+[2026-11-28 10:28:56.900] [speech] Sell Value: 98,876 Gold
+[2026-11-28 10:28:56.901] [speech] Durability: 90/100
+[2026-11-28 10:28:56.901] [speech] Right mouse button
+[2026-11-28 10:28:56.902] [speech] Unequip
+[2026-11-28 10:28:56.902] [speech] Shift key
+[2026-11-28 10:28:56.902] [speech] Left mouse button
+[2026-11-28 10:28:56.903] [speech] Link
+[2026-11-28 10:28:56.903] [speech] Spacebar
+[2026-11-28 10:28:56.903] [speech] Mark as Favorite
+[2026-11-28 10:28:57.090] [speech] WINDFORCE
+[2026-11-28 10:28:57.090] [speech] Ancestral Unique Bow
+[2026-11-28 10:28:57.090] [speech] 900 Item Power
+[2026-11-28 10:28:57.091] [speech] 3,735 Damage Per Second  (+28)
+[2026-11-28 10:28:57.091] [speech] 
+[2026-11-28 10:28:57.091] [speech] [2,768 - 4,024] Damage per Hit
+[2026-11-28 10:28:57.092] [speech] 
+[2026-11-28 10:28:57.092] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-28 10:28:57.092] [speech] 
+[2026-11-28 10:28:57.092] [speech] +257 Weapon Damage [188 - 314]
+[2026-11-28 10:28:57.092] [speech] 
+[2026-11-28 10:28:57.093] [speech] +352 Dexterity +[300 - 360]
+[2026-11-28 10:28:57.093] [speech] 
+[2026-11-28 10:28:57.093] [speech] +4,076 Maximum Life [3,662 - 4,400]
+[2026-11-28 10:28:57.094] [speech] 
+[2026-11-28 10:28:57.094] [speech] +6 to Barrage [4 - 6]
+[2026-11-28 10:28:57.094] [speech] 
+[2026-11-28 10:28:57.095] [speech] Hits of Barrage have a 50% [50 - 60]% chance to deal triple damage and Knock Down enemies.
+[2026-11-28 10:28:57.095] [speech] &quot;There have been numerous world-shaping conflicts throughout history. This bow has been found on the battlefield of every one, and always in the hands of the victors.&quot;. - Barrett&apos;s Book of Implements
+[2026-11-28 10:28:57.095] [speech] Requires Level 70Rogue. Only. Unique Equipped
+[2026-11-28 10:28:57.095] [speech] Sell Value: 245,489 Gold
+[2026-11-28 10:28:57.096] [speech] Durability: 100/100. Tempers: 3/3
+[2026-11-28 10:28:57.096] [speech] Right mouse button
+[2026-11-28 10:28:57.097] [speech] Equip
+[2026-11-28 10:28:57.097] [speech] Shift key
+[2026-11-28 10:28:57.097] [speech] Left mouse button
+[2026-11-28 10:28:57.098] [speech] Link
+[2026-11-28 10:28:57.098] [speech] Control key
+[2026-11-28 10:28:57.098] [speech] Left mouse button
+[2026-11-28 10:28:57.098] [speech] Drop
+[2026-11-28 10:28:57.098] [speech] Shift key
+[2026-11-28 10:28:57.098] [speech] Compare
+[2026-11-28 10:28:57.099] [speech] Spacebar
+[2026-11-28 10:28:57.099] [speech] Mark as Junk
+[2026-11-28 10:28:57.126] [speech] SCOUT EMBRACE
+[2026-11-28 10:28:57.127] [speech] Ancestral Rare Pants
+[2026-11-28 10:28:57.127] [speech] 900 Item Power
+[2026-11-28 10:28:57.127] [speech] 2,004 Armor (+11.7% Toughness)
+[2026-11-28 10:28:57.128] [speech] 
+[2026-11-28 10:28:57.128] [speech] +1,395 Maximum Life [1,226 - 1,450]
+[2026-11-28 10:28:57.128] [speech] 
+[2026-11-28 10:28:57.129] [speech] +2,022 Armor [1,963 - 2,500]
+[2026-11-28 10:28:57.129] [speech] 
+[2026-11-28 10:28:57.129] [speech] 7.5% Dodge Chance [7.0 - 8.0]%
+[2026-11-28 10:28:57.129] [speech] Requires Level 70. Vessel of Hatred Item 
+[2026-11-28 10:28:57.130] [speech] Sell Value: 11,831 Gold
+[2026-11-28 10:28:57.130] [speech] Durability: 100/100. Tempers: 3/3
+[2026-11-28 10:28:57.130] [speech] Right mouse button
+[2026-11-28 10:28:57.131] [speech] Equip
+[2026-11-28 10:28:57.131] [speech] Shift key
+[2026-11-28 10:28:57.131] [speech] Left mouse button
+[2026-11-28 10:28:57.132] [speech] Link
+[2026-11-28 10:28:57.132] [speech] Control key
+[2026-11-28 10:28:57.132] [speech] Left mouse button
+[2026-11-28 10:28:57.132] [speech] Drop
+[2026-11-28 10:28:57.132] [speech] Shift key
+[2026-11-28 10:28:57.133] [speech] Compare
+[2026-11-28 10:28:57.133] [speech] Spacebar
+[2026-11-28 10:28:57.133] [speech] Mark as Junk
+[2026-11-28 10:28:57.779] [speech] WINDFORCE
+[2026-11-28 10:28:57.779] [speech] Ancestral Unique Bow
+[2026-11-28 10:28:57.779] [speech] 900 Item Power
+[2026-11-28 10:28:57.780] [speech] 3,735 Damage Per Second  (+28)
+[2026-11-28 10:28:57.780] [speech] 
+[2026-11-28 10:28:57.780] [speech] [2,768 - 4,024] Damage per Hit
+[2026-11-28 10:28:57.781] [speech] 
+[2026-11-28 10:28:57.781] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-28 10:28:57.781] [speech] 
+[2026-11-28 10:28:57.782] [speech] +257 Weapon Damage [188 - 314]
+[2026-11-28 10:28:57.782] [speech] 
+[2026-11-28 10:28:57.782] [speech] +352 Dexterity +[300 - 360]
+[2026-11-28 10:28:57.782] [speech] 
+[2026-11-28 10:28:57.783] [speech] +4,076 Maximum Life [3,662 - 4,400]
+[2026-11-28 10:28:57.783] [speech] 
+[2026-11-28 10:28:57.783] [speech] +6 to Barrage [4 - 6]
+[2026-11-28 10:28:57.783] [speech] 
+[2026-11-28 10:28:57.784] [speech] Hits of Barrage have a 50% [50 - 60]% chance to deal triple damage and Knock Down enemies.
+[2026-11-28 10:28:57.784] [speech] &quot;There have been numerous world-shaping conflicts throughout history. This bow has been found on the battlefield of every one, and always in the hands of the victors.&quot;. - Barrett&apos;s Book of Implements
+[2026-11-28 10:28:57.784] [speech] Requires Level 70Rogue. Only. Unique Equipped
+[2026-11-28 10:28:57.784] [speech] Sell Value: 245,489 Gold
+[2026-11-28 10:28:57.785] [speech] Durability: 100/100. Tempers: 3/3
+[2026-11-28 10:28:57.785] [speech] Right mouse button
+[2026-11-28 10:28:57.785] [speech] Equip
+[2026-11-28 10:28:57.785] [speech] Shift key
+[2026-11-28 10:28:57.786] [speech] Left mouse button
+[2026-11-28 10:28:57.786] [speech] Link
+[2026-11-28 10:28:57.786] [speech] Control key
+[2026-11-28 10:28:57.786] [speech] Left mouse button
+[2026-11-28 10:28:57.786] [speech] Drop
+[2026-11-28 10:28:57.787] [speech] Shift key
+[2026-11-28 10:28:57.787] [speech] Compare
+[2026-11-28 10:28:57.787] [speech] Spacebar
+[2026-11-28 10:28:57.787] [speech] Mark as Junk
+[2026-11-28 10:28:58.472] [speech] EVOKER&apos;S SHOT
+[2026-11-28 10:28:58.472] [speech] Ancestral Rare Bow
+[2026-11-28 10:28:58.472] [speech] 900 Item Power
+[2026-11-28 10:28:58.472] [speech] 3,686 Damage Per Second  (-21)
+[2026-11-28 10:28:58.473] [speech] 
+[2026-11-28 10:28:58.473] [speech] [2,723 - 3,979] Damage per Hit
+[2026-11-28 10:28:58.473] [speech] 
+[2026-11-28 10:28:58.474] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-28 10:28:58.474] [speech] 
+[2026-11-28 10:28:58.474] [speech] +212 Weapon Damage [188 - 314]
+[2026-11-28 10:28:58.474] [speech] 
+[2026-11-28 10:28:58.475] [speech] +4,248 Maximum Life [3,662 - 4,400]
+[2026-11-28 10:28:58.475] [speech] 
+[2026-11-28 10:28:58.475] [speech] x20% Cold Damage Multiplier [14 - 20]%
+[2026-11-28 10:28:58.476] [speech] Requires Level 70Rogue. Only
+[2026-11-28 10:28:58.476] [speech] Sell Value: 17,746 Gold
+[2026-11-28 10:28:58.476] [speech] Durability: 100/100. Tempers: 3/3
+[2026-11-28 10:28:58.476] [speech] Right mouse button
+[2026-11-28 10:28:58.477] [speech] Equip
+[2026-11-28 10:28:58.477] [speech] Shift key
+[2026-11-28 10:28:58.477] [speech] Left mouse button
+[2026-11-28 10:28:58.477] [speech] Link
+[2026-11-28 10:28:58.478] [speech] Control key
+[2026-11-28 10:28:58.478] [speech] Left mouse button
+[2026-11-28 10:28:58.478] [speech] Drop
+[2026-11-28 10:28:58.478] [speech] Shift key
+[2026-11-28 10:28:58.479] [speech] Compare
+[2026-11-28 10:28:58.479] [speech] Spacebar
+[2026-11-28 10:28:58.479] [speech] Mark as Junk
+[2026-11-28 10:28:59.240] [speech] REGENERATING DRIFTER&apos;S BOOTS 
+[2026-11-28 10:28:59.241] [speech] Ancestral Magic Boots
+[2026-11-28 10:28:59.241] [speech] 900 Item Power
+[2026-11-28 10:28:59.241] [speech] 801 Armor (-5.7% Toughness)
+[2026-11-28 10:28:59.242] [speech] 
+[2026-11-28 10:28:59.242] [speech] +230 Life Regeneration
+[2026-11-28 10:28:59.243] [speech] Requires Level 70
+[2026-11-28 10:28:59.243] [speech] Sell Value: 5,915 Gold
+[2026-11-28 10:28:59.243] [speech] Durability: 100/100
+[2026-11-28 10:28:59.243] [speech] Right mouse button
+[2026-11-28 10:28:59.244] [speech] Equip
+[2026-11-28 10:28:59.244] [speech] Shift key
+[2026-11-28 10:28:59.244] [speech] Left mouse button
+[2026-11-28 10:28:59.245] [speech] Link
+[2026-11-28 10:28:59.245] [speech] Control key
+[2026-11-28 10:28:59.245] [speech] Left mouse button
+[2026-11-28 10:28:59.245] [speech] Drop
+[2026-11-28 10:28:59.245] [speech] Shift key
+[2026-11-28 10:28:59.245] [speech] Compare
+[2026-11-28 10:28:59.245] [speech] Spacebar
+[2026-11-28 10:28:59.246] [speech] Mark as Junk
+[2026-11-28 10:28:59.936] [speech] AWFUL CARRIERS   
+[2026-11-28 10:28:59.937] [speech] Ancestral Rare Gloves
+[2026-11-28 10:28:59.937] [speech] 900 Item Power
+[2026-11-28 10:28:59.937] [speech] 801 Armor (+7.4% Toughness)
+[2026-11-28 10:28:59.938] [speech] 
+[2026-11-28 10:28:59.938] [speech] +225 Dexterity
+[2026-11-28 10:28:59.938] [speech] 
+[2026-11-28 10:28:59.939] [speech] +1,531 Armor
+[2026-11-28 10:28:59.939] [speech] 
+[2026-11-28 10:28:59.939] [speech] +10.6% Critical Strike Chance
+[2026-11-28 10:28:59.939] [speech] Requires Level 70. Vessel of Hatred Item 
+[2026-11-28 10:28:59.939] [speech] Sell Value: 8,873 Gold
+[2026-11-28 10:28:59.940] [speech] Durability: 100/100. Tempers: 6/6
+[2026-11-28 10:28:59.940] [speech] Right mouse button
+[2026-11-28 10:28:59.940] [speech] Equip
+[2026-11-28 10:28:59.940] [speech] Shift key
+[2026-11-28 10:28:59.940] [speech] Left mouse button
+[2026-11-28 10:28:59.941] [speech] Link
+[2026-11-28 10:28:59.941] [speech] Control key
+[2026-11-28 10:28:59.941] [speech] Left mouse button
+[2026-11-28 10:28:59.941] [speech] Drop
+[2026-11-28 10:28:59.941] [speech] Shift key
+[2026-11-28 10:28:59.941] [speech] Compare
+[2026-11-28 10:28:59.942] [speech] Spacebar
+[2026-11-28 10:28:59.942] [speech] Mark as Junk
+[2026-11-28 10:29:00.707] [speech] ENTROPY BRACES 
+[2026-11-28 10:29:00.707] [speech] Ancestral Rare Pants
+[2026-11-28 10:29:00.707] [speech] 900 Item Power
+[2026-11-28 10:29:00.707] [speech] 2,004 Armor (-6.2% Toughness)
+[2026-11-28 10:29:00.708] [speech] 
+[2026-11-28 10:29:00.708] [speech] +300 Life on Kill +[263 - 300]
+[2026-11-28 10:29:00.708] [speech] 
+[2026-11-28 10:29:00.709] [speech] +18.8% Healing Received
+[2026-11-28 10:29:00.709] [speech] 
+[2026-11-28 10:29:00.710] [speech] +2,460 Lightning Resistance [2,275 - 2,800]
+[2026-11-28 10:29:00.710] [speech] 
+[2026-11-28 10:29:00.711] [speech] 7.2% Dodge Chance [7.0 - 8.0]%
+[2026-11-28 10:29:00.711] [speech] Requires Level 70. Vessel of Hatred Item 
+[2026-11-28 10:29:00.711] [speech] Sell Value: 14,789 Gold
+[2026-11-28 10:29:00.712] [speech] Durability: 100/100. Tempers: 4/4
+[2026-11-28 10:29:00.712] [speech] Right mouse button
+[2026-11-28 10:29:00.712] [speech] Equip
+[2026-11-28 10:29:00.713] [speech] Shift key
+[2026-11-28 10:29:00.713] [speech] Left mouse button
+[2026-11-28 10:29:00.713] [speech] Link
+[2026-11-28 10:29:00.714] [speech] Control key
+[2026-11-28 10:29:00.714] [speech] Left mouse button
+[2026-11-28 10:29:00.714] [speech] Drop
+[2026-11-28 10:29:00.715] [speech] Shift key
+[2026-11-28 10:29:00.715] [speech] Compare
+[2026-11-28 10:29:00.715] [speech] Spacebar
+[2026-11-28 10:29:00.715] [speech] Mark as Junk
+[2026-11-28 10:29:01.432] [speech] RIFT RELIC
+[2026-11-28 10:29:01.432] [speech] Ancestral Rare Chest Armor
+[2026-11-28 10:29:01.432] [speech] 900 Item Power
+[2026-11-28 10:29:01.433] [speech] 2,805 Armor (-18.6% Toughness)
+[2026-11-28 10:29:01.433] [speech] 
+[2026-11-28 10:29:01.433] [speech] +1,395 Thorns [1,221 - 1,526]
+[2026-11-28 10:29:01.434] [speech] 
+[2026-11-28 10:29:01.434] [speech] +11.9% Healing Received [11.0 - 15.0]%
+[2026-11-28 10:29:01.434] [speech] 
+[2026-11-28 10:29:01.435] [speech] +2,638 Lightning Resistance [2,275 - 2,800]
+[2026-11-28 10:29:01.435] [speech] Requires Level 70. Vessel of Hatred Item 
+[2026-11-28 10:29:01.435] [speech] Sell Value: 11,831 Gold
+[2026-11-28 10:29:01.435] [speech] Durability: 100/100. Tempers: 3/3
+[2026-11-28 10:29:01.435] [speech] Right mouse button
+[2026-11-28 10:29:01.436] [speech] Equip
+[2026-11-28 10:29:01.436] [speech] Shift key
+[2026-11-28 10:29:01.437] [speech] Left mouse button
+[2026-11-28 10:29:01.437] [speech] Link
+[2026-11-28 10:29:01.437] [speech] Control key
+[2026-11-28 10:29:01.437] [speech] Left mouse button
+[2026-11-28 10:29:01.438] [speech] Drop
+[2026-11-28 10:29:01.438] [speech] Shift key
+[2026-11-28 10:29:01.438] [speech] Compare
+[2026-11-28 10:29:01.438] [speech] Spacebar
+[2026-11-28 10:29:01.439] [speech] Mark as Junk
+[2026-11-28 10:29:02.247] [speech] RAVEN CROSS
+[2026-11-28 10:29:02.247] [speech] Ancestral Rare Bow
+[2026-11-28 10:29:02.247] [speech] 900 Item Power
+[2026-11-28 10:29:02.248] [speech] 3,692 Damage Per Second  (-15)
+[2026-11-28 10:29:02.248] [speech] 
+[2026-11-28 10:29:02.248] [speech] [2,729 - 3,985] Damage per Hit
+[2026-11-28 10:29:02.249] [speech] 
+[2026-11-28 10:29:02.249] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-28 10:29:02.249] [speech] 
+[2026-11-28 10:29:02.250] [speech] +218 Weapon Damage [188 - 314]
+[2026-11-28 10:29:02.250] [speech] 
+[2026-11-28 10:29:02.250] [speech] +3,770 Maximum Life [3,662 - 4,400]
+[2026-11-28 10:29:02.250] [speech] 
+[2026-11-28 10:29:02.251] [speech] x48% Critical Strike Damage Multiplier [26 - 50]%
+[2026-11-28 10:29:02.251] [speech] 
+[2026-11-28 10:29:02.251] [speech] x20% Poison Damage Multiplier [14 - 20]%
+[2026-11-28 10:29:02.252] [speech] Empty Socket
+[2026-11-28 10:29:02.252] [speech] Empty Socket
+[2026-11-28 10:29:02.252] [speech] Requires Level 70Rogue. Only
+[2026-11-28 10:29:02.253] [speech] Sell Value: 23,662 Gold
+[2026-11-28 10:29:02.253] [speech] Durability: 100/100. Tempers: 3/3
+[2026-11-28 10:29:02.254] [speech] Right mouse button
+[2026-11-28 10:29:02.254] [speech] Equip
+[2026-11-28 10:29:02.254] [speech] Shift key
+[2026-11-28 10:29:02.254] [speech] Left mouse button
+[2026-11-28 10:29:02.254] [speech] Link
+[2026-11-28 10:29:02.254] [speech] Control key
+[2026-11-28 10:29:02.255] [speech] Left mouse button
+[2026-11-28 10:29:02.255] [speech] Drop
+[2026-11-28 10:29:02.255] [speech] Shift key
+[2026-11-28 10:29:02.256] [speech] Compare
+[2026-11-28 10:29:02.256] [speech] Spacebar
+[2026-11-28 10:29:02.256] [speech] Mark as Junk
+[2026-11-28 10:29:03.035] [speech] DISTINGUISHED FLIGHT
+[2026-11-28 10:29:03.036] [speech] Ancestral Rare Bow
+[2026-11-28 10:29:03.036] [speech] 900 Item Power
+[2026-11-28 10:29:03.037] [speech] 3,721 Damage Per Second  (+14)
+[2026-11-28 10:29:03.037] [speech] 
+[2026-11-28 10:29:03.038] [speech] [2,755 - 4,011] Damage per Hit
+[2026-11-28 10:29:03.038] [speech] 
+[2026-11-28 10:29:03.038] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-28 10:29:03.038] [speech] 
+[2026-11-28 10:29:03.039] [speech] +244 Weapon Damage [188 - 314]
+[2026-11-28 10:29:03.039] [speech] 
+[2026-11-28 10:29:03.039] [speech] +4,210 Maximum Life [3,662 - 4,400]
+[2026-11-28 10:29:03.039] [speech] 
+[2026-11-28 10:29:03.040] [speech] +1,106 Life on Kill +[1,052 - 1,264]
+[2026-11-28 10:29:03.040] [speech] 
+[2026-11-28 10:29:03.040] [speech] x38% Critical Strike Damage Multiplier [26 - 50]%
+[2026-11-28 10:29:03.040] [speech] Empty Socket
+[2026-11-28 10:29:03.040] [speech] Empty Socket
+[2026-11-28 10:29:03.041] [speech] Requires Level 70Rogue. Only
+[2026-11-28 10:29:03.041] [speech] Sell Value: 23,662 Gold
+[2026-11-28 10:29:03.041] [speech] Durability: 100/100. Tempers: 3/3
+[2026-11-28 10:29:03.041] [speech] Right mouse button
+[2026-11-28 10:29:03.042] [speech] Equip
+[2026-11-28 10:29:03.042] [speech] Shift key
+[2026-11-28 10:29:03.042] [speech] Left mouse button
+[2026-11-28 10:29:03.042] [speech] Link
+[2026-11-28 10:29:03.043] [speech] Control key
+[2026-11-28 10:29:03.043] [speech] Left mouse button
+[2026-11-28 10:29:03.043] [speech] Drop
+[2026-11-28 10:29:03.043] [speech] Shift key
+[2026-11-28 10:29:03.044] [speech] Compare
+[2026-11-28 10:29:03.044] [speech] Spacebar
+[2026-11-28 10:29:03.044] [speech] Mark as Junk
+[2026-11-28 10:29:03.876] [speech] KEEN AMULET OF SPEED
+[2026-11-28 10:29:03.877] [speech] Ancestral Magic Amulet
+[2026-11-28 10:29:03.877] [speech] 900 Item Power
+[2026-11-28 10:29:03.877] [speech] 230 All Resist (-0% Toughness)
+[2026-11-28 10:29:03.878] [speech] 
+[2026-11-28 10:29:03.878] [speech] +8.9% Attack Speed [8.0 - 10.0]%
+[2026-11-28 10:29:03.878] [speech] 
+[2026-11-28 10:29:03.879] [speech] +24% Movement Speed [20 - 24]%
+[2026-11-28 10:29:03.879] [speech] Requires Level 70
+[2026-11-28 10:29:03.879] [speech] Sell Value: 14,789 Gold
+[2026-11-28 10:29:03.880] [speech] Right mouse button
+[2026-11-28 10:29:03.880] [speech] Equip
+[2026-11-28 10:29:03.880] [speech] Shift key
+[2026-11-28 10:29:03.881] [speech] Left mouse button
+[2026-11-28 10:29:03.881] [speech] Link
+[2026-11-28 10:29:03.881] [speech] Control key
+[2026-11-28 10:29:03.882] [speech] Left mouse button
+[2026-11-28 10:29:03.882] [speech] Drop
+[2026-11-28 10:29:03.882] [speech] Shift key
+[2026-11-28 10:29:03.882] [speech] Compare
+[2026-11-28 10:29:03.883] [speech] Spacebar
+[2026-11-28 10:29:03.883] [speech] Mark as Junk

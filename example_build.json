@@ -1,0 +1,9 @@
+{
+  "name": "Made-up test build",
+  "slots": {
+    "helm":   {"stats": {"Maximum Life": 1, "Cooldown Reduction": 2, "Intelligence": 3, "Armor": 4}},
+    "ring1":  {"stats": {"Critical Strike Chance": 1, "Attack Speed": 2, "Maximum Life": 3, "Intelligence": 4}},
+    "ring2":  {"stats": {"Critical Strike Chance": 1, "Attack Speed": 2, "Maximum Life": 3, "Intelligence": 4}},
+    "gloves": {"unique": "Test Grips", "stats": {"Attack Speed": 1, "Critical Strike Chance": 2, "Intelligence": 3, "Maximum Life": 4}}
+  }
+}

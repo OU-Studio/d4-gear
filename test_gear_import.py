@@ -1,0 +1,229 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import gear_engine as engine
+import gear_import as importer
+import gear_library as library
+from gear_engine import Affix, Item
+from gear_live import Tracker
+from gear_panel import panel_model, shown_slots
+from gear_parser import Scanned
+
+
+def slot(slug, title, kind, stats):
+    return {"gameSlotSlug": slug, "gameEntity": {
+        "title": title, "type": kind,
+        "modifiers": {"gearStats": [{"id": s, "isGreater": False} for s in stats.split()]}}}
+
+
+def priority(slug, stats):
+    return {"type": slug, "modifiers": [{"slug": s, "type": "gear"} for s in stats.split()]
+            + [{"slug": "emerald", "type": "socket"}]}
+
+
+# Shaped like the real page, trimmed to what is read.
+STARTER = {"id": "8", "genericBuilder": {"slots": [
+    slot("helm", "Leoric's Crown", "uniqueItems",
+         "primary-core-stat attack-speed maximum-life ranks-to-poison-imbuement"),
+    slot("gloves", "Aspect of Imitated Imbuement", "aspects",
+         "vulnerable-damage-multiplier damage-over-time-multiplier "
+         "poison-damage-multiplier ranks-to-dance-of-knives"),
+    slot("dual-wield-weapon-1", "Aspect of Malice", "aspects",
+         "dexterity weapon-damage-min damage-over-time-multiplier maximum-life"),
+    slot("season-12-charm-1", "A charm", "charms", ""),
+    {"gameSlotSlug": "season-15-power-slot-core", "gameEntity": None}]},
+    "equipmentPriorityList": [priority(
+        "gloves", "damage-over-time-multiplier ranks-to-dance-of-knives "
+        "vulnerable-damage-multiplier poison-damage-multiplier")]}
+ENDGAME = {"id": "9", "genericBuilder": {"slots": [
+    slot("helm", "Cowl of the Nameless", "uniqueItems",
+         "primary-core-stat ranks-to-imbuements-skills maximum-life cooldown-reduction"),
+    slot("dual-wield-weapon-1", "Grief (1h Sword)", "uniqueItems",
+         "weapon-damage deadly-strike-chance attack-speed damage-over-time-multiplier")]},
+    "equipmentPriorityList": []}
+DOCUMENT = {
+    "data": {"name": "Dance of Knives", "buildVariants": {"values": [ENDGAME, STARTER]}},
+    "content": [None, {"data": {"childrenVariants": [
+        {"id": "9", "title": "Endgame"}, {"id": "8", "title": "⏫ Starter"}]}}],
+    "tags": {"data": [{"groupSlug": "class", "name": "Rogue"},
+                      {"groupSlug": "season", "name": "Season 15"}]}}
+STATE = {"diablo4State": {"apollo": {"graphqlV2": {"queries": [{"state": {"data": [
+    {"game": {"documents": {"userGeneratedDocumentBySlug": {"data": DOCUMENT}}}}]}}]}}}}
+PAGE = ('<html><script>window.__PRELOADED_STATE__=' + json.dumps(STATE) +
+        ';</script></html>')
+LINK = ("https://mobalytics.gg/diablo-4/builds/rogue-dance-of-knives"
+        "?ws-ngf5-1=activeVariantId%2C9")
+
+
+class Import(unittest.TestCase):
+    def test_versions_stats_and_uniques(self):
+        plan, notes = importer.from_page(PAGE, LINK)
+        self.assertEqual([v["name"] for v in plan["versions"]], ["Endgame", "Starter"])
+        self.assertEqual((plan["active"], plan["class"]), ("8", "Rogue"))
+        self.assertNotIn("?", plan["source"])
+        end, start = plan["versions"]
+        self.assertEqual(list(start["slots"]), ["helm", "gloves", "weapon1"])
+        self.assertEqual(start["slots"]["helm"], {
+            "stats": {"Dexterity": 1, "Attack Speed": 2, "Maximum Life": 3,
+                      "Poison Imbuement": 4}, "unique": "Leoric's Crown"})
+        # The author's priority list orders the stats.
+        self.assertEqual(list(start["slots"]["gloves"]["stats"])[:2],
+                         ["Damage Over Time Multiplier", "Dance of Knives"])
+        self.assertEqual(start["slots"]["weapon1"]["stats"]["Weapon Damage"], 2)
+        self.assertEqual(end["slots"]["weapon1"]["unique"], "Grief")
+        self.assertEqual(notes, [])
+
+    def test_version_in_the_link_is_selected(self):
+        self.assertEqual(importer.check_link(LINK)[1], "9")
+        self.assertEqual(importer.from_page(PAGE, LINK, "9")[0]["active"], "9")
+
+    def test_paste_from_browser_button(self):
+        text = json.dumps({"d4gear": 1, "link": LINK, "document": DOCUMENT})
+        self.assertTrue(importer.is_paste(text))
+        plan, _ = importer.from_paste(text)
+        self.assertEqual((plan["active"], len(plan["versions"])), ("9", 2))
+        with self.assertRaises(importer.ImportFailed):
+            importer.from_paste("hello")
+
+    def test_button_script_is_shipped(self):
+        script = Path("browser_button.js").read_text(encoding="utf-8")
+        self.assertIn('d4gear:1', script)
+        with tempfile.TemporaryDirectory() as d:
+            page = importer.button_page(script, Path(d) / "b.html").read_text()
+            self.assertIn('href="javascript:', page)
+
+    def test_bad_links_and_pages(self):
+        for link in ("https://example.com/diablo-4/builds/x",
+                     "http://mobalytics.gg/diablo-4/builds/x",
+                     "https://mobalytics.gg/diablo-4/planner/builds"):
+            with self.assertRaises(importer.ImportFailed):
+                importer.check_link(link)
+        with self.assertRaises(importer.ImportFailed):
+            importer.from_page("<html></html>")
+
+
+class Saved(unittest.TestCase):
+    def test_library_round_trip_and_editing(self):
+        with tempfile.TemporaryDirectory() as d:
+            store = library.Library(d)
+            store.seed("dance_of_knives_starter.json")
+            plan = importer.from_page(PAGE, LINK)[0]
+            key = store.add(plan)
+            self.assertEqual(list(store.plans), [key])  # untouched example removed
+            library.set_slot(store.plan, "boots", [("Armor", "1"), ("", "2")], "",
+                             everywhere=True)
+            library.add_version(store.plan, "Mine")
+            library.set_slot(store.plan, "boots", [("Movement Speed", 1)])
+            store.save()
+            again = library.Library(d)
+            self.assertEqual([v["name"] for v in again.plan["versions"]],
+                             ["Endgame", "Starter", "Mine"])
+            self.assertEqual(again.active_build().slots["boots"].stats, {"Movement Speed": 1})
+            self.assertEqual(again.plan["versions"][0]["slots"]["boots"]["stats"], {"Armor": 1})
+            self.assertEqual([b.name for b in again.other_builds()], ["Endgame", "Starter"])
+            with self.assertRaises(ValueError):
+                library.set_slot(again.plan, "boots", [("Armor", 1), ("armor", 2)])
+            with self.assertRaises(ValueError):
+                again.delete(key)
+
+    def test_edited_example_is_kept(self):
+        with tempfile.TemporaryDirectory() as d:
+            store = library.Library(d)
+            store.seed("dance_of_knives_starter.json")
+            store.save()
+            store.add(importer.from_page(PAGE, LINK)[0])
+            self.assertEqual(len(store.plans), 2)
+
+
+class OtherVersions(unittest.TestCase):
+    def setUp(self):
+        plan = importer.from_page(PAGE, LINK)[0]
+        starter = library.to_build(library.version(plan, "8"), "x")
+        endgame = library.to_build(library.version(plan, "9"), "Endgame")
+        self.tracker = Tracker(starter, [endgame])
+        self.leoric = Item("helm", [Affix("Dexterity"), Affix("Attack Speed"),
+                                    Affix("Maximum Life")], "unique", "LEORIC'S CROWN")
+        self.tracker.worn["helm"] = self.leoric
+
+    def test_later_unique_is_kept_and_flagged(self):
+        cowl = Item("helm", [Affix("Dexterity"), Affix("Poison Imbuement")], "unique",
+                    "COWL OF THE NAMELESS")
+        verdict, _, _ = self.tracker.add(Scanned(cowl, False, True, 900))
+        self.assertEqual(verdict, "Keep")
+        # Imbuement Skills and Poison Imbuement count as each other.
+        self.assertTrue(self.tracker.summary[0].startswith("★ Endgame: "),
+                        self.tracker.summary)
+        self.assertGreater(self.tracker.last_score, -1)
+
+    def test_no_alert_when_it_would_not_beat_what_is_worn(self):
+        junk = Item("helm", [Affix("Thorns")], "unique", "SOMETHING ELSE")
+        verdict, _, _ = self.tracker.add(Scanned(junk, False, True, 900))
+        self.assertEqual(verdict, "Trash")
+        self.assertFalse(any("★" in x for x in self.tracker.summary))
+
+    def test_switching_version_keeps_worn_gear(self):
+        self.tracker.use(self.tracker.others[0], [self.tracker.build])
+        self.assertIs(self.tracker.worn["helm"], self.leoric)
+        self.assertEqual(self.tracker.progress(), 0)
+
+    def test_rings_count_whichever_way_round_the_version_lists_them(self):
+        stats = {"stats": {"Dexterity": 1}, "unique": ""}
+        build = engine.Build("b", {
+            "ring1": engine.SlotTarget(**stats),
+            "ring2": engine.SlotTarget({"All Skills": 1}, "Stone of Jordan")})
+        jordan = Item("ring", [Affix("All Skills")], "unique", "STONE OF JORDAN")
+        plain = Item("ring", [Affix("Dexterity")], "legendary", "PLAIN")
+        worn = {"ring1": jordan, "ring2": plain}
+        self.assertEqual(engine.arrange(build, worn), {"ring2": jordan, "ring1": plain})
+        self.assertEqual(engine.gear_progress(build, worn), 80)
+        self.assertIs(worn["ring1"], jordan)  # what is really worn is untouched
+
+    def test_panel_offers_unset_slots(self):
+        plan = importer.from_page(PAGE, LINK)[0]
+        columns = dict(panel_model(self.tracker.build, {}, shown_slots(plan)))
+        self.assertEqual(sum(map(len, columns.values())), 11)
+        self.assertEqual(columns["ARMOUR"][1]["footer"], "Click to add stats")
+
+
+class Levelling(unittest.TestCase):
+    def test_parser_reads_levelling_numbers(self):
+        import gear_parser as parser
+        scans = parser.parse(parser.read_lines("test_data/inventory_log.txt"))
+        pants = next(s.item for s in scans if s.item.name == "SCOUT EMBRACE")
+        self.assertEqual((pants.armor, pants.item_power), (2004, 900))
+        self.assertEqual(pants.values["Maximum Life"], 1395)
+        self.assertEqual(pants.values["Armor"], 2022)
+
+    def test_core_stat_first_and_weapons_by_dps(self):
+        build = engine.Build("b", {"helm": engine.SlotTarget({"Dexterity": 1}),
+                                   "weapon1": engine.SlotTarget({"Dexterity": 1})})
+        worn = {"helm": Item("helm", [], "rare", "OLD", item_power=500, armor=900,
+                             values={"Dexterity": 40}),
+                "weapon1": Item("weapon", [], "rare", "W", dps=1000, item_power=500)}
+        better = Item("helm", [Affix("Dexterity")], "rare", "N", item_power=520, armor=950,
+                      values={"Dexterity": 30, "All Stats": 15})
+        self.assertEqual(engine.level_evaluate(better, build, worn, "Dexterity").verdict, "Equip")
+        worse = Item("helm", [], "magic", "N", item_power=480, armor=800, values={})
+        self.assertEqual(engine.level_evaluate(worse, build, worn, "Dexterity").verdict, "Trash")
+        mixed = Item("helm", [], "rare", "N", item_power=560, armor=1200, values={"Dexterity": 10})
+        self.assertEqual(engine.level_evaluate(mixed, build, worn, "Dexterity").verdict,
+                         "Your call")
+        dagger = Item("weapon", [], "magic", "D", dps=1100, item_power=400)
+        self.assertEqual(engine.level_evaluate(dagger, build, worn, "Dexterity").verdict, "Equip")
+
+    def test_tracker_mode_has_no_percentages(self):
+        tracker = Tracker(engine.load_build("dance_of_knives_starter.json"))
+        tracker.use(tracker.build, levelling=True, core="Dexterity")
+        verdict, _, lines = tracker.add(Scanned(
+            Item("helm", [], "rare", "X", item_power=600, values={"Dexterity": 20}),
+            False, False, 600))
+        self.assertIsNone(tracker.last_score)
+        self.assertIn(verdict, ("Equip", "Your call", "Trash"))
+        self.assertFalse(any("%" in x for x in lines))
+        self.assertEqual(engine.guess_core(tracker.build), "Dexterity")
+
+
+if __name__ == "__main__":
+    unittest.main()
