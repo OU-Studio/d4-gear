@@ -478,3 +478,152 @@ class VersionDialog(Dialog):
         elif self.ask("Delete this version? This can't be undone.") and \
                 self._change(lambda p: library.remove_version(p, self.ident)):
             self.close()
+
+
+class GheedDialog(Dialog):
+    """Gheed's Gear settings: the API key from the website, and which game you trade in."""
+
+    def __init__(self, app):
+        import gear_gheed
+        super().__init__(app, "Gheed's Gear")
+        tk, px = self.tk, self.px
+        g = app.gheed
+        self.label(self.win, "Prices from the Gheed's Gear trade site show on item tooltips. "
+                             "With a key, F8 on a hovered item lists it there.", TEXT, 13,
+                   wrap=560).pack(anchor="w")
+        self.label(self.win, "API KEY", MUTED, 11, True).pack(anchor="w", pady=(px(12), 0))
+        self.key = tk.StringVar(self.win, g.settings["key"])
+        row = tk.Frame(self.win, bg=BG)
+        row.pack(fill="x", pady=px(5))
+        self.entry(row, self.key, 52).pack(side="left", fill="x", expand=True)
+        self.button(row, "Get a key", lambda: self._open(g.settings["site"] + "/account")).pack(
+            side="left", padx=(px(8), 0))
+        self.label(self.win, "WHERE YOU TRADE", MUTED, 11, True).pack(anchor="w", pady=(px(12), 0))
+        row = tk.Frame(self.win, bg=BG)
+        row.pack(fill="x", pady=px(5))
+        self.region = self.combo(row, list(gear_gheed.REGIONS.values()), 12, True)
+        self.region.set(gear_gheed.REGIONS.get(g.settings["region"], "Europe"))
+        self.region.pack(side="left")
+        self.season = self.combo(row, ["Season", "Eternal"], 9, True)
+        self.season.set("Season" if g.settings["season"] else "Eternal")
+        self.season.pack(side="left", padx=px(8))
+        self.mode = self.combo(row, ["Softcore", "Hardcore"], 10, True)
+        self.mode.set("Hardcore" if g.settings["hardcore"] else "Softcore")
+        self.mode.pack(side="left")
+        self.prices = tk.BooleanVar(self.win, g.settings["prices"])
+        self.tick_box(self.win, "Show prices on item tooltips", self.prices).pack(
+            anchor="w", pady=(px(10), 0))
+        self.message = self.label(self.win, "", MUTED, 12, wrap=560)
+        self.message.pack(anchor="w", pady=(px(8), 0))
+        bar = tk.Frame(self.win, bg=BG)
+        bar.pack(fill="x", pady=(px(8), 0))
+        self.button(bar, "Save", self.save, GOLD).pack(side="right")
+        self.button(bar, "Cancel", self.close).pack(side="right", padx=px(8))
+        self.button(bar, "Save and test key", lambda: self.save(test=True)).pack(side="left")
+        self.show()
+
+    def _open(self, url):
+        import webbrowser
+        webbrowser.open(url)
+
+    def save(self, test=False):
+        import gear_gheed
+        regions = {v: k for k, v in gear_gheed.REGIONS.items()}
+        self.app.gheed.save(key=self.key.get().strip(), region=regions[self.region.get()],
+                            season=self.season.get() == "Season",
+                            hardcore=self.mode.get() == "Hardcore", prices=self.prices.get())
+        if not test:
+            return self.close()
+        if not self.app.gheed.ready:
+            self.message.configure(text="Paste a key first (Get a key opens the website).", fg=BAD)
+            return
+        self.message.configure(text="Checking…", fg=MUTED)
+        self._wait(self.app.gheed.check_key())
+
+    def _wait(self, future):
+        if not self.win.winfo_exists():
+            return
+        if not future.done():
+            self.win.after(100, self._wait, future)
+        elif future.exception():
+            self.message.configure(text=str(future.exception()), fg=BAD)
+        else:
+            self.message.configure(text=f"Key works: signed in as {future.result()['battletag']}.",
+                                   fg=GOLD)
+
+
+class SendDialog(Dialog):
+    """List the hovered item on Gheed's Gear, after checking the price."""
+
+    def __init__(self, app, scan, key):
+        import gear_gheed
+        title = gear_panel_title(scan)
+        super().__init__(app, "Send to Gheed")
+        tk, px = self.tk, self.px
+        self.scan, self.g = scan, app.gheed
+        g = self.g
+        self.label(self.win, title, GOLD, 15, True, wrap=520).pack(anchor="w")
+        stats = ", ".join(("★ " if a.ga else "") + a.name for a in scan.item.affixes)
+        self.label(self.win, f"{scan.item_power} item power · {stats}", MUTED, 12,
+                   wrap=520).pack(anchor="w", pady=(px(2), px(10)))
+        realm = ("Season" if g.settings["season"] else "Eternal") + \
+            (" Hardcore" if g.settings["hardcore"] else "") + " · " + \
+            gear_gheed.REGIONS.get(g.settings["region"], "")
+        self.label(self.win, f"PRICE IN GOLD  ({realm})", MUTED, 11, True).pack(anchor="w")
+        guess = g.suggested(key)
+        self.price = tk.StringVar(self.win, gear_gheed.gold(guess) if guess else "")
+        box = self.entry(self.win, self.price, 20)
+        box.pack(anchor="w", pady=px(5))
+        box.bind("<Return>", lambda e: self.send())
+        box.focus_set()
+        hint = f"Gheed suggests about {gear_gheed.gold(guess)}." if guess else \
+            "No price to go on yet: set your own (e.g. 2.5b, 750m)."
+        self.label(self.win, hint, MUTED, 11).pack(anchor="w")
+        self.label(self.win, "NOTE (optional)", MUTED, 11, True).pack(anchor="w", pady=(px(10), 0))
+        self.note = tk.StringVar(self.win)
+        self.entry(self.win, self.note, 44).pack(anchor="w", pady=px(5))
+        self.message = self.label(self.win, "", MUTED, 12, wrap=520)
+        self.message.pack(anchor="w", pady=(px(4), 0))
+        bar = tk.Frame(self.win, bg=BG)
+        bar.pack(fill="x", pady=(px(8), 0))
+        self.go = self.button(bar, "Send to Gheed", self.send, GOLD)
+        self.go.pack(side="right")
+        self.button(bar, "Cancel", self.close).pack(side="right", padx=px(8))
+        self.show()
+        box.select_range(0, "end")
+
+    def send(self):
+        import gear_gheed
+        price = gear_gheed.parse_gold(self.price.get())
+        if not price:
+            self.message.configure(text="Type a price, like 2.5b or 750m.", fg=BAD)
+            return
+        self.go.configure(state="disabled")
+        self.message.configure(text="Sending…", fg=MUTED)
+        try:
+            future = self.g.send(self.scan, price, self.note.get().strip())
+        except RuntimeError as error:
+            self.message.configure(text=str(error), fg=BAD)
+            return
+        self._wait(future)
+
+    def _wait(self, future):
+        import webbrowser
+        if not self.win.winfo_exists():
+            return
+        if not future.done():
+            self.win.after(100, self._wait, future)
+            return
+        self.go.configure(state="normal")
+        if future.exception():
+            self.message.configure(text=str(future.exception()), fg=BAD)
+            return
+        made = future.result()
+        url = self.g.listing_url(made["id"])
+        self.message.configure(text=f"Listed! {url}", fg=GOLD)
+        self.go.configure(text="Open listing", command=lambda: (webbrowser.open(url), self.close()))
+
+
+def gear_panel_title(scan):
+    from gear_panel import title_case
+    return f"{title_case(scan.item.name)}  ({scan.item.rarity} {scan.kind or scan.item.slot})"

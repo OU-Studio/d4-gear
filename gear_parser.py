@@ -29,6 +29,8 @@ class Scanned:
     max_tempers: int = 0
     label: str = ""                # equipped slot heading, e.g. "Off-Hand"
     stat_lines: tuple = ()         # every stat line with its values, as read
+    kind: str = ""                 # e.g. "Dagger", "Bow", "Helm"
+    bound: bool = False            # "Account Bound": can't be traded
 
 
 LABELS = {"Head", "Torso", "Hands", "Legs", "Feet", "Ranged", "Neck", "Ring",
@@ -61,7 +63,7 @@ def parse(lines):
         ancestral, rarity, kind = head.groups()
         name = re.sub(r"^\[[^\]]+\]\.\s*", "", lines[i - 1]).strip()
         affixes, tempers, started, blank, open_block = [], 0, False, False, True
-        dps, modifiable, armor, values = 0.0, True, 0.0, {}
+        dps, modifiable, armor, values, bound = 0.0, True, 0.0, {}, False
         stat_lines = []
         for line in lines[i + 2:]:
             d = re.match(r"^([\d,.]+) Damage Per Second", line)
@@ -70,6 +72,8 @@ def parse(lines):
             own = re.match(r"^([\d,]+) Armor\b", line)
             if own and not armor and not started:
                 armor = float(own.group(1).replace(",", ""))
+            if "Account Bound" in line:
+                bound = True
             if line == "Unmodifiable":
                 modifiable = False
             if line.startswith(("Requires Level", "Sell Value")) or RARITY.match(line):
@@ -113,7 +117,7 @@ def parse(lines):
                                   name, modifiable, dps, power_value, armor, values),
                              equipped, bool(ancestral),
                              int(power.group(1).replace(",", "")), tempers,
-                             label if equipped else "", tuple(stat_lines)))
+                             label if equipped else "", tuple(stat_lines), kind, bound))
     return items
 
 
