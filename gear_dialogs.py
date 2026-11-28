@@ -1,0 +1,480 @@
+"""The editing windows opened from the build panel."""
+import copy
+from concurrent.futures import ThreadPoolExecutor
+
+import gear_engine as engine
+import gear_import as importer
+import gear_library as library
+from gear_panel import BAD, BG, CARD, EDGE, GOLD, MUTED, SANS, SERIF, TEXT
+
+ANY = "Legendary (any aspect)"
+# Offered in the stat boxes on top of whatever your builds and scans contain.
+COMMON = """Strength Dexterity Intelligence Willpower|All Damage Multiplier|All Skills|
+Armor|Attack Speed|Cooldown Reduction|Critical Strike Chance|Critical Strike Damage Multiplier|
+Damage Over Time Multiplier|Damage Reduction|Maximum Life|Movement Speed|
+Resistance to All Elements|Resource Generation|Vulnerable Damage Multiplier|Weapon Damage"""
+COMMON_STATS = [part.strip() for chunk in COMMON.replace("\n", "").split("|")
+                for part in (chunk.split() if chunk.startswith("Strength") else [chunk])]
+
+
+class Dialog:
+    """A normal window in the panel's colours. Only one is open at a time."""
+
+    def __init__(self, app, title):
+        import tkinter as tk
+        self.app, self.tk = app, tk
+        if app.dialog:
+            app.dialog.close()
+        app.dialog = self
+        self.s = app.panel.s
+        self.win = tk.Toplevel(app.root, bg=BG, padx=self.px(18), pady=self.px(14))
+        self.win.title(f"D4 Gear - {title}")
+        self.win.attributes("-topmost", True)
+        self.win.resizable(False, False)
+        self.win.protocol("WM_DELETE_WINDOW", self.close)
+        self.win.bind("<Escape>", lambda e: self.close())
+        self._style_boxes()
+        self.heading = self.label(self.win, title, GOLD, 19, family=SERIF)
+        self.heading.pack(anchor="w", pady=(0, self.px(10)))
+
+    def show(self):
+        self.win.update_idletasks()
+        x = (self.win.winfo_screenwidth() - self.win.winfo_reqwidth()) // 2
+        y = (self.win.winfo_screenheight() - self.win.winfo_reqheight()) // 3
+        self.win.geometry(f"+{max(0, x)}+{max(0, y)}")
+        self.win.lift()
+        self.win.focus_force()
+
+    def close(self):
+        if self.app.dialog is self:
+            self.app.dialog = None
+        self.win.destroy()
+
+    def px(self, value):
+        return int(round(value * self.s))
+
+    def font(self, size=13, bold=False, family=SANS):
+        return (family, -max(1, self.px(size)), "bold" if bold else "normal")
+
+    def label(self, parent, text="", colour=TEXT, size=13, bold=False, family=SANS, wrap=0):
+        return self.tk.Label(parent, text=text, fg=colour, bg=BG, justify="left",
+                             anchor="w", font=self.font(size, bold, family),
+                             wraplength=self.px(wrap))
+
+    def button(self, parent, text, action, colour=TEXT):
+        return self.tk.Button(
+            parent, text=text, command=action, fg=colour, bg=CARD, relief="flat",
+            activeforeground=colour, activebackground=EDGE, font=self.font(13),
+            highlightthickness=1, highlightbackground=EDGE, bd=0,
+            padx=self.px(14), pady=self.px(5), cursor="hand2")
+
+    def entry(self, parent, variable, width=28):
+        return self.tk.Entry(
+            parent, textvariable=variable, width=width, fg=TEXT, bg=CARD, relief="flat",
+            insertbackground=TEXT, font=self.font(13), highlightthickness=1,
+            highlightbackground=EDGE, highlightcolor=GOLD)
+
+    def listbox(self, parent, width=28, height=10):
+        return self.tk.Listbox(
+            parent, width=width, height=height, fg=TEXT, bg=CARD, relief="flat",
+            selectbackground=EDGE, selectforeground=GOLD, font=self.font(13),
+            highlightthickness=1, highlightbackground=EDGE, activestyle="none",
+            exportselection=False)
+
+    def tick_box(self, parent, text, variable, radio_value=None):
+        kind = self.tk.Checkbutton if radio_value is None else self.tk.Radiobutton
+        extra = {} if radio_value is None else {"value": radio_value}
+        return kind(parent, text=text, variable=variable, fg=TEXT, bg=BG, selectcolor=CARD,
+                    activebackground=BG, activeforeground=GOLD, font=self.font(13),
+                    anchor="w", highlightthickness=0, bd=0, **extra)
+
+    def _style_boxes(self):
+        from tkinter import ttk
+        style = ttk.Style(self.win)
+        style.theme_use("clam")
+        style.configure("Gear.TCombobox", fieldbackground=CARD, background=CARD,
+                        foreground=TEXT, arrowcolor=GOLD, bordercolor=EDGE,
+                        lightcolor=EDGE, darkcolor=EDGE, insertcolor=TEXT,
+                        arrowsize=self.px(14), padding=self.px(4))
+        style.map("Gear.TCombobox", fieldbackground=[("readonly", CARD)],
+                  foreground=[("readonly", TEXT)],
+                  selectbackground=[("readonly", CARD)],
+                  selectforeground=[("readonly", TEXT)])
+        for option, value in (("background", CARD), ("foreground", TEXT),
+                              ("selectBackground", EDGE), ("selectForeground", GOLD)):
+            self.win.option_add(f"*TCombobox*Listbox.{option}", value)
+        self.win.option_add("*TCombobox*Listbox.font", self.font(13))
+
+    def combo(self, parent, values, width, readonly=False):
+        from tkinter import ttk
+        return ttk.Combobox(parent, values=values, width=width, style="Gear.TCombobox",
+                            font=self.font(13), height=14,
+                            state="readonly" if readonly else "normal")
+
+    def ask(self, question):
+        from tkinter import messagebox
+        return messagebox.askyesno("D4 Gear", question, parent=self.win)
+
+
+class SlotDialog(Dialog):
+    """Which item and which stats one slot of the version in use should have."""
+
+    def __init__(self, app, slot):
+        plan = app.library.plan
+        chosen = library.version(plan)
+        super().__init__(app, f"{library.slot_label(slot)}  ·  {chosen['name']}")
+        tk, px = self.tk, self.px
+        self.slot = slot
+        target = chosen["slots"].get(slot, {"stats": {}, "unique": ""})
+        stats, uniques = app.known()
+        self.uniques = sorted(uniques.get(engine.slot_type(slot), set()))
+        self.item = target.get("unique", "")
+        body = tk.Frame(self.win, bg=BG)
+        body.pack()
+
+        left = tk.Frame(body, bg=BG)
+        left.pack(side="left", anchor="n", padx=(0, px(22)))
+        self.label(left, "ITEM  (type to search, or name a unique)", MUTED, 11, True).pack(anchor="w")
+        self.search = tk.StringVar(self.win)
+        self.entry(left, self.search).pack(fill="x", pady=px(5))
+        self.items = self.listbox(left, 28, 8)
+        self.items.pack(fill="x")
+        self.picked = self.label(left, "", GOLD, 13, True, wrap=250)
+        self.picked.pack(anchor="w", pady=(px(7), 0))
+        self.items.bind("<<ListboxSelect>>", self._pick)
+        self.search.trace_add("write", lambda *a: self._list())
+
+        right = tk.Frame(body, bg=BG)
+        right.pack(side="left", anchor="n")
+        self.label(right, "STATS WANTED", MUTED, 11, True).grid(row=0, column=0, sticky="w")
+        self.label(right, "PRIORITY", MUTED, 11, True).grid(row=0, column=1, sticky="w",
+                                                            padx=(px(8), 0))
+        ordered = sorted(target["stats"].items(), key=lambda x: x[1])
+        self.rows = []
+        for index in range(4):
+            name, priority = ordered[index] if index < len(ordered) else ("", index + 1)
+            box = self.combo(right, sorted(stats), 31)
+            box.set(name)
+            box.configure(postcommand=lambda b=box, every=sorted(stats): self._filter(b, every))
+            box.grid(row=index + 1, column=0, pady=px(4))
+            rank = self.combo(right, ["1", "2", "3", "4"], 3, True)
+            rank.set(str(priority))
+            rank.grid(row=index + 1, column=1, padx=(px(8), 0))
+            self.rows.append((box, rank))
+        self.label(right, "1 must have  ·  2 very useful  ·  3 great  ·  4 nice to have\n"
+                          "Stats can share a number. Leave a box empty to skip it.",
+                   MUTED, 11).grid(row=5, column=0, columnspan=2, sticky="w", pady=(px(8), 0))
+
+        self.everywhere = tk.BooleanVar(self.win, False)
+        if len(plan["versions"]) > 1:
+            self.tick_box(self.win, "Use this for every version of the build",
+                          self.everywhere).pack(anchor="w", pady=(px(12), 0))
+        self.error = self.label(self.win, "", BAD, 12, wrap=560)
+        self.error.pack(anchor="w", pady=(px(6), 0))
+        bar = tk.Frame(self.win, bg=BG)
+        bar.pack(fill="x", pady=(px(6), 0))
+        self.button(bar, "Clear slot", self.clear, BAD).pack(side="left")
+        self.button(bar, "Save", self.save, GOLD).pack(side="right")
+        self.button(bar, "Cancel", self.close).pack(side="right", padx=px(8))
+        self._list()
+        self.show()
+
+    def _list(self):
+        typed = self.search.get().strip()
+        found = [u for u in self.uniques if typed.casefold() in u.casefold()]
+        self.choices = [""] + found
+        if typed and not any(engine.same_name(typed, u) for u in found):
+            self.choices.append(typed)
+        self.items.delete(0, "end")
+        for name in self.choices:
+            known = name in self.uniques
+            self.items.insert("end", ANY if not name else name if known else f'Use "{name}"')
+        self.picked.configure(text=f"Selected: {self.item or ANY}")
+
+    def _pick(self, _event=None):
+        row = self.items.curselection()
+        if row:
+            self.item = self.choices[row[0]]
+            self.picked.configure(text=f"Selected: {self.item or ANY}")
+
+    def _filter(self, box, every):
+        typed = box.get().strip().casefold()
+        found = [s for s in every if typed in s.casefold()]
+        exact = any(s.casefold() == typed for s in every)
+        box.configure(values=every if exact or not found else found)
+
+    def _write(self, stats, unique):
+        plan = copy.deepcopy(self.app.library.plan)
+        try:
+            library.set_slot(plan, self.slot, stats, unique, self.everywhere.get())
+        except ValueError as error:
+            self.error.configure(text=str(error))
+            return
+        self.app.library.replace(self.app.library.current, plan)
+        self.close()
+        self.app.reload()
+
+    def save(self):
+        stats = [(box.get(), rank.get()) for box, rank in self.rows]
+        if not any(name.strip() for name, _ in stats):
+            self.error.configure(text="Add at least one stat, or use Clear slot.")
+            return
+        self._write(stats, self.item)
+
+    def clear(self):
+        self._write([], "")
+
+
+class ImportDialog(Dialog):
+    """Paste a Mobalytics link, check what was found, save it."""
+
+    def __init__(self, app):
+        super().__init__(app, "Import from Mobalytics")
+        tk, px = self.tk, self.px
+        self.pool = ThreadPoolExecutor(max_workers=1)
+        self.found = None
+        self.label(self.win, "Open the build on Mobalytics, click the D4 Gear button in your "
+                             "bookmarks bar, then Paste from browser.", TEXT, 13,
+                   wrap=560).pack(anchor="w")
+        top = tk.Frame(self.win, bg=BG)
+        top.pack(fill="x", pady=(px(8), px(14)))
+        self.button(top, "Paste from browser", self.paste, GOLD).pack(side="left")
+        self.button(top, "Get the browser button", self.setup).pack(side="left", padx=px(8))
+        self.label(self.win, "Or try a build link", MUTED, 11, True).pack(anchor="w")
+        self.link = tk.StringVar(self.win)
+        copied = self._clipboard()
+        if "mobalytics.gg/diablo-4/" in copied and len(copied) < 500:
+            self.link.set(copied)
+        box = self.entry(self.win, self.link, 64)
+        box.pack(fill="x", pady=px(5))
+        box.bind("<Return>", lambda e: self.get())
+        box.focus_set()
+        bar = tk.Frame(self.win, bg=BG)
+        bar.pack(fill="x", pady=px(4))
+        self.go = self.button(bar, "Get build", self.get)
+        self.go.pack(side="left")
+        self.button(bar, "Cancel", self.close).pack(side="right")
+        self.message = self.label(self.win, "", MUTED, 12, wrap=540)
+        self.message.pack(anchor="w", pady=px(4))
+        self.result = tk.Frame(self.win, bg=BG)
+        self.result.pack(fill="x")
+        self.show()
+        if importer.is_paste(copied):  # the button was already used
+            self.paste()
+
+    def _clipboard(self):
+        try:
+            return self.win.clipboard_get().strip()
+        except self.tk.TclError:
+            return ""
+
+    def paste(self):
+        self._start(importer.from_paste, self._clipboard())
+
+    def setup(self):
+        import webbrowser
+        from pathlib import Path
+        here = Path(__file__).resolve().parent
+        page = importer.button_page((here / "browser_button.js").read_text(encoding="utf-8").strip(),
+                                    self.app.library.folder / importer.BUTTON_PAGE)
+        webbrowser.open(page.as_uri())
+        self.message.configure(fg=MUTED, text="Opened a page in your browser: drag the "
+                               "D4 Gear button from it onto your bookmarks bar.")
+
+    def get(self):
+        self._start(importer.from_link, self.link.get())
+
+    def _start(self, work, value):
+        self.go.configure(state="disabled")
+        self.message.configure(text="Reading the build…", fg=MUTED)
+        for child in self.result.winfo_children():
+            child.destroy()
+        self._wait(self.pool.submit(work, value))
+
+    def _wait(self, future):
+        if not self.win.winfo_exists():
+            return
+        if not future.done():
+            self.win.after(100, self._wait, future)
+            return
+        self.go.configure(state="normal")
+        error = future.exception()
+        if error:
+            known = isinstance(error, importer.ImportFailed)
+            text = str(error) if known else f"Import failed: {error!r}"
+            self.message.configure(fg=BAD, text=text)
+            return
+        self._preview(*future.result())
+
+    def _preview(self, plan, notes):
+        tk, px = self.tk, self.px
+        self.found = plan
+        self.message.configure(text="", fg=MUTED)
+        frame = self.result
+        self.label(frame, plan["name"], GOLD, 15, True, wrap=540).pack(anchor="w")
+        about = "  ·  ".join(x for x in (plan["class"], plan["season"]) if x)
+        if about:
+            self.label(frame, about, MUTED, 12).pack(anchor="w")
+        self.label(frame, "Which version are you on now?", TEXT, 13, True).pack(
+            anchor="w", pady=(px(10), px(2)))
+        self.on = tk.StringVar(self.win, plan["active"])
+        for v in plan["versions"]:
+            self.tick_box(frame, f"{v['name']}   ({len(v['slots'])} slots)", self.on,
+                          v["id"]).pack(anchor="w")
+        if notes:
+            more = f"\n+ {len(notes) - 6} more" if len(notes) > 6 else ""
+            self.label(frame, "\n".join(notes[:6]) + more, BAD, 11, wrap=540).pack(
+                anchor="w", pady=(px(8), 0))
+        self.old = self.app.library.from_source(plan["source"])
+        self.replace = tk.BooleanVar(self.win, False)
+        if self.old:
+            self.tick_box(frame, "Replace my saved copy of this build (my edits to it are lost)",
+                          self.replace).pack(anchor="w", pady=(px(8), 0))
+        self.button(frame, "Save and use", self.save, GOLD).pack(anchor="e", pady=(px(10), 0))
+
+    def save(self):
+        self.found["active"] = self.on.get()
+        store = self.app.library
+        if self.old and self.replace.get():
+            store.replace(self.old, self.found)
+            store.use(self.old)
+        else:
+            store.add(self.found)
+        self.close()
+        self.app.reload()
+
+
+class BuildsDialog(Dialog):
+    """Switch between saved builds, and make, copy, rename or delete them."""
+
+    def __init__(self, app):
+        super().__init__(app, "Saved builds")
+        tk, px = self.tk, self.px
+        self.list = self.listbox(self.win, 58, 8)
+        self.list.pack(fill="x")
+        self.list.bind("<<ListboxSelect>>", self._pick)
+        self.list.bind("<Double-Button-1>", lambda e: self.use())
+        row = tk.Frame(self.win, bg=BG)
+        row.pack(fill="x", pady=px(10))
+        self.name = tk.StringVar(self.win)
+        self.entry(row, self.name, 40).pack(side="left", fill="x", expand=True)
+        self.button(row, "Rename", self.rename).pack(side="left", padx=(px(8), 0))
+        bar = tk.Frame(self.win, bg=BG)
+        bar.pack(fill="x")
+        self.button(bar, "Use this build", self.use, GOLD).pack(side="left")
+        self.button(bar, "New blank", self.new).pack(side="left", padx=(px(8), 0))
+        self.button(bar, "Copy", self.duplicate).pack(side="left", padx=(px(8), 0))
+        self.button(bar, "Delete", self.delete, BAD).pack(side="left", padx=(px(8), 0))
+        self.button(bar, "Close", self.close).pack(side="right")
+        self.error = self.label(self.win, "", BAD, 12)
+        self.error.pack(anchor="w", pady=(px(6), 0))
+        self.selected = app.library.current
+        self._list()
+        self.show()
+
+    def _list(self):
+        store = self.app.library
+        self.keys = list(store.plans)
+        self.list.delete(0, "end")
+        for key in self.keys:
+            mark = "●" if key == store.current else "   "
+            self.list.insert("end", f"{mark}  {store.plans[key]['name']}")
+        self.list.selection_set(self.keys.index(self.selected))
+        self.name.set(store.plans[self.selected]["name"])
+
+    def _pick(self, _event=None):
+        row = self.list.curselection()
+        if row:
+            self.selected = self.keys[row[0]]
+            self.name.set(self.app.library.plans[self.selected]["name"])
+
+    def _changed(self):
+        self.error.configure(text="")
+        self._list()
+        self.app.reload()
+
+    def use(self):
+        self.app.library.use(self.selected)
+        self._changed()
+
+    def new(self):
+        self.selected = self.app.library.add(library.blank())
+        self._changed()
+
+    def duplicate(self):
+        plan = copy.deepcopy(self.app.library.plans[self.selected])
+        plan["source"] = ""
+        self.selected = self.app.library.add(plan)
+        self._changed()
+
+    def rename(self):
+        name = self.name.get().strip()
+        if name:
+            plan = copy.deepcopy(self.app.library.plans[self.selected])
+            plan["name"] = name
+            self.app.library.replace(self.selected, plan)
+            self._changed()
+
+    def delete(self):
+        store = self.app.library
+        if len(store.plans) < 2:
+            self.error.configure(text="Keep at least one build.")
+        elif self.ask(f"Delete “{store.plans[self.selected]['name']}”? This can't be undone."):
+            store.delete(self.selected)
+            self.selected = store.current
+            self._changed()
+
+
+class VersionDialog(Dialog):
+    """Rename, reorder or delete the version in use."""
+
+    def __init__(self, app, title="Edit version"):
+        super().__init__(app, title)
+        tk, px = self.tk, self.px
+        current = library.version(app.library.plan)
+        self.ident = current["id"]
+        self.label(self.win, "Name", MUTED, 11, True).pack(anchor="w")
+        self.name = tk.StringVar(self.win, current["name"])
+        box = self.entry(self.win, self.name, 44)
+        box.pack(fill="x", pady=px(5))
+        box.bind("<Return>", lambda e: self.save())
+        row = tk.Frame(self.win, bg=BG)
+        row.pack(fill="x", pady=px(6))
+        self.button(row, "◀ Move left", lambda: self.move(-1)).pack(side="left")
+        self.button(row, "Move right ▶", lambda: self.move(1)).pack(side="left", padx=px(8))
+        bar = tk.Frame(self.win, bg=BG)
+        bar.pack(fill="x", pady=(px(6), 0))
+        self.button(bar, "Delete version", self.delete, BAD).pack(side="left")
+        self.button(bar, "Save", self.save, GOLD).pack(side="right")
+        self.button(bar, "Cancel", self.close).pack(side="right", padx=px(8))
+        self.error = self.label(self.win, "", BAD, 12)
+        self.error.pack(anchor="w", pady=(px(6), 0))
+        self.show()
+        box.focus_set()
+        box.select_range(0, "end")
+
+    def _change(self, edit):
+        plan = copy.deepcopy(self.app.library.plan)
+        try:
+            edit(plan)
+        except ValueError as error:
+            self.error.configure(text=str(error))
+            return False
+        self.app.library.replace(self.app.library.current, plan)
+        self.app.reload()
+        return True
+
+    def save(self):
+        name = self.name.get().strip()
+        if name and self._change(lambda p: library.version(p, self.ident).update(name=name)):
+            self.close()
+
+    def move(self, step):
+        self._change(lambda p: library.move_version(p, self.ident, step))
+
+    def delete(self):
+        if len(self.app.library.plan["versions"]) < 2:
+            self.error.configure(text="A build needs at least one version.")
+        elif self.ask("Delete this version? This can't be undone.") and \
+                self._change(lambda p: library.remove_version(p, self.ident)):
+            self.close()

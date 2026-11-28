@@ -1,0 +1,150 @@
+import tempfile
+import unittest
+from concurrent.futures import Future
+from pathlib import Path
+
+import gear_engine as engine
+from gear_engine import Affix, Item
+from gear_parser import Scanned
+
+from gear_live import IconMemory, LogTail, Scanner, Tracker, item_key, latest, start
+from gear_overlay import Hotkeys, Hover, tip_position
+from gear_panel import panel_model
+
+HELM = """Head
+EQUIPPED
+TEST CROWN
+Legendary Helm
+900 Item Power
+10 Armor
+
++10 Dexterity [1 - 20]
+
+Requires Level 70
+Sell Value: 1 Gold
+Durability: 100/100. Tempers: 3/3
+Right mouse button
+"""
+BAG = HELM.replace("Head\nEQUIPPED\n", "").replace("TEST CROWN", "BAG CROWN").replace(
+    "+10 Dexterity [1 - 20]", "+30 Dexterity\n\n+9.0% Attack Speed [4 - 10]%")
+
+
+def log(text):
+    return "".join(f"[2026-11-28 10:00:00.000] [speech] {x}\n" for x in text.splitlines())
+
+
+class Live(unittest.TestCase):
+    def test_worn_then_bag_item(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "log.txt"
+            path.write_text(log(HELM), encoding="utf-8")
+            tracker, tail = start("dance_of_knives_starter.json", path)
+            self.assertIn("helm", tracker.worn)
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(log(BAG))
+            self.assertEqual(tail.poll(now=1.0), [])  # still arriving
+            scans = tail.poll(now=2.0)
+            self.assertEqual(len(scans), 1)
+            verdict, title, lines = latest(tracker, scans)
+            self.assertIn("Bag Crown", title)
+            self.assertEqual(tracker.worn["helm"].name, "TEST CROWN")
+
+class Overlay(unittest.TestCase):
+    def test_tooltip_follows_mouse_until_it_leaves_the_item(self):
+        hover = Hover((90, 125))
+        hover.show((1000, 500), "A")
+        self.assertEqual(hover.at((1050, 560)), "A")
+        self.assertIsNone(hover.at((1200, 560)))      # left the item
+        self.assertIsNone(hover.at((1000, 500)))      # needs a fresh hover
+
+    def test_tooltip_stays_on_screen(self):
+        self.assertEqual(tip_position((100, 100), (200, 100), (3840, 2160), 26), (126, 126))
+        self.assertEqual(tip_position((3800, 2100), (200, 100), (3840, 2160), 26), (3574, 1974))
+
+    def test_hotkey_fires_once_per_press(self):
+        down, hits = set(), []
+        keys = Hotkeys({"F8": lambda: hits.append(1)}, is_down=down.__contains__)
+        down.add(0x77)
+        keys.poll()
+        keys.poll()
+        down.clear()
+        keys.poll()
+        down.add(0x77)
+        keys.poll()
+        self.assertEqual(len(hits), 2)
+        with self.assertRaises(ValueError):
+            Hotkeys({"A": lambda: None})
+
+    def test_panel_shows_every_slot_and_its_state(self):
+        tracker = Tracker(engine.load_build("dance_of_knives_starter.json"))
+        cards = [c for _, col in panel_model(tracker.build, {}) for c in col]
+        self.assertEqual(len(cards), 11)
+        self.assertTrue(all(c["score"] is None for c in cards))
+        worn = {"helm": Item("helm", [Affix("Dexterity", True, True)], "unique",
+                             "LEORIC'S CROWN"),
+                "ring1": Item("ring", [Affix("Dexterity")], "legendary", "OTHER")}
+        columns = dict(panel_model(tracker.build, worn))
+        helm, ring = columns["ARMOUR"][0], columns["JEWELLERY"][1]
+        self.assertEqual((helm["stats"][0]["state"], helm["stats"][0]["enchanted"]),
+                         ("ga", True))
+        self.assertEqual((ring["footer"], ring["wants"]),
+                         ("Replace this item", "Build wants Stone of Jordan"))
+
+
+class FakeReader:
+    calls = 0
+
+    def read(self, item, picture, cursor_x):
+        self.calls += 1
+        item.affixes = [Affix("a", enchanted=True)]
+        return True
+
+
+class Now:
+    """Runs submitted work immediately."""
+
+    def submit(self, f, *args):
+        done = Future()
+        done.set_result(f(*args))
+        return done
+
+
+def scan(value="+10"):
+    return Scanned(Item("helm", [Affix("a"), Affix("temper")], name="T"), False, False, 900,
+                   stat_lines=(f"{value} a", "+1 temper"))
+
+
+class Speed(unittest.TestCase):
+    def test_same_name_different_rolls_have_different_keys(self):
+        self.assertEqual(item_key(scan("+10")), item_key(scan("+10")))
+        self.assertNotEqual(item_key(scan("+10")), item_key(scan("+11")))
+
+    def test_new_item_is_read_once_then_instant_after_restart(self):
+        with tempfile.TemporaryDirectory() as d:
+            path, reader, shown = Path(d) / "m.json", FakeReader(), []
+
+            def scanner():
+                tracker = Tracker(engine.load_build("dance_of_knives_starter.json"))
+                return Scanner(tracker, IconMemory(path), reader, lambda: None,
+                               lambda result, note, cursor: shown.append(note), Now())
+            first = scanner()
+            first.handle([scan()], (5, 5), 0.0)
+            first.tick(0.2, (5, 5))
+            first.tick(0.21, (5, 5))
+            self.assertEqual(shown, ["Checking icons...", ""])
+            again = scan()
+            scanner().handle([again], (5, 5), 0.0)
+            self.assertEqual((shown[-1], reader.calls), ("", 1))
+            self.assertEqual(again.item.affixes, [Affix("a", enchanted=True)])
+
+    def test_nothing_is_remembered_if_the_mouse_left(self):
+        reader = FakeReader()
+        tracker = Tracker(engine.load_build("dance_of_knives_starter.json"))
+        s = Scanner(tracker, IconMemory(), reader, lambda: None, lambda *a: None, Now())
+        s.handle([scan()], (5, 5), 0.0)
+        s.tick(0.2, (900, 900))
+        self.assertEqual((reader.calls, s.memory.known), (0, {}))
+
+
+if __name__ == "__main__":
+    unittest.main()

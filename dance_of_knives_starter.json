@@ -1,0 +1,99 @@
+{
+  "name": "Dance of Knives - Starter (Mobalytics, M1PY)",
+  "equivalents": {
+    "Imbuement Skills": "Poison Imbuement"
+  },
+  "slots": {
+    "helm": {
+      "stats": {
+        "Dexterity": 1,
+        "Attack Speed": 2,
+        "Maximum Life": 3,
+        "Poison Imbuement": 4
+      },
+      "unique": "Leoric's Crown"
+    },
+    "chest": {
+      "stats": {
+        "Maximum Life": 1,
+        "Attack Speed": 2,
+        "Dexterity": 3,
+        "Resource Generation": 4
+      },
+      "unique": "Stealth"
+    },
+    "gloves": {
+      "stats": {
+        "Damage Over Time Multiplier": 1,
+        "Dance of Knives": 2,
+        "Vulnerable Damage Multiplier": 3,
+        "Poison Damage Multiplier": 4
+      }
+    },
+    "pants": {
+      "stats": {
+        "Dexterity": 1,
+        "Maximum Life": 2,
+        "Armor": 3,
+        "Resistance to All Elements": 4
+      }
+    },
+    "boots": {
+      "stats": {
+        "Dexterity": 1,
+        "Maximum Life": 2,
+        "Armor": 3,
+        "Movement Speed": 4
+      }
+    },
+    "amulet": {
+      "stats": {
+        "Damage Over Time Multiplier": 1,
+        "All Skills": 2,
+        "Vulnerable Damage Multiplier": 3,
+        "Poison Damage Multiplier": 4
+      }
+    },
+    "ring1": {
+      "stats": {
+        "Dexterity": 1,
+        "All Skills": 2,
+        "Vulnerable Damage Multiplier": 3,
+        "Damage Over Time Multiplier": 4
+      },
+      "unique": "Stone of Jordan"
+    },
+    "ring2": {
+      "stats": {
+        "Vulnerable Damage Multiplier": 1,
+        "Damage Over Time Multiplier": 2,
+        "All Damage Multiplier": 3,
+        "Attack Speed": 4
+      }
+    },
+    "weapon1": {
+      "stats": {
+        "Dexterity": 1,
+        "Weapon Damage": 2,
+        "Damage Over Time Multiplier": 3,
+        "Maximum Life": 4
+      }
+    },
+    "weapon2": {
+      "stats": {
+        "Weapon Damage": 1,
+        "Damage Over Time Multiplier": 2,
+        "Dexterity": 3,
+        "Maximum Life": 4
+      }
+    },
+    "ranged": {
+      "stats": {
+        "Dexterity": 1,
+        "Maximum Life": 2,
+        "Damage Over Time Multiplier": 3,
+        "Poison Damage Multiplier": 4
+      }
+    }
+  }
+}

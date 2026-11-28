@@ -1,0 +1,42 @@
+# D4 Gear
+
+A Diablo 4 helper for Windows. Hover items and skills in game and it tells you what to keep,
+craft or trash for your build, and what to put points into.
+
+It only reads: the text the game speaks for its screen reader (through the D4ME text log) and
+the screen. It never sends input to the game or touches its memory.
+
+## Run it
+
+Double-click `run_live.bat` (installs what it needs the first time). F6 shows the build panel.
+
+- **Builds**: import a Mobalytics build with the browser button (F6 → Import link → Get the
+  browser button), with all its versions (Starter, Midgame, Endgame…). Click a slot to edit it.
+- **Gear**: a tooltip follows the mouse with Equip / Craft / Keep / Trash and why. "★" lines
+  mean it suits another version or saved build.
+- **Levelling mode**: button on the panel; judges gear on main stat, ilvl and DPS/armour.
+- **Skill tree**: hover a skill for how many points it needs; once each build node has been
+  hovered, rings mark the whole tree (and the next point while levelling).
+
+Saved builds and skill tree maps live in `Documents\D4Gear`. Settings are in `config.json`.
+
+## Files
+
+| | |
+|---|---|
+| `gear_live.py` | Starts the app: reads the log, runs the tooltip, panel and tree overlay |
+| `gear_engine.py` | Scoring, crafting and verdicts (and levelling) |
+| `gear_parser.py` | Turns the log text into items |
+| `gear_icons.py` | Reads Greater Affix / enchant / temper icons from the screen |
+| `gear_panel.py`, `gear_dialogs.py`, `gear_app.py` | The F6 panel and its editing windows |
+| `gear_import.py`, `browser_button.js` | Mobalytics import |
+| `gear_library.py` | Saved builds and versions |
+| `gear_skills.py` | Skill tooltips and what to put points into |
+| `gear_treemap.py` | Finds the skill tree on screen for the overlay |
+| `gear_overlay.py` | Windows bits: see-through windows, hotkeys, mouse |
+
+## Tests
+
+    python -m unittest
+
+Tests that need full-screen screenshots look in `test_shots/` and are skipped without them.
