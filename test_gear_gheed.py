@@ -20,7 +20,14 @@ class Gheed(unittest.TestCase):
         self.assertIsNone(gheed.payload(bound[0]))
         item = gheed.payload(next(s for s in free if s.item.name == "SCOUT EMBRACE"))
         self.assertEqual((item["name"], item["slot"], item["item_power"]), ("Scout Embrace", "pants", 900))
-        self.assertIn({"name": "Maximum Life", "ga": False, "value": 1395.0}, item["stats"])
+        self.assertIn({"name": "Maximum Life", "ga": False, "value": 1395.0,
+                       "text": "+1,395 Maximum Life"}, item["stats"])
+
+    def test_game_line(self):
+        self.assertEqual(gheed.game_line("+17 Dexterity +[16 - 19]"), "+17 Dexterity")
+        self.assertEqual(gheed.game_line("x58% Damage Over Time Multiplier [30 - 60]%"),
+                         "x58% Damage Over Time Multiplier")
+        self.assertEqual(gheed.game_line("+1 to All Skills [1]"), "+1 to All Skills")
 
     def test_tooltip_line(self):
         self.assertEqual(gheed.Gheed.describe({"price": None, "count": 0}), "Gheed: no price yet")

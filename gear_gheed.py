@@ -4,6 +4,7 @@
 Settings (and the API key) are kept in Documents\\D4Gear\\gheed.json.
 """
 import json
+import re
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -41,16 +42,23 @@ def parse_gold(text):
     return int(round(value)) if value >= 1 else None
 
 
+def game_line(line):
+    """ "+10 Dexterity [1 - 20]" -> "+10 Dexterity": the line as shown without Advanced Tooltips."""
+    return re.sub(r"\s*\+?\[[^\]]*\]%?", "", line).strip()
+
+
 def payload(scan):
     """The item as the API wants it, or None if it can't be traded."""
     item = scan.item
     if scan.bound or item.slot not in SLOTS:
         return None
     stats = []
-    for affix in item.affixes:
+    for index, affix in enumerate(item.affixes):
         stat = {"name": affix.name[:80], "ga": bool(affix.ga)}
         if affix.name in item.values:
             stat["value"] = item.values[affix.name]
+        if index < len(scan.stat_lines):
+            stat["text"] = game_line(scan.stat_lines[index])[:120]
         stats.append(stat)
     out = {"name": gear_panel.title_case(item.name)[:80] or "Item", "rarity": item.rarity,
            "slot": item.slot, "kind": (scan.kind or "")[:40],
