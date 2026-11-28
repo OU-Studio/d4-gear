@@ -37,7 +37,7 @@ LABEL_SLOTS = {"Head": "helm", "Torso": "chest", "Hands": "gloves", "Legs": "pan
 QUIET = 0.05  # seconds with no new text: a tooltip arrives within about 0.01
 ICON_DELAY = 0.15  # let the game finish drawing its tooltip before looking
 ICON_TRIES = 3
-SETTINGS = {"panel_key": "F6",
+SETTINGS = {"panel_key": "F6", "send_key": "F8",
             "icon_scale": 1.0, "hide_overlay_from_capture": True}
 COLOURS = {"Equip": "#2e7d32", "Craft": "#b26a00", "Keep": "#1565c0",
            "Trash": "#8e2424", "Equipped": "#37474f"}
@@ -345,6 +345,7 @@ class Scanner:
 
     def handle(self, scans, cursor, now):
         main = hovered(scans)
+        self.current = main
         key = item_key(main)
         known = self.memory.apply(main)
         result = latest(self.tracker, scans, self.memory)
@@ -570,12 +571,33 @@ def run_app(tracker, tail, settings, memory, store=None):
                              root.destroy, status, app)
     if app:
         app.panel = panel
-    hotkeys = overlay.Hotkeys({settings["panel_key"]: panel.toggle})
+    hotkeys = overlay.Hotkeys({settings["panel_key"]: panel.toggle,
+                               settings["send_key"]: lambda: send_hovered()})
+
+    shown = {}  # the item the tooltip is about, so a price that arrives later can be added
 
     def show(result, note, cursor):
-        short = ([note] if note else []) + tracker.summary
-        hover.show(cursor, (result[0], tracker.last_score, short))
+        scan = getattr(scanner, "current", None)
+        key = item_key(scan) if scan else None
+        shown.update(result=result, note=note, cursor=cursor, scan=scan, key=key,
+                     score=tracker.last_score, summary=list(tracker.summary))
+        draw_item()
         panel.refresh()
+
+    def draw_item():
+        short = ([shown["note"]] if shown["note"] else []) + shown["summary"]
+        scan, gheed = shown["scan"], app.gheed if app else None
+        if gheed and scan and not scan.equipped:
+            line = gheed.price_line(shown["key"], scan)
+            shown["waiting"] = line == "Gheed: checking price…"
+            if line:
+                send = f"   {settings['send_key']}: send to Gheed" if not scan.bound else ""
+                short = [line + send] + short
+        hover.show(shown["cursor"], (shown["result"][0], shown["score"], short))
+
+    def send_hovered():
+        if app and shown.get("scan") and hover.content is not None and not shown["scan"].equipped:
+            app.send_to_gheed(shown["scan"], shown["key"])
 
     skills = gear_skills.SkillHelper()
     tree_overlay = overlay.TreeOverlay(root) if reader else None
@@ -615,6 +637,7 @@ def run_app(tracker, tail, settings, memory, store=None):
             elif tail.text:
                 advice = skills.advise(tail.text)
                 if advice:
+                    shown.clear()
                     hover.show(tail.cursor, (advice[0], None, advice[1]))
                 if watcher:
                     if skills.opened:
@@ -630,6 +653,10 @@ def run_app(tracker, tail, settings, memory, store=None):
             if watcher and watcher.tick(time.monotonic(), overlay.mouse_down()):
                 draw_tree()
             scanner.tick(time.monotonic(), cursor)
+            if shown.get("waiting") and hover.content is not None:
+                future = app.gheed.prices.get(shown["key"])
+                if future is None or future.done():
+                    draw_item()  # the price came back while the item is still hovered
             tip.update(cursor)
         except Exception:  # one bad tooltip must not stop the scanner
             traceback.print_exc()

@@ -11,6 +11,8 @@ class App:
         self.dialog = None
         self.skills = None
         self.watcher = None
+        import gear_gheed
+        self.gheed = gear_gheed.Gheed(store.folder)
 
     def known(self):
         """Everything the editor can offer: stats, and uniques per slot type."""
@@ -73,6 +75,18 @@ class App:
 
     def edit_version(self):
         dialogs.VersionDialog(self)
+
+    def gheed_settings(self):
+        dialogs.GheedDialog(self)
+
+    def send_to_gheed(self, scan, key):
+        """F8 on a hovered item."""
+        if not self.gheed.ready:
+            dialogs.GheedDialog(self)
+            self.dialog.message.configure(
+                text="Add your key first: Get a key opens the website (Account, Make a key).")
+            return
+        dialogs.SendDialog(self, scan, key)
 
     def close_dialog(self):
         if self.dialog:

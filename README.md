@@ -15,6 +15,8 @@ Double-click `run_live.bat` (installs what it needs the first time). F6 shows th
 - **Gear**: a tooltip follows the mouse with Equip / Craft / Keep / Trash and why. "★" lines
   mean it suits another version or saved build.
 - **Levelling mode**: button on the panel; judges gear on main stat, ilvl and DPS/armour.
+- **Gheed's Gear**: prices from the trade site on item tooltips; F8 on a hovered item lists it
+  (button on the panel to paste your key from the website and pick region/season).
 - **Skill tree**: hover a skill for how many points it needs; once each build node has been
   hovered, rings mark the whole tree (and the next point while levelling).
 
@@ -33,6 +35,7 @@ Saved builds and skill tree maps live in `Documents\D4Gear`. Settings are in `co
 | `gear_library.py` | Saved builds and versions |
 | `gear_skills.py` | Skill tooltips and what to put points into |
 | `gear_treemap.py` | Finds the skill tree on screen for the overlay |
+| `gear_gheed.py` | Gheed's Gear price checks and listing |
 | `gear_overlay.py` | Windows bits: see-through windows, hotkeys, mouse |
 
 ## Tests
