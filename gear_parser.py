@@ -146,7 +146,7 @@ def parse(lines):
         label = next((x for x in reversed(lines[max(0, i - 5):max(0, i - 2)]) if x in LABELS), "")
         power_value = int(power.group(1).replace(",", ""))
         items.append(Scanned(Item(slot, affixes, "mythic" if "Mythic" in rarity else rarity.lower(),
-                                  name, modifiable, dps, power_value, armor, values),
+                                  name, modifiable, dps, power_value, armor, values, kind),
                              equipped, bool(ancestral),
                              int(power.group(1).replace(",", "")), tempers,
                              label if equipped and headed else "", tuple(stat_lines), kind, bound))

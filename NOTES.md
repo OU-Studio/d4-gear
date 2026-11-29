@@ -1,3 +1,2 @@
-- Fixed: with the game's item comparison on (Shift, "Show/Hide Comparison"), hovering bag items put them in your worn slots. The game reads bag items under an "EQUIPPED" heading in that mode. An item now only counts as worn when right click would "Unequip" it
-- Comparison mode stats are read right: the "(+4)" differences no longer turn a stat into an unknown Greater Affix, and the "Properties lost when equipped" lines (your worn item's stats) are no longer counted as the bag item's
-- If bag items already landed in your worn slots, use Clear worn gear once and hover your real gear again
+- Fixed: a totem, focus or shield in your bag was compared with your main-hand weapon instead of your off hand. For example, a Determined totem showed "ilvl +23, DPS +1" against your club, not "ilvl +5, DPS +0" against the totem you wear. Off-hand-only items now only compete with the off hand, and a mace or sword is never compared with a worn totem. This applies in levelling mode and in normal mode
+- Build stats in levelling mode now count down properly when the new item loses a stat the build wants (e.g. "Build stats 0 (-1)" when the worn totem's Maximum Life would be lost)

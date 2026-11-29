@@ -35,6 +35,7 @@ class Item:
     item_power: int = 0
     armor: float = 0               # the item's own armour (armour pieces)
     values: dict = field(default_factory=dict)  # stat name -> amount rolled
+    kind: str = ""                 # item type as read, e.g. "Mace", "Totem"
 
 
 @dataclass
@@ -100,6 +101,20 @@ def load_build(path):
                                 for k, v in data["slots"].items()})
 
 
+OFF_HAND = {"Totem", "Focus", "Shield"}  # can only be held in the off hand
+
+
+def hand_fits(item, slot, worn=None):
+    """A totem, focus or shield only competes with the off hand, and a mace
+    or sword never with a worn totem. Rings and other slots always fit."""
+    if slot_type(slot) != "weapon":
+        return True
+    off = item.kind in OFF_HAND
+    if worn is not None and worn.kind:
+        return (worn.kind in OFF_HAND) == off
+    return slot == "weapon2" if off else True
+
+
 def slot_type(slot):
     return slot.rstrip("0123456789")
 
@@ -162,7 +177,9 @@ def arrange(build, worn):
             return (sum(score(worn[h], build.slots[s]) for h, s in zip(held, order)
                         if s in build.slots),
                     sum(h == s for h, s in zip(held, order)))  # ties: leave alone
-        best = max(itertools.permutations(spots, len(held)), key=total)
+        orders = list(itertools.permutations(spots, len(held)))
+        best = max([o for o in orders if all(hand_fits(worn[h], s) for h, s in zip(held, o))]
+                   or orders, key=total)
         for s in held:
             del placed[s]
         placed.update({s: worn[h] for h, s in zip(held, best)})
@@ -173,7 +190,8 @@ def _swapped(item, index, name):
     """The item after enchanting one line into another stat (never a GA)."""
     affixes = list(item.affixes)
     affixes[index] = Affix(name)
-    return Item(item.slot, affixes, item.rarity, item.name, item.modifiable, item.dps)
+    return Item(item.slot, affixes, item.rarity, item.name, item.modifiable, item.dps,
+                kind=item.kind)
 
 
 def craft(item, target):
@@ -228,7 +246,8 @@ def other_uses(item, equipped, other_builds):
         worn_now = arrange(build, equipped)
         fits = []
         for slot, target in build.slots.items():
-            if slot_type(slot) != slot_type(item.slot):
+            if slot_type(slot) != slot_type(item.slot) or \
+                    not hand_fits(item, slot, worn_now.get(slot)):
                 continue
             c, mine = craft(item, target), score(item, target)
             worn = score(worn_now[slot], target) if slot in worn_now else 0.0
@@ -257,9 +276,9 @@ def _verdict(item, active, equipped):
     equipped = arrange(active, equipped)
     options = []
     for slot, target in active.slots.items():
-        if slot_type(slot) != slot_type(item.slot):
-            continue
         worn = equipped.get(slot)
+        if slot_type(slot) != slot_type(item.slot) or not hand_fits(item, slot, worn):
+            continue
         worn_score = score(worn, target) if worn else 0.0
         mine = score(item, target)
         # Same stat score: more damage per second wins (weapons).
@@ -360,6 +379,7 @@ def level_evaluate(item, build, equipped, core):
     kind = slot_type(item.slot)
     slots = [s for s in build.slots if slot_type(s) == kind] or \
         [s for s in equipped if slot_type(s) == kind] or [item.slot]
+    slots = [s for s in slots if hand_fits(item, s, equipped.get(s))] or slots
     tries = []
     for slot in slots:
         worn = equipped.get(slot)

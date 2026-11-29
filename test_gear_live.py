@@ -228,6 +228,31 @@ class Speed(unittest.TestCase):
         tracker.add(better)
         self.assertEqual(tracker.summary[0], "Matches 0.0% equipped with more armour")
 
+    def test_totem_is_compared_with_the_off_hand(self):
+        """A totem can only be held in the off hand: never compare it with the club."""
+        build = engine.Build("Druid", {
+            "weapon1": engine.SlotTarget({"Critical Strike Damage Multiplier": 1, "Willpower": 2,
+                                          "Weapon Damage": 3, "Maximum Life": 4}),
+            "weapon2": engine.SlotTarget({"Critical Strike Chance": 1, "Cooldown Reduction": 2,
+                                          "Critical Strike Damage Multiplier": 3,
+                                          "Maximum Life": 4})})
+        scans = parse_log(Path(__file__).parent / "test_data" / "totem_compare_log.txt")
+        white, vigorous, determined = scans
+        self.assertEqual([s.equipped for s in scans], [False, True, False])
+        self.assertEqual(vigorous.item.kind, "Totem")
+        tracker = Tracker(build)
+        tracker.worn["weapon1"] = Item("weapon", [Affix("Poison Damage Multiplier")], "magic",
+                                       "VENOMOUS CLUB", dps=24, item_power=32, kind="Mace")
+        tracker.add(vigorous)
+        self.assertEqual(tracker.worn["weapon2"].name, "VIGOROUS DREAMWHISPER TOTEM")
+        tracker.use(build, levelling=True, core="Willpower")
+        verdict, _, lines = tracker.add(determined)
+        self.assertEqual((verdict, lines), ("Your call", ["Willpower 10 (+10)", "ilvl 55 (+5)",
+                                                          "DPS 25 (+0)", "Build stats 0 (-1)"]))
+        self.assertEqual(tracker.add(white)[0], "Trash")
+        tracker.use(build, levelling=False)
+        self.assertIn("(vs weapon2)", tracker.add(determined)[2][0])
+
 
 def parse_log(path):
     import gear_parser

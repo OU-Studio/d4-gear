@@ -1,0 +1,81 @@
+[2026-11-29 22:05:52.282] [speech] EQUIPPED
+[2026-11-29 22:05:52.282] [speech] TOTEM
+[2026-11-29 22:05:52.282] [speech] Totem
+[2026-11-29 22:05:52.282] [speech] 10 Item Power
+[2026-11-29 22:05:52.282] [speech] 22 Damage Per Second  (-3)
+[2026-11-29 22:05:52.282] [speech] 
+[2026-11-29 22:05:52.282] [speech] [16 - 24] Damage per Hit
+[2026-11-29 22:05:52.282] [speech] 
+[2026-11-29 22:05:52.282] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 22:05:52.282] [speech] Properties lost when equipped:
+[2026-11-29 22:05:52.282] [speech] 
+[2026-11-29 22:05:52.282] [speech] +6 Maximum Life
+[2026-11-29 22:05:52.282] [speech] Druid Only
+[2026-11-29 22:05:52.282] [speech]  Unlocks new look on salvage
+[2026-11-29 22:05:52.282] [speech] Sell Value: 2 Gold
+[2026-11-29 22:05:52.282] [speech] Durability: 100/100
+[2026-11-29 22:05:52.282] [speech] Right mouse button
+[2026-11-29 22:05:52.282] [speech] Equip
+[2026-11-29 22:05:52.282] [speech] Shift key
+[2026-11-29 22:05:52.282] [speech] Left mouse button
+[2026-11-29 22:05:52.282] [speech] Link
+[2026-11-29 22:05:52.282] [speech] Control key
+[2026-11-29 22:05:52.282] [speech] Left mouse button
+[2026-11-29 22:05:52.282] [speech] Drop
+[2026-11-29 22:05:52.282] [speech] Shift key
+[2026-11-29 22:05:52.282] [speech] Hide Comparison
+[2026-11-29 22:05:52.282] [speech] Spacebar
+[2026-11-29 22:05:52.282] [speech] Mark as Junk
+[2026-11-29 22:05:52.282] [speech] Off-Hand
+[2026-11-29 22:05:52.282] [speech] EQUIPPED
+[2026-11-29 22:05:52.282] [speech] VIGOROUS DREAMWHISPER TOTEM
+[2026-11-29 22:05:52.282] [speech] Magic Totem
+[2026-11-29 22:05:52.282] [speech] 50 Item Power
+[2026-11-29 22:05:52.282] [speech] 25 Damage Per Second
+[2026-11-29 22:05:52.282] [speech] 
+[2026-11-29 22:05:52.282] [speech] [18 - 28] Damage per Hit
+[2026-11-29 22:05:52.282] [speech] 
+[2026-11-29 22:05:52.282] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 22:05:52.282] [speech] 
+[2026-11-29 22:05:52.282] [speech] +6 Maximum Life [1 - 6]
+[2026-11-29 22:05:52.282] [speech] Requires Level 2Druid. Only
+[2026-11-29 22:05:52.282] [speech] Sell Value: 56 Gold
+[2026-11-29 22:05:52.282] [speech] Durability: 100/100
+[2026-11-29 22:05:52.282] [speech] Right mouse button
+[2026-11-29 22:05:52.282] [speech] Unequip
+[2026-11-29 22:05:52.282] [speech] Shift key
+[2026-11-29 22:05:52.282] [speech] Left mouse button
+[2026-11-29 22:05:52.282] [speech] Link
+[2026-11-29 22:05:52.282] [speech] Spacebar
+[2026-11-29 22:05:52.282] [speech] Mark as Favorite
+[2026-11-29 22:05:52.282] [speech] EQUIPPED
+[2026-11-29 22:05:52.282] [speech] DETERMINED DREAMWHISPER TOTEM
+[2026-11-29 22:05:52.282] [speech] Magic Totem
+[2026-11-29 22:05:52.282] [speech] 55 Item Power
+[2026-11-29 22:05:52.282] [speech] 25 Damage Per Second
+[2026-11-29 22:05:52.282] [speech] 
+[2026-11-29 22:05:52.282] [speech] [18 - 28] Damage per Hit
+[2026-11-29 22:05:52.282] [speech] 
+[2026-11-29 22:05:52.282] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 22:05:52.282] [speech] 
+[2026-11-29 22:05:52.282] [speech] +10 Willpower +[1 - 10] (+10)
+[2026-11-29 22:05:52.282] [speech] Properties lost when equipped:
+[2026-11-29 22:05:52.282] [speech] 
+[2026-11-29 22:05:52.282] [speech] +6 Maximum Life
+[2026-11-29 22:05:52.282] [speech] Requires Level 2Druid. Only
+[2026-11-29 22:05:52.282] [speech]  Unlocks new look on salvage
+[2026-11-29 22:05:52.282] [speech] Sell Value: 67 Gold
+[2026-11-29 22:05:52.282] [speech] Durability: 100/100
+[2026-11-29 22:05:52.282] [speech] Right mouse button
+[2026-11-29 22:05:52.282] [speech] Equip
+[2026-11-29 22:05:52.282] [speech] Shift key
+[2026-11-29 22:05:52.282] [speech] Left mouse button
+[2026-11-29 22:05:52.282] [speech] Link
+[2026-11-29 22:05:52.282] [speech] Control key
+[2026-11-29 22:05:52.282] [speech] Left mouse button
+[2026-11-29 22:05:52.282] [speech] Drop
+[2026-11-29 22:05:52.282] [speech] Shift key
+[2026-11-29 22:05:52.282] [speech] Hide Comparison
+[2026-11-29 22:05:52.282] [speech] Spacebar
+[2026-11-29 22:05:52.282] [speech] Mark as Junk
+[2026-11-29 22:05:52.282] [speech] Sort
