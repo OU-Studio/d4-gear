@@ -167,7 +167,16 @@ NOTES_DOC = {
                               "simplifiedContent": rich(para("Not this version"))}},
         {"id": "m", "__typename": "Diablo4DocumentUgWidgetMercenaryV1",
          "data": {"title": "Mercenaries", "descriptionMercenary": {"value": None}}},
-        {"id": "o", "data": {"title": "Build Overview", "simplifiedContent": rich(
+        {"id": "root", "data": {"childrenIds": ["s", "o", "v"]}},
+        {"id": "s", "__typename": "NgfDocumentCmWidgetStrengthsAndWeaknessesV1", "data": {
+            "title": "Strengths and Weaknesses",
+            "strengths": rich({"type": "list", "listType": "bullet", "children": [
+                {"type": "listitem", "children": [{"type": "text", "text": "Tanky"}]}]}),
+            "weaknesses": {"value": None}}},
+        {"id": "faq", "__typename": "NgfDocumentCmWidgetRichTextSimplifiedV2",
+         "data": {"title": "FAQ", "simplifiedContent": rich(para("Ask away"))}},
+        {"id": "o", "__typename": "NgfDocumentCmWidgetRichTextSimplifiedV2",
+         "data": {"title": "Build Overview", "simplifiedContent": rich(
             para("Line one"), {"type": "list", "listType": "bullet", "children": [
                 {"type": "listitem", "children": [{"type": "text", "text": "a"},
                                                   {"type": "linebreak"},
@@ -181,7 +190,11 @@ class Extras(unittest.TestCase):
         plan, _ = importer.convert(NOTES_DOC)
         main = plan["versions"][0]
         self.assertEqual(main["notes"], "# Starter\nPlay it Some Skill.")
-        self.assertEqual(plan["overview"], "Line one\n\n• a\nb\n\n1. first")
+        self.assertEqual(main["sections"], [{"title": "Talisman", "text": "Use Charm A"}])
+        self.assertEqual(plan["guide"], [
+            {"title": "Strengths", "text": "• Tanky"},
+            {"title": "Build Overview", "text": "Line one\n\n• a\nb\n\n1. first"},
+            {"title": "FAQ", "text": "Ask away"}])
         self.assertEqual(main["talisman"], {"notes": "Use Charm A", "items": [
             {"slot": "Charm 1", "name": "Charm A", "colour": ""},
             {"slot": "Charm 2", "name": "Charm B", "colour": "#60D34F"}]})
@@ -196,8 +209,14 @@ class Extras(unittest.TestCase):
         from gear_panel import sheet
         plan, _ = importer.convert(NOTES_DOC, "https://mobalytics.gg/diablo-4/builds/x")
         notes = sheet(plan, "notes")
+        # Sections fold; only the first is open to start with.
+        self.assertEqual([r[1] for r in notes if r[0] == "fold"],
+                         ["Main notes", "Talisman", "Strengths", "Build Overview", "FAQ"])
         self.assertIn(("text", "# Starter"), notes)
-        self.assertIn(("head", "BUILD OVERVIEW"), notes)
+        self.assertNotIn(("text", "Ask away"), notes)
+        opened = sheet(plan, "notes", {"guide:FAQ"})
+        self.assertIn(("text", "Ask away"), opened)
+        self.assertNotIn(("text", "# Starter"), opened)
         self.assertIn(("row", "CHARM 2", "Charm B", "#60D34F"), sheet(plan, "talisman"))
         merc = sheet(plan, "mercenary")
         self.assertIn(("row", "MAIN", "Raheir the Shieldbearer", "#ece3d6"), merc)
@@ -211,7 +230,7 @@ class Extras(unittest.TestCase):
         plan, notes = importer.from_paste(json.dumps({"d4gear": 1, "document": NOTES_DOC}))
         self.assertEqual(notes[0], importer.OLD_BUTTON)
         self.assertNotIn("talisman", plan["versions"][0])
-        self.assertNotIn("overview", plan)
+        self.assertNotIn("guide", plan)
         plan, notes = importer.from_paste(json.dumps({"d4gear": 1, "button": 2,
                                                       "document": NOTES_DOC}))
         self.assertNotIn(importer.OLD_BUTTON, notes)
@@ -238,7 +257,8 @@ class Extras(unittest.TestCase):
         plan, _ = importer.from_paste(out.stdout)
         self.assertEqual(plan["versions"][0]["talisman"]["notes"], "Use Charm A")
         self.assertEqual(plan["versions"][0]["mercenary"]["primary"], "Raheir the Shieldbearer")
-        self.assertTrue(plan["overview"].startswith("Line one"))
+        self.assertEqual([g["title"] for g in plan["guide"]],
+                         ["Strengths", "Build Overview", "FAQ"])
 
 
 class Saved(unittest.TestCase):

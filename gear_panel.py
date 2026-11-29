@@ -132,10 +132,25 @@ def _text_rows(text):
     return [("text", line) if line.strip() else ("gap",) for line in (text or "").split("\n")]
 
 
-def sheet(plan, view):
+def note_parts(plan):
+    """The Notes tab's sections as (key, title, text): the version's own notes, the notes
+    under each part of the version (Equipment, Skill Tree ...), then the guide's text
+    sections (Build Overview, FAQ, Changelog ...)."""
+    chosen = library.version(plan)
+    parts = []
+    if chosen.get("notes", "").strip():
+        parts.append(("version", f"{chosen['name']} notes", chosen["notes"]))
+    parts += [(f"part:{s['title']}", s["title"], s["text"]) for s in chosen.get("sections") or []]
+    parts += [(f"guide:{s['title']}", s["title"], s["text"]) for s in plan.get("guide") or []]
+    return parts
+
+
+def sheet(plan, view, opened=None):
     """What the Notes, Talisman and Mercenaries tabs show, as rows to draw:
-    ("head", text), ("row", label, value, colour), ("text", line), ("muted", text), ("gap",).
-    A "text" line starting "# " is a heading."""
+    ("head", text), ("row", label, value, colour), ("text", line), ("muted", text), ("gap",),
+    ("fold", title, key, open): a Notes section's header, clicked to open or close it.
+    A "text" line starting "# " is a heading.
+    opened: keys of the open Notes sections (None: just the first)."""
     chosen = library.version(plan)
     if view not in chosen:  # saved before the import kept these
         if plan.get("source"):
@@ -148,11 +163,14 @@ def sheet(plan, view):
         return [("muted", f"Import a build from Mobalytics to see its {WHAT[view]} here.")]
     rows = []
     if view == "notes":
-        rows.append(("head", f"{chosen['name'].upper()}: THE GUIDE'S NOTES"))
-        rows += _text_rows(chosen["notes"]) if chosen["notes"].strip() else \
-            [("muted", "The guide has no notes for this version.")]
-        if plan.get("overview"):
-            rows += [("gap",), ("head", "BUILD OVERVIEW")] + _text_rows(plan["overview"])
+        parts = note_parts(plan)
+        if not parts:
+            return [("muted", "The guide has no notes.")]
+        opened = {parts[0][0]} if opened is None else opened
+        for key, title, text in parts:
+            rows.append(("fold", title, key, key in opened))
+            if key in opened:
+                rows += _text_rows(text) + [("gap",)]
     elif view == "talisman":
         talisman = chosen["talisman"]
         rows.append(("head", "SEAL AND CHARMS"))
@@ -199,6 +217,7 @@ class Panel:
         self.scroll = 0             # lines scrolled down on the text tabs
         self.more = 0               # how far the text tab can still scroll
         self.showing = None         # (build, version) the text tab was scrolled on
+        self.opened = None          # open Notes sections (None: just the first)
         self.win = tk.Toplevel(root)
         self.win.overrideredirect(True)
         self.win.attributes("-topmost", True)
@@ -406,7 +425,7 @@ class Panel:
                 if self.showing and showing != self.showing:
                     self.scroll = 0  # another build or version: back to the top
                 self.showing = showing
-                self._sheet(sheet(plan, self.view))
+                self._sheet(sheet(plan, self.view, self.opened))
                 return
         columns = panel_model(build, worn, self._slots(), core)
         folded = self._folded()
@@ -452,6 +471,8 @@ class Panel:
             kind = row[0]
             if kind == "gap":
                 lines.append((10, None))
+            elif kind == "fold":
+                lines.append((38, lambda x, y, r=row: self._fold_bar(x, y, w - 48, *r[1:])))
             elif kind == "head":
                 lines.append((30, lambda x, y, t=row[1]: self._text(x, y + 8, t, GOLD, 11, True)))
             elif kind == "row":
@@ -485,6 +506,20 @@ class Panel:
                          GOLD if self.more else EDGE)
             self._button(right - 74, bottom, 34, "▲", lambda: self._scroll_by(-8),
                          GOLD if self.scroll else EDGE)
+
+    def _fold_bar(self, x, y, w, title, key, is_open):
+        """A Notes section header: click to open or close it."""
+        self._box(x - 8, y - 6, w + 16, 30, "#241c17" if is_open else BG, EDGE)
+        self._text(x + 4, y + 9, ("▾  " if is_open else "▸  ") + title.upper(), GOLD, 12, True,
+                   width=w - 20)
+        self.hits.append((x - 8, y - 6, x + w + 8, y + 24, lambda: self._fold_note(key)))
+
+    def _fold_note(self, key):
+        if self.opened is None:  # first click: start from what is shown
+            parts = note_parts(self.app.library.plan)
+            self.opened = {parts[0][0]} if parts else set()
+        self.opened ^= {key}
+        self.refresh()
 
     def _row(self, x, y, label, value, colour):
         if label:

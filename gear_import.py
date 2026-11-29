@@ -232,6 +232,28 @@ def _version_blocks(document):
     return found
 
 
+SECTION_NAMES = {"AssignedSkills": "Skill bar", "SkillTree": "Skill Tree",
+                 "Paragon": "Paragon Board", "Mercenary": "Mercenaries",
+                 "WarPlans": "War Plans"}
+
+
+def version_sections(sections):
+    """The notes under each part of a version (Equipment, Skill Tree, Paragon ...),
+    in page order, as [{"title", "text"}]."""
+    found = []
+    for block in sections:
+        data, kind = block["data"], block.get("__typename") or ""
+        text = "\n\n".join(t for t in (
+            rich_text(data[k]) for k in sorted(data)
+            if k == "simplifiedContent" or k.startswith("description")) if t)
+        if text:
+            title = (data.get("title") or "").strip()
+            if not title:
+                title = next((n for key, n in SECTION_NAMES.items() if key in kind), "Notes")
+            found.append({"title": title, "text": text})
+    return found
+
+
 def _section_notes(sections, kind):
     for block in sections:
         data, name = block["data"], block.get("__typename") or ""
@@ -243,12 +265,34 @@ def _section_notes(sections, kind):
     return ""
 
 
-def overview(document):
-    """The guide's Build Overview text, if it has one."""
-    for block in _blocks(document).values():
-        if (block["data"].get("title") or "").strip().casefold() == "build overview":
-            return rich_text(block["data"].get("simplifiedContent"))
-    return ""
+def guide(document):
+    """Every text section of the guide (Build Overview, FAQ, Changelog ...) in page
+    order, as [{"title", "text"}]."""
+    blocks, order = _blocks(document), []
+
+    def walk(ident, depth=0):
+        block = blocks.get(str(ident))
+        if block and depth < 30 and block not in order:
+            order.append(block)
+            for child in block["data"].get("childrenIds") or []:
+                walk(child, depth + 1)
+
+    walk("root")
+    order += [b for b in blocks.values() if b not in order]  # anything not reached
+    sections = []
+    for block in order:
+        data, kind = block["data"], block.get("__typename") or ""
+        title = (data.get("title") or "").strip()
+        if "StrengthsAndWeaknesses" in kind:
+            for part in ("strengths", "weaknesses"):
+                text = rich_text(data.get(part))
+                if text:
+                    sections.append({"title": part.capitalize(), "text": text})
+        elif "RichText" in kind or (not kind and title.casefold() == "build overview"):
+            text = rich_text(data.get("simplifiedContent"))
+            if text:
+                sections.append({"title": title or "Notes", "text": text})
+    return sections
 
 
 def read_talisman(value, notes=""):
@@ -351,7 +395,7 @@ def convert(document, link="", extras=True):
             versions.append({"id": ident, "name": title, "slots": slots, "skills": skills})
             if extras:
                 versions[-1].update(
-                    notes=text,
+                    notes=text, sections=version_sections(sections),
                     talisman=read_talisman(value, _section_notes(sections, "talisman")),
                     mercenary=read_mercenary(value, _section_notes(sections, "mercenary")))
     if not versions:
@@ -361,7 +405,7 @@ def convert(document, link="", extras=True):
             "season": _tag(document, "season"), "active": starting_version(versions),
             "versions": versions}
     if extras:
-        plan["overview"] = overview(document)
+        plan["guide"] = guide(document)
     return plan, notes
 
 

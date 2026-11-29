@@ -1,5 +1,5 @@
 - New: the build panel has tabs under the version buttons: Gear (the cards, as before), Notes, Talisman and Mercenaries
-  - Notes shows the guide's notes for the version you're on, then the guide's Build Overview
+  - Notes shows all the guide's notes as sections you click open or shut: the version's own notes, then the notes under Equipment, Talisman, Skill Tree, Paragon Board and the rest, then Build Overview, Strengths and Weaknesses, FAQ and Changelog
   - Talisman shows the seal and charms the version uses, with the guide's notes about them
   - Mercenaries shows the main and reinforcement mercenary, their skill, the skill picks in order and any notes
   - Long text scrolls with the mouse wheel or the ▲ ▼ buttons
