@@ -1,17 +1,14 @@
-"""Read a Mobalytics build page into a saved build with all its versions.
+"""Turn what the browser button copied from a Mobalytics build into a saved build.
 
-    python gear_import.py LINK_OR_SAVED_PAGE.html
+The button (browser_button.js) is the only way in: Mobalytics won't serve its
+pages to the app, so the app never downloads anything itself.
 """
 import json
 import re
-import sys
-import urllib.error
 import urllib.parse
-import urllib.request
 
 import gear_library as library
 
-MARKER = "window.__PRELOADED_STATE__="
 SLOTS = {"helm": "helm", "chest-armor": "chest", "gloves": "gloves", "pants": "pants",
          "boots": "boots", "amulet": "amulet", "ring-1": "ring1", "ring-2": "ring2",
          "ranged-weapon": "ranged", "dual-wield-weapon-1": "weapon1",
@@ -30,63 +27,6 @@ BUTTON_PAGE = "browser_button.html"
 
 class ImportFailed(Exception):
     """The message is written to be shown to the user."""
-
-
-def check_link(link):
-    """(address to fetch, version id named in the link or '')."""
-    link = link.strip()
-    if "://" not in link:
-        link = "https://" + link
-    url = urllib.parse.urlsplit(link)
-    if url.scheme != "https" or url.hostname not in ("mobalytics.gg", "www.mobalytics.gg") \
-            or not url.path.startswith("/diablo-4/"):
-        raise ImportFailed("That isn't a Mobalytics Diablo 4 build link.")
-    if url.path.rstrip("/").endswith("/planner/builds"):
-        raise ImportFailed("That is the blank planner. Open a saved or published build "
-                           "and copy its link.")
-    wanted = re.search(r"activeVariantId,([\w-]+)", urllib.parse.unquote(url.query))
-    return urllib.parse.urlunsplit(url), wanted.group(1) if wanted else ""
-
-
-def fetch(link):
-    request = urllib.request.Request(link, headers={
-        "User-Agent": "GheedsGear/1.0 (personal build import)", "Accept": "text/html"})
-    try:
-        with urllib.request.urlopen(request, timeout=25) as page:
-            return page.read(8_000_000).decode("utf-8", "replace")
-    except urllib.error.HTTPError as error:
-        raise ImportFailed(f"Mobalytics won't let the app download pages (error {error.code}). "
-                           "Use the browser button instead.") from None
-    except OSError as error:
-        raise ImportFailed(f"Could not reach Mobalytics: {error}") from None
-
-
-def _document(node):
-    if isinstance(node, dict):
-        found = node.get("userGeneratedDocumentBySlug")
-        if isinstance(found, dict) and isinstance(found.get("data"), dict):
-            return found["data"]
-        node = list(node.values())
-    if isinstance(node, list):
-        for child in node:
-            found = _document(child)
-            if found:
-                return found
-    return None
-
-
-def read_page(html):
-    start = html.find(MARKER)
-    if start < 0:
-        raise ImportFailed("No build data on that page.")
-    try:
-        state, _ = json.JSONDecoder().raw_decode(html, start + len(MARKER))
-    except ValueError:
-        raise ImportFailed("The build data on that page couldn't be read.") from None
-    document = _document(state)
-    if not document or not (document.get("data") or {}).get("buildVariants"):
-        raise ImportFailed("No build found on that page. Check the link opens a build.")
-    return document
 
 
 def stat_name(slug, core):
@@ -418,13 +358,6 @@ def starting_version(versions):
     return versions[0]["id"]
 
 
-def from_page(html, link="", wanted=""):
-    plan, notes = convert(read_page(html), link)
-    if any(v["id"] == wanted for v in plan["versions"]):
-        plan["active"] = wanted
-    return plan, notes
-
-
 def from_paste(text):
     """What the browser button copied (see browser_button.js)."""
     try:
@@ -469,22 +402,3 @@ click <b>Paste from browser</b> in the app.</p>
 If it says no build was found, press F5 on the build page and click it again.</p>
 """, encoding="utf-8")
     return path
-
-
-def from_link(link):
-    address, wanted = check_link(link)
-    return from_page(fetch(address), address, wanted)
-
-
-def from_file(path):
-    with open(path, encoding="utf-8", errors="replace") as f:
-        html = f.read()
-    saved = re.search(r"<!-- saved from url=\(\d+\)(\S+) -->", html[:2000])
-    return from_page(html, saved.group(1) if saved else "")
-
-
-if __name__ == "__main__":
-    source = sys.argv[1]
-    result, problems = from_file(source) if source.lower().endswith((".html", ".htm")) \
-        else from_link(source)
-    print(json.dumps(result, indent=2), *problems, sep="\n")

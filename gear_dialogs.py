@@ -226,40 +226,41 @@ class SlotDialog(Dialog):
 
 
 class ImportDialog(Dialog):
-    """Paste a Mobalytics link, check what was found, save it."""
+    """Get a build with the browser button, check what was found, save it."""
+
+    BUILDS = "https://mobalytics.gg/diablo-4/builds"
 
     def __init__(self, app):
-        super().__init__(app, "Import from Mobalytics")
+        super().__init__(app, "Import a build")
         tk, px = self.tk, self.px
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.found = None
-        self.label(self.win, "Open the build on Mobalytics, click the Gheed's Gear button in your "
-                             "bookmarks bar, then Paste from browser.", TEXT, 13,
-                   wrap=560).pack(anchor="w")
-        top = tk.Frame(self.win, bg=BG)
-        top.pack(fill="x", pady=(px(8), px(14)))
-        self.button(top, "Paste from browser", self.paste, GOLD).pack(side="left")
-        self.button(top, "Get the browser button", self.setup).pack(side="left", padx=px(8))
-        self.label(self.win, "Or try a build link", MUTED, 11, True).pack(anchor="w")
-        self.link = tk.StringVar(self.win)
-        copied = self._clipboard()
-        if "mobalytics.gg/diablo-4/" in copied and len(copied) < 500:
-            self.link.set(copied)
-        box = self.entry(self.win, self.link, 64)
-        box.pack(fill="x", pady=px(5))
-        box.bind("<Return>", lambda e: self.get())
-        box.focus_set()
+        steps = (("1", "Once only: get the Gheed's Gear button and drag it onto your browser's "
+                       "bookmarks bar.", "Get the browser button", self.setup),
+                 ("2", "Open the build on Mobalytics and click Gheed's Gear in your bookmarks "
+                       "bar. It copies the build.", "Open Mobalytics", self.mobalytics),
+                 ("3", "Come back here and paste it in.", "Paste from browser", self.paste))
+        for number, text, action, command in steps:
+            row = tk.Frame(self.win, bg=BG)
+            row.pack(fill="x", pady=(0, px(10)))
+            step = self.label(row, number, GOLD, 18, True)
+            step.configure(width=2, anchor="n")
+            step.pack(side="left", anchor="n", padx=(0, px(6)))
+            words = tk.Frame(row, bg=BG)
+            words.pack(side="left", fill="x", expand=True)
+            self.label(words, text, TEXT, 13, wrap=500).pack(anchor="w")
+            button = self.button(words, action, command, GOLD if number == "3" else TEXT)
+            button.pack(anchor="w", pady=(px(4), 0))
+        self.go = button
         bar = tk.Frame(self.win, bg=BG)
-        bar.pack(fill="x", pady=px(4))
-        self.go = self.button(bar, "Get build", self.get)
-        self.go.pack(side="left")
+        bar.pack(fill="x")
         self.button(bar, "Cancel", self.close).pack(side="right")
         self.message = self.label(self.win, "", MUTED, 12, wrap=540)
         self.message.pack(anchor="w", pady=px(4))
         self.result = tk.Frame(self.win, bg=BG)
         self.result.pack(fill="x")
         self.show()
-        if importer.is_paste(copied):  # the button was already used
+        if importer.is_paste(self._clipboard()):  # the button was already used
             self.paste()
 
     def _clipboard(self):
@@ -271,9 +272,12 @@ class ImportDialog(Dialog):
     def paste(self):
         self._start(importer.from_paste, self._clipboard())
 
+    def mobalytics(self):
+        import webbrowser
+        webbrowser.open(self.BUILDS)
+
     def setup(self):
         import webbrowser
-        from pathlib import Path
         import gear_paths
         here = gear_paths.APP
         page = importer.button_page((here / "browser_button.js").read_text(encoding="utf-8").strip(),
@@ -281,9 +285,6 @@ class ImportDialog(Dialog):
         webbrowser.open(page.as_uri())
         self.message.configure(fg=MUTED, text="Opened a page in your browser: drag the "
                                "Gheed's Gear button from it onto your bookmarks bar.")
-
-    def get(self):
-        self._start(importer.from_link, self.link.get())
 
     def _start(self, work, value):
         self.go.configure(state="disabled")

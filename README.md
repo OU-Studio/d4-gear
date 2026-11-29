@@ -25,7 +25,7 @@ From the code instead: `run_live.bat` (installs what it needs the first time). F
 3. GitHub builds the installer and publishes the release (`.github/workflows/build.yml`).
    Everyone's app offers the update the next time it opens.
 
-- **Builds**: import a Mobalytics build with the browser button (F6 → Import link → Get the
+- **Builds**: import a Mobalytics build with the browser button (F6 → Import build → Get the
   browser button), with all its versions (Starter, Midgame, Endgame…). Click a slot to edit it.
   The panel's Notes, Talisman and Mercenaries tabs show those parts of the guide.
 - **Gear**: a tooltip follows the mouse with Equip / Craft / Keep / Trash and why. "★" lines

@@ -1,7 +1,4 @@
-- New: the build panel has tabs under the version buttons: Gear (the cards, as before), Notes, Talisman and Mercenaries
-  - Notes shows all the guide's notes as sections you click open or shut: the version's own notes, then the notes under Equipment, Talisman, Skill Tree, Paragon Board and the rest, then Build Overview, Strengths and Weaknesses, FAQ and Changelog
-  - Talisman shows the seal and charms the version uses, with the guide's notes about them
-  - Mercenaries shows the main and reinforcement mercenary, their skill, the skill picks in order and any notes
-  - Long text scrolls with the mouse wheel or the ▲ ▼ buttons
-- The browser button has been updated to copy these too. Get the new one (F6 → Import link → Get the browser button) and drag it onto your bookmarks bar in place of the old one
-- Builds you imported before this update don't have the new tabs filled in. Open the build on Mobalytics, click the new button, Paste from browser and tick "Replace my saved copy"
+- The browser button is now the only way to get a build. The "paste a build link" box is gone, because Mobalytics won't let the app download its pages
+- The panel button is now called "Import build". It opens three simple steps: get the browser button (once), open the build on Mobalytics and click the button, then Paste from browser
+- If the button already copied a build, the import screen picks it up as soon as it opens
+- Your saved builds, the build editor, My builds and "Replace my saved copy" work as before, and the browser button you already have keeps working

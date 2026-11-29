@@ -156,7 +156,7 @@ def sheet(plan, view, opened=None):
         if plan.get("source"):
             return [("muted", f"This build was imported before Gheed's Gear kept the guide's "
                               f"{WHAT[view]}."), ("gap",),
-                    ("text", "To see them: Import link > Get the browser button, drag the new "
+                    ("text", "To see them: Import build > Get the browser button, drag the new "
                              "button onto your bookmarks bar (replacing the old one), open this "
                              "build on Mobalytics, click the button, then Paste from browser "
                              "and tick Replace my saved copy.")]
@@ -405,7 +405,7 @@ class Panel:
                        SERIF, anchor="e")
             self._text(buttons - 14, 64, "of perfect gear", MUTED, 11, anchor="e")
         if self.app:
-            self._button(buttons, 16, 104, "Import link", self.app.import_build, GOLD)
+            self._button(buttons, 16, 104, "Import build", self.app.import_build, GOLD)
             self._button(buttons + 110, 16, 104, "My builds", self.app.builds)
             self._tabs(90)
         self._button(buttons, 50, 104, "Hide", self.toggle)

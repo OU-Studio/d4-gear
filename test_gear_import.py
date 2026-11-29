@@ -53,15 +53,24 @@ DOCUMENT = {
                       {"groupSlug": "season", "name": "Season 15"}]}}
 STATE = {"diablo4State": {"apollo": {"graphqlV2": {"queries": [{"state": {"data": [
     {"game": {"documents": {"userGeneratedDocumentBySlug": {"data": DOCUMENT}}}}]}}]}}}}
-PAGE = ('<html><script>window.__PRELOADED_STATE__=' + json.dumps(STATE) +
-        ';</script></html>')
 LINK = ("https://mobalytics.gg/diablo-4/builds/rogue-dance-of-knives"
         "?ws-ngf5-1=activeVariantId%2C9")
+PAGE_LINK = LINK.split("?")[0]
+
+
+def pasted(link=PAGE_LINK, document=DOCUMENT):
+    """What the browser button copies for that build."""
+    return json.dumps({"d4gear": 1, "button": importer.BUTTON, "link": link,
+                       "document": document})
+
+
+def imported():
+    return importer.from_paste(pasted())
 
 
 class Import(unittest.TestCase):
     def test_versions_stats_and_uniques(self):
-        plan, notes = importer.from_page(PAGE, LINK)
+        plan, notes = imported()
         self.assertEqual([v["name"] for v in plan["versions"]], ["Endgame", "Starter"])
         self.assertEqual((plan["active"], plan["class"]), ("8", "Rogue"))
         self.assertNotIn("?", plan["source"])
@@ -78,8 +87,7 @@ class Import(unittest.TestCase):
         self.assertEqual(notes, [])
 
     def test_version_in_the_link_is_selected(self):
-        self.assertEqual(importer.check_link(LINK)[1], "9")
-        self.assertEqual(importer.from_page(PAGE, LINK, "9")[0]["active"], "9")
+        self.assertEqual(importer.from_paste(pasted(LINK))[0]["active"], "9")
 
     def test_paste_from_browser_button(self):
         text = json.dumps({"d4gear": 1, "link": LINK, "document": DOCUMENT})
@@ -119,14 +127,14 @@ class Import(unittest.TestCase):
         out = subprocess.run(["node", "-e", run], capture_output=True, text=True, timeout=30)
         self.assertIn("build copied", out.stdout, out.stderr)
 
-    def test_bad_links_and_pages(self):
-        for link in ("https://example.com/diablo-4/builds/x",
-                     "http://mobalytics.gg/diablo-4/builds/x",
-                     "https://mobalytics.gg/diablo-4/planner/builds"):
+    def test_a_link_or_an_empty_paste_is_turned_away(self):
+        for text in (LINK, "", json.dumps({"d4gear": 1, "link": LINK, "document": {}})):
             with self.assertRaises(importer.ImportFailed):
-                importer.check_link(link)
-        with self.assertRaises(importer.ImportFailed):
-            importer.from_page("<html></html>")
+                importer.from_paste(text)
+
+    def test_the_app_never_downloads_build_pages(self):
+        for gone in ("from_link", "check_link", "fetch", "from_page", "from_file"):
+            self.assertFalse(hasattr(importer, gone), gone)
 
 
 def para(*parts):
@@ -266,7 +274,7 @@ class Saved(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             store = library.Library(d)
             store.seed("dance_of_knives_starter.json")
-            plan = importer.from_page(PAGE, LINK)[0]
+            plan = imported()[0]
             key = store.add(plan)
             self.assertEqual(list(store.plans), [key])  # untouched example removed
             library.set_slot(store.plan, "boots", [("Armor", "1"), ("", "2")], "",
@@ -290,13 +298,13 @@ class Saved(unittest.TestCase):
             store = library.Library(d)
             store.seed("dance_of_knives_starter.json")
             store.save()
-            store.add(importer.from_page(PAGE, LINK)[0])
+            store.add(imported()[0])
             self.assertEqual(len(store.plans), 2)
 
 
 class OtherVersions(unittest.TestCase):
     def setUp(self):
-        plan = importer.from_page(PAGE, LINK)[0]
+        plan = imported()[0]
         starter = library.to_build(library.version(plan, "8"), "x")
         endgame = library.to_build(library.version(plan, "9"), "Endgame")
         self.tracker = Tracker(starter, [endgame])
@@ -338,7 +346,7 @@ class OtherVersions(unittest.TestCase):
         self.assertIs(worn["ring1"], jordan)  # what is really worn is untouched
 
     def test_panel_offers_unset_slots(self):
-        plan = importer.from_page(PAGE, LINK)[0]
+        plan = imported()[0]
         columns = dict(panel_model(self.tracker.build, {}, shown_slots(plan)))
         self.assertEqual(sum(map(len, columns.values())), 11)
         self.assertEqual(columns["ARMOUR"][1]["footer"], "Click to add stats")
