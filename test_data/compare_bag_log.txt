@@ -1,0 +1,197 @@
+[2026-11-29 21:44:52.500] [speech] [18 - 26] Damage per Hit
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] +1 Spirit On Kill +[1 - 2] (+1)
+[2026-11-29 21:44:52.500] [speech] Properties lost when equipped:
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] +2 Willpower
+[2026-11-29 21:44:52.500] [speech] Requires Level 2Druid. Only
+[2026-11-29 21:44:52.500] [speech]  Unlocks new look on salvage
+[2026-11-29 21:44:52.500] [speech] Sell Value: 45 Gold
+[2026-11-29 21:44:52.500] [speech] Durability: 100/100
+[2026-11-29 21:44:52.500] [speech] Right mouse button
+[2026-11-29 21:44:52.500] [speech] Equip
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Link
+[2026-11-29 21:44:52.500] [speech] Control key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Drop
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Hide Comparison
+[2026-11-29 21:44:52.500] [speech] Spacebar
+[2026-11-29 21:44:52.500] [speech] Mark as Junk
+[2026-11-29 21:44:52.500] [speech] EQUIPPED
+[2026-11-29 21:44:52.500] [speech] CRIMSON CLUB
+[2026-11-29 21:44:52.500] [speech] Magic Mace
+[2026-11-29 21:44:52.500] [speech] 46 Item Power
+[2026-11-29 21:44:52.500] [speech] 25 Damage Per Second  (+1)
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] [19 - 27] Damage per Hit
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] +1 Weapon Damage [1] (+1)
+[2026-11-29 21:44:52.500] [speech] Properties lost when equipped:
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] x3% Poison Damage Multiplier
+[2026-11-29 21:44:52.500] [speech] Requires Level 2
+[2026-11-29 21:44:52.500] [speech] Sell Value: 49 Gold
+[2026-11-29 21:44:52.500] [speech] Durability: 100/100
+[2026-11-29 21:44:52.500] [speech] Right mouse button
+[2026-11-29 21:44:52.500] [speech] Equip
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Link
+[2026-11-29 21:44:52.500] [speech] Control key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Drop
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Hide Comparison
+[2026-11-29 21:44:52.500] [speech] Spacebar
+[2026-11-29 21:44:52.500] [speech] Mark as Junk
+[2026-11-29 21:44:52.500] [speech] EQUIPPED
+[2026-11-29 21:44:52.500] [speech] VIGOROUS CLUB
+[2026-11-29 21:44:52.500] [speech] Magic Mace
+[2026-11-29 21:44:52.500] [speech] 47 Item Power
+[2026-11-29 21:44:52.500] [speech] 24 Damage Per Second
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] [18 - 26] Damage per Hit
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] +1 Maximum Life [1 - 6] (+1)
+[2026-11-29 21:44:52.500] [speech] Properties lost when equipped:
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] x3% Poison Damage Multiplier
+[2026-11-29 21:44:52.500] [speech] Requires Level 2
+[2026-11-29 21:44:52.500] [speech] Sell Value: 51 Gold
+[2026-11-29 21:44:52.500] [speech] Durability: 100/100
+[2026-11-29 21:44:52.500] [speech] Right mouse button
+[2026-11-29 21:44:52.500] [speech] Equip
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Link
+[2026-11-29 21:44:52.500] [speech] Control key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Drop
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Hide Comparison
+[2026-11-29 21:44:52.500] [speech] Spacebar
+[2026-11-29 21:44:52.500] [speech] Mark as Junk
+[2026-11-29 21:44:52.500] [speech] EQUIPPED
+[2026-11-29 21:44:52.500] [speech] DETERMINED CLUB
+[2026-11-29 21:44:52.500] [speech] Magic Mace
+[2026-11-29 21:44:52.500] [speech] 47 Item Power
+[2026-11-29 21:44:52.500] [speech] 24 Damage Per Second
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] [18 - 26] Damage per Hit
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] +4 Willpower +[1 - 10] (+4)
+[2026-11-29 21:44:52.500] [speech] Properties lost when equipped:
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] x3% Poison Damage Multiplier
+[2026-11-29 21:44:52.500] [speech] Requires Level 2
+[2026-11-29 21:44:52.500] [speech] Sell Value: 51 Gold
+[2026-11-29 21:44:52.500] [speech] Durability: 100/100
+[2026-11-29 21:44:52.500] [speech] Right mouse button
+[2026-11-29 21:44:52.500] [speech] Equip
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Link
+[2026-11-29 21:44:52.500] [speech] Control key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Drop
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Hide Comparison
+[2026-11-29 21:44:52.500] [speech] Spacebar
+[2026-11-29 21:44:52.500] [speech] Mark as Junk
+[2026-11-29 21:44:52.500] [speech] EQUIPPED
+[2026-11-29 21:44:52.500] [speech] FEROCIOUS CLUB
+[2026-11-29 21:44:52.500] [speech] Magic Mace
+[2026-11-29 21:44:52.500] [speech] 55 Item Power
+[2026-11-29 21:44:52.500] [speech] 25 Damage Per Second  (+1)
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] [18 - 28] Damage per Hit
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] x3% All Damage Multiplier [3 - 4]% (+3%)
+[2026-11-29 21:44:52.500] [speech] Properties lost when equipped:
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] x3% Poison Damage Multiplier
+[2026-11-29 21:44:52.500] [speech] Requires Level 2
+[2026-11-29 21:44:52.500] [speech] Sell Value: 67 Gold
+[2026-11-29 21:44:52.500] [speech] Durability: 100/100
+[2026-11-29 21:44:52.500] [speech] Right mouse button
+[2026-11-29 21:44:52.500] [speech] Equip
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Link
+[2026-11-29 21:44:52.500] [speech] Control key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Drop
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Hide Comparison
+[2026-11-29 21:44:52.500] [speech] Spacebar
+[2026-11-29 21:44:52.500] [speech] Mark as Junk
+[2026-11-29 21:44:52.500] [speech] EQUIPPED
+[2026-11-29 21:44:52.500] [speech] CRIMSON CLUB
+[2026-11-29 21:44:52.500] [speech] Magic Mace
+[2026-11-29 21:44:52.500] [speech] 61 Item Power
+[2026-11-29 21:44:52.500] [speech] 27 Damage Per Second  (+3)
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] [20 - 30] Damage per Hit
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] +1 Weapon Damage [1] (+1)
+[2026-11-29 21:44:52.500] [speech] Properties lost when equipped:
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] x3% Poison Damage Multiplier
+[2026-11-29 21:44:52.500] [speech] Requires Level 2
+[2026-11-29 21:44:52.500] [speech] Sell Value: 80 Gold
+[2026-11-29 21:44:52.500] [speech] Durability: 100/100
+[2026-11-29 21:44:52.500] [speech] Right mouse button
+[2026-11-29 21:44:52.500] [speech] Equip
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Link
+[2026-11-29 21:44:52.500] [speech] Control key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Drop
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Hide Comparison
+[2026-11-29 21:44:52.500] [speech] Spacebar
+[2026-11-29 21:44:52.500] [speech] Mark as Junk
+[2026-11-29 21:44:52.500] [speech] EQUIPPED
+[2026-11-29 21:44:52.500] [speech] TOTEM
+[2026-11-29 21:44:52.500] [speech] Totem
+[2026-11-29 21:44:52.500] [speech] 10 Item Power
+[2026-11-29 21:44:52.500] [speech] 22 Damage Per Second  (-3)
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] [16 - 24] Damage per Hit
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 21:44:52.500] [speech] Properties lost when equipped:
+[2026-11-29 21:44:52.500] [speech] 
+[2026-11-29 21:44:52.500] [speech] +2 Willpower
+[2026-11-29 21:44:52.500] [speech] Druid Only
+[2026-11-29 21:44:52.500] [speech]  Unlocks new look on salvage
+[2026-11-29 21:44:52.500] [speech] Sell Value: 2 Gold
+[2026-11-29 21:44:52.500] [speech] Durability: 100/100
+[2026-11-29 21:44:52.500] [speech] Right mouse button
+[2026-11-29 21:44:52.500] [speech] Equip
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Link
+[2026-11-29 21:44:52.500] [speech] Control key
+[2026-11-29 21:44:52.500] [speech] Left mouse button
+[2026-11-29 21:44:52.500] [speech] Drop
+[2026-11-29 21:44:52.500] [speech] Shift key
+[2026-11-29 21:44:52.500] [speech] Hide Comparison
+[2026-11-29 21:44:52.500] [speech] Spacebar
+[2026-11-29 21:44:52.500] [speech] Mark as Junk

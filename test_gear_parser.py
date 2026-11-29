@@ -63,6 +63,21 @@ class Parser(unittest.TestCase):
                       "Sell Value: 2 Gold", "Durability: 100/100", "Right mouse button", "Unequip"])[0]
         self.assertTrue(worn.equipped)
 
+    def test_comparison_mode_bag_items(self):
+        """Shift comparison on: bag items are read under an EQUIPPED heading,
+        stats carry (+N) differences, and the worn item's lost stats follow."""
+        scans = parse(read_lines(Path(__file__).parent / "test_data" / "compare_bag_log.txt"))
+        self.assertEqual([s.item.name for s in scans],
+                         ["CRIMSON CLUB", "VIGOROUS CLUB", "DETERMINED CLUB", "FEROCIOUS CLUB",
+                          "CRIMSON CLUB", "TOTEM"])
+        self.assertFalse(any(s.equipped for s in scans))
+        self.assertEqual([[(a.name, a.ga) for a in s.item.affixes] for s in scans],
+                         [[("Weapon Damage", False)], [("Maximum Life", False)],
+                          [("Willpower", False)], [("All Damage Multiplier", False)],
+                          [("Weapon Damage", False)], []])
+        self.assertEqual(scans[2].item.values, {"Willpower": 4})
+        self.assertEqual([s.item.dps for s in scans], [25, 24, 24, 25, 27, 22])
+
     def test_title_lines_are_not_white_items(self):
         self.assertEqual(parse(["Legs", "EQUIPPED", "Some Heading", "10 Item Power"]), [])
 

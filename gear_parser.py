@@ -14,6 +14,7 @@ from gear_engine import Affix, Item
 LINE = re.compile(r"^\[[^\]]+\] \[(?:speech|braille)\] ?(.*)$")
 RARITY = re.compile(r"^(Ancestral )?(Common|Magic|Rare|Legendary|Mythic Unique|Unique|Mythic) (.+)$")
 AFFIX = re.compile(r"^[+x]?\[?[\d,.]+%?\s+(?:to )?(.+?)(\s+\+?\[[^\]]*\]%?(?:\[[x+]\])?)?$")
+COMPARED = re.compile(r"\s+\([+-][\d,.]+%?\)$")
 TEMPERS = re.compile(r"Tempers: (\d+)/(\d+)")
 SLOTS = {"Helm": "helm", "Chest Armor": "chest", "Gloves": "gloves", "Pants": "pants",
          "Boots": "boots", "Amulet": "amulet", "Ring": "ring"}
@@ -91,6 +92,9 @@ def parse(lines):
         dps, modifiable, armor, values, bound = 0.0, True, 0.0, {}, False
         stat_lines = []
         for line in lines[i + 2:]:
+            line = COMPARED.sub("", line)  # comparison on: "+4 Willpower [1 - 10] (+4)"
+            if line.startswith("Properties lost when equipped"):
+                open_block = False  # the rest is the worn item's, not this one's
             d = re.match(r"^([\d,.]+) Damage Per Second", line)
             if d:
                 dps = float(d.group(1).replace(",", ""))
