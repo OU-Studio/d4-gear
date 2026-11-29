@@ -36,7 +36,7 @@ From the code instead: `run_live.bat` (installs what it needs the first time). F
 - **Skill tree**: hover a skill for how many points it needs; once each build node has been
   hovered, rings mark the whole tree (and the next point while levelling).
 
-Saved builds and skill tree maps live in `Documents\D4Gear`. Settings are in `config.json`.
+Saved builds and skill tree maps live in `Documents\Gheed's Gear` (it was `Documents\D4Gear` before 1.0.5 and moves across by itself). Settings are in `config.json`.
 
 ## Files
 

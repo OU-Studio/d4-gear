@@ -1,7 +1,7 @@
 """Updates: on launch, ask GitHub for the newest release; if it's newer, offer it.
 
 "Update now" downloads that release's installer and runs it quietly; the installer closes
-the app, updates it and opens it again. Your builds and settings (Documents\\D4Gear) are
+the app, updates it and opens it again. Your builds and settings (Documents\\Gheed's Gear) are
 never touched by an update.
 """
 import json

@@ -79,11 +79,11 @@ jobs:
           $p = Start-Process dist\GheedsGear\GheedsGear.exe -PassThru
           Start-Sleep -Seconds 12
           if ($p.HasExited) {
-            Get-Content "$env:USERPROFILE\Documents\D4Gear\app.log" -ErrorAction SilentlyContinue
+            Get-Content "$env:USERPROFILE\Documents\Gheed's Gear\app.log" -ErrorAction SilentlyContinue
             throw "The app closed by itself (exit code $($p.ExitCode))"
           }
           Stop-Process -Id $p.Id -Force
-          Get-Content "$env:USERPROFILE\Documents\D4Gear\app.log" -ErrorAction SilentlyContinue
+          Get-Content "$env:USERPROFILE\Documents\Gheed's Gear\app.log" -ErrorAction SilentlyContinue
 
       - name: Build the installer
         shell: pwsh

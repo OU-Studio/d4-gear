@@ -1,6 +1,6 @@
 """Saved builds. Each is one file holding every version (Starter, Endgame ...).
 
-They live in Documents\\D4Gear, so unpacking a newer copy of the app over the
+They live in Documents\\Gheed's Gear, so unpacking a newer copy of the app over the
 old one never touches them.
 
 A plan: {"name", "source", "class", "season", "active": version id,
@@ -14,8 +14,9 @@ import uuid
 from pathlib import Path
 
 import gear_engine as engine
+import gear_paths
 
-DEFAULT_FOLDER = Path.home() / "Documents" / "D4Gear"
+DEFAULT_FOLDER = gear_paths.DATA
 # Treated as the same stat, either way round.
 SAME_STATS = {"Imbuement Skills": "Poison Imbuement",
               "Poison Imbuement": "Imbuement Skills"}

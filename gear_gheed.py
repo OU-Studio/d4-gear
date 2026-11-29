@@ -1,7 +1,7 @@
 """Gheed's Gear: price checks on the item tooltip, and listing items from the app
 ("Press F8 to send to Gheed"). Talks to the trade site's open API; nothing here touches the game.
 
-Settings (and the API key) are kept in Documents\\D4Gear\\gheed.json.
+Settings (and the API key) are kept in Documents\\Gheed's Gear\\gheed.json.
 
 All of this stays hidden (no prices, no F8, no Gheed's Gear button) until a tester code is
 typed into Setup. Only a salted hash of the code is kept here, never the code itself.

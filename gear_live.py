@@ -2,7 +2,7 @@
 
     python gear_live.py [--build FILE] [--log FILE] [--console]
 
-Saved builds are kept in Documents\\D4Gear.
+Saved builds are kept in Documents\\Gheed's Gear.
 Runs with no window of its own. F6 shows or hides the build panel (change the
 key in config.json); the panel has the Quit button.
 Only reads the D4ME text log and the screen. It never touches the game.
@@ -88,7 +88,7 @@ class IconMemory:
 
 def load_settings(path=None):
     """Defaults, then the copy that ships with the app, then the user's own
-    (Documents\\D4Gear\\config.json), which updates never overwrite."""
+    (Documents\\Gheed's Gear\\config.json), which updates never overwrite."""
     shipped = paths.read_json(paths.resource("config.json"), {})
     if path is not None:
         return {**SETTINGS, **shipped, **paths.read_json(path, {})}
@@ -725,6 +725,7 @@ def main():
     a = args.parse_args()
     if not a.console and overlay.already_running():
         return report(f"{NAME} is already running. Press F6 to see it.")
+    paths.move_old_data()      # Documents\D4Gear became Documents\Gheed's Gear in 1.0.5
     settings = load_settings()
     old, memory_file = HERE / "icon_memory.json", paths.data("icon_memory.json")
     if old.exists() and not memory_file.exists():   # from before settings moved to Documents

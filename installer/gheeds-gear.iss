@@ -45,7 +45,7 @@ Name: desktopicon; Description: "Put a shortcut on the desktop"
 Source: "..\dist\GheedsGear\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [InstallDelete]
-; Old app files from the previous version (your builds and settings are in Documents\D4Gear).
+; Old app files from the previous version (your builds and settings are in Documents\Gheed's Gear).
 Type: filesandordirs; Name: "{app}\_internal"
 
 [Icons]
@@ -59,7 +59,7 @@ Filename: "{app}\{#AppExe}"; Flags: nowait; Check: WizardSilent
 [Code]
 const
   RegKey = 'Software\GheedsGear';
-  AppMutexName = 'D4GearHelper';
+  AppMutexName = 'D4GearHelper';   // internal name, kept so old and new versions see each other
 
 var
   AboutPage: TOutputMsgWizardPage;
@@ -152,7 +152,7 @@ begin
     'game looks for screen readers. Diablo IV only loads it if it''s signed, so the installer signs ' +
     'it on this PC with a certificate it makes just for that.' + #13#10#13#10 +
     'Blizzard hasn''t approved this or any third-party tool. Using one is at your own risk.' + #13#10#13#10 +
-    'Your builds and settings are kept in Documents\D4Gear.');
+    'Your builds and settings are kept in Documents\Gheed''s Gear.');
 
   DiabloPage := CreateInputDirPage(wpSelectDir,
     'Diablo IV folder', 'Where is Diablo IV installed?',
