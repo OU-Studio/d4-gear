@@ -1,4 +1,3 @@
-- The browser button is now the only way to get a build. The "paste a build link" box is gone, because Mobalytics won't let the app download its pages
-- The panel button is now called "Import build". It opens three simple steps: get the browser button (once), open the build on Mobalytics and click the button, then Paste from browser
-- If the button already copied a build, the import screen picks it up as soon as it opens
-- Your saved builds, the build editor, My builds and "Replace my saved copy" work as before, and the browser button you already have keeps working
+- Tooltips are quieter. They no longer say "Checking icons..." while an item is read, or "Icons not read: hover again" when an item has no enchant or temper icons. The tooltip shows the item from its text straight away, and updates if any enchant or temper icons are found
+- Items with no stat lines are no longer scanned for icons at all
+- A missing icon never lowers a score: an item with no enchant icon is simply treated as not enchanted

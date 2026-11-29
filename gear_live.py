@@ -364,7 +364,7 @@ class Scanner:
         else:
             self.job = {"scan": main, "key": key, "cursor": cursor,
                         "due": now + ICON_DELAY, "tries": 0, "future": None}
-            self.show(result, "Checking icons...", cursor)
+            self.show(result, "", cursor)  # quiet: icons only change the tooltip once found
 
     def tick(self, now, cursor):
         job = self.job
@@ -399,8 +399,9 @@ class Scanner:
 
     def _finish(self, read):
         job, self.job = self.job, None
-        note = "" if read else "Icons not read: hover again"
-        self.show(self.tracker.add(job["scan"]), note, job["cursor"])
+        # No note either way: an item without enchant or temper icons is normal,
+        # and its text alone already gives the right result.
+        self.show(self.tracker.add(job["scan"]), "", job["cursor"])
 
 
 class TreeWatcher:

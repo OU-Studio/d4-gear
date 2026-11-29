@@ -131,11 +131,29 @@ class Speed(unittest.TestCase):
             first.handle([scan()], (5, 5), 0.0)
             first.tick(0.2, (5, 5))
             first.tick(0.21, (5, 5))
-            self.assertEqual(shown, ["Checking icons...", ""])
+            self.assertEqual(shown, ["", ""])
             again = scan()
             scanner().handle([again], (5, 5), 0.0)
             self.assertEqual((shown[-1], reader.calls), ("", 1))
             self.assertEqual(again.item.affixes, [Affix("a", enchanted=True)])
+
+    def test_no_icons_found_shows_no_note(self):
+        class Blind(FakeReader):
+            def read(self, item, image, cursor_x=None):
+                self.calls += 1
+                return False
+        reader, shown = Blind(), []
+        tracker = Tracker(engine.load_build("dance_of_knives_starter.json"))
+        s = Scanner(tracker, IconMemory(), reader, lambda: None,
+                    lambda result, note, cursor: shown.append(note), Now())
+        s.handle([scan()], (5, 5), 0.0)
+        t = 0.2
+        for _ in range(8):
+            s.tick(t, (5, 5))
+            t += 0.2
+        self.assertTrue(reader.calls >= 1)
+        self.assertIsNone(s.job)
+        self.assertEqual(set(shown), {""})
 
     def test_nothing_is_remembered_if_the_mouse_left(self):
         reader = FakeReader()

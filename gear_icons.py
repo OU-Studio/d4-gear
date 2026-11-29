@@ -156,6 +156,8 @@ class IconReader:
 
     def read(self, item, image, cursor_x=None):
         """Update item from a BGR screen picture. True if the icons were read."""
+        if not item.affixes:
+            return True  # no stat lines, so no icons to look for
         scale = self.scale or 1.0
         if self.templates is None:
             self.templates = load_templates(scale)
