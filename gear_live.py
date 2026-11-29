@@ -636,6 +636,9 @@ def run_app(tracker, tail, settings, memory, store=None):
                                      skills.plan.bases if skills.plan else ()), hint)
         tip.win.lift()  # the mouse tooltip stays on top of the rings
 
+    if app:
+        app.on_reload.append(draw_tree)  # a new build or version: new rings at once
+
     scanner = Scanner(tracker, memory, reader,
                       gear_icons.grab_screen if reader else None, show,
                       ThreadPoolExecutor(max_workers=2), hover.reach)

@@ -12,6 +12,7 @@ class App:
         self.skills = None
         self.watcher = None
         self.last_item = None       # name of the last item read, for the setup test
+        self.on_reload = []         # redraws to run after the build changes (tree rings)
         import gear_gheed
         self.gheed = gear_gheed.Gheed(store.folder)
 
@@ -36,6 +37,10 @@ class App:
             if self.watcher.map.folder != folder:
                 self.watcher.closed()
                 self.watcher.map = self.tree_map()
+        if self.panel:
+            self.panel.refresh()
+        for redraw in self.on_reload:
+            redraw()
 
     def tree_folder(self):
         """Each class has its own skill tree map."""
@@ -45,7 +50,6 @@ class App:
     def tree_map(self):
         import gear_treemap
         return gear_treemap.TreeMap(self.tree_folder())
-        self.panel.refresh()
 
     def toggle_levelling(self):
         self.library.set_levelling(not self.library.levelling)

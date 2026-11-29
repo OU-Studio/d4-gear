@@ -1,2 +1,3 @@
+- Fixed: picking another build in My builds (or changing a version, or editing a slot) now updates the panel, item scores, skill advice and skill tree rings straight away. No need to restart the app any more
 - Your builds, settings and logs now live in Documents\Gheed's Gear (it was Documents\D4Gear). The app moves everything across by itself the first time it opens, so nothing needs doing and nothing is lost
 - Update logs are now in Documents\Gheed's Gear\update-install.log
