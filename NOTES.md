@@ -3,3 +3,4 @@
 - Barbarian and dual-wield weapons: a one-handed weapon is compared with your worn one-handers only (both of them), and a two-handed weapon with your worn two-handers only. In levelling mode, when it could replace either of two weapons, it is compared with the weaker one
 - Barbarian weapons have their own slots: Main hand, Off hand, Two-handed bludgeoning and Two-handed slashing. Hovering your worn weapons puts each one in the right card, and a bag two-hander is only compared with the worn two-hander of the same type (a mace with your bludgeoning slot, an axe or sword with your slashing slot)
 - Items with a "Slot Transmog: ON" line are read as before
+- A two-handed weapon such as a Spiritborn's quarterstaff or glaive is never compared with an empty off hand

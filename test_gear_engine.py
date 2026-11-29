@@ -137,6 +137,11 @@ class Hands(unittest.TestCase):
         totem = Item("weapon", name="TOTEM", dps=99, kind="Totem")
         self.assertFalse(any(hand_fits(totem, s, i) for s, i in worn.items()))
 
+    def test_two_hander_never_in_empty_off_hand(self):
+        from gear_engine import Item, hand_fits
+        staff = Item("weapon", kind="Quarterstaff")
+        self.assertEqual([hand_fits(staff, s) for s in ("weapon1", "weapon2")], [True, False])
+
 
 if __name__ == "__main__":
     unittest.main()

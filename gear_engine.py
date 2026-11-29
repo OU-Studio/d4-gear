@@ -136,7 +136,9 @@ def hand_fits(item, slot, worn=None):
         return slot == BARBARIAN_SLOTS[mine]
     if slot in BARBARIAN_SLOTS.values():
         return False  # only a Barbarian's typed two-hander goes there
-    return slot == "weapon2" if mine == "off" else True
+    if mine == "off":
+        return slot == "weapon2"
+    return not (mine == "two" and slot == "weapon2")  # a staff never goes in the off hand
 
 
 def slot_type(slot):
