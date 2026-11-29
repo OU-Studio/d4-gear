@@ -1,8 +1,9 @@
-// Draws the build panel's pictures into assets\ (run after changing item_icons.js or gheed.svg):
+// Draws the build panel's slot icons into assets\ (run after changing item_icons.js):
 //   node tools/make_panel_art.js
 // Needs Node and Playwright (npm i playwright; npx playwright install chromium).
 // slot-icons.png: one 96px cell per item type (columns, in ICONS order) and per rarity
-// (rows, in RARITIES order), as gear_panel.py expects. gheed.png: the figure, twice size.
+// (rows, in RARITIES order), as gear_panel.py expects. (assets\gheed.png is Joe's own picture,
+// with its edges faded out: not drawn here.)
 // item_icons.js is a copy of the website's site/icons.js (gheeds-gear repo): keep them alike.
 const fs = require('fs')
 const path = require('path')
@@ -36,10 +37,6 @@ svg{width:70px;height:70px;filter:drop-shadow(0 2px 3px #000) drop-shadow(0 0 8p
   await page.setViewportSize({ width: CELL * ICONS.length, height: CELL * RARITIES.length })
   await page.setContent(`<style>${CSS}</style>${rows.join('')}`)
   await page.screenshot({ path: path.join(assets, 'slot-icons.png'), omitBackground: true })
-  const svg = fs.readFileSync(path.join(here, 'gheed.svg'), 'utf8').replace('<svg ', '<svg width="480" height="680" ')
-  await page.setViewportSize({ width: 480, height: 680 })
-  await page.setContent(`<style>body{margin:0;background:transparent}</style>${svg}`)
-  await page.screenshot({ path: path.join(assets, 'gheed.png'), omitBackground: true })
   await browser.close()
-  console.log('Wrote assets/slot-icons.png and assets/gheed.png')
+  console.log('Wrote assets/slot-icons.png')
 })()

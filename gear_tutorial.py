@@ -51,8 +51,10 @@ PAGES = [
         "•  Levelling mode (top right): while levelling, gear is judged on main stat, item "
         "power and damage or armour instead of the build's exact stats. Turn it off once "
         "you're on the build's gear.",
-        "•  Each slot card has a – / + button to fold it down to its slot and score.",
-        "•  Click a slot to change what it should have.",
+        "•  The Gear tab is laid out like your character window. Each slot shows its item "
+        "type in the rarity the build wants: orange legendary, gold unique, purple mythic.",
+        "•  Hover a slot to see the stats, aspect or unique the build wants and how your "
+        "worn item scores. Click it to change what it should have.",
         "•  Notes, Talisman and Mercenaries show those parts of the guide.",
         "•  Drag the panel's top to move it. {key} hides it.",
     ]),

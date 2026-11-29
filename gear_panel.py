@@ -16,7 +16,7 @@ import gear_overlay as overlay
 COLUMNS = [("ARMOUR", ["helm", "chest", "gloves", "pants", "boots"]),
            ("JEWELLERY", ["amulet", "ring1", "ring2"]),
            ("WEAPONS", ["weapon1", "weapon2", "weapon3", "weapon4", "ranged"])]
-BG, CARD, EDGE = "#0d0a09", "#181311", "#34281f"
+BG, CARD, EDGE = "#1c1c1c", "#252220", "#3d3128"
 GOLD, TEXT, MUTED = "#d4ad66", "#ece3d6", "#8c7f73"
 GOOD, WARN, BAD, GA = "#78c47c", "#e0a443", "#c9605a", "#ffb866"
 RARITY = {"unique": "#cf9f5f", "mythic": "#bd85ee", "legendary": "#f08a35",
@@ -562,8 +562,9 @@ class Panel:
             self._text(middle, top + 22, f"{total:.0f}%", percent_colour(total), 34, True,
                        SERIF, anchor="center")
             self._text(middle, top + 50, "of perfect gear", MUTED, 11, anchor="center")
-        h = ROWS * ROW - 84
-        w = h * 240 / 340
+        art = self._load_art()
+        h = ROWS * ROW - 76
+        w = h * art[1].width / art[1].height if art else 0
         self._image(middle - w / 2, top + 70, self._picture("gheed", lambda a: a[1], (w, h)))
 
     def _slot(self, x, y, card):

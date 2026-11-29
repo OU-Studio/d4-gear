@@ -24,7 +24,7 @@ class Tutorial(unittest.TestCase):
         text = " ".join(" ".join(lines) for _, lines in tutorial.PAGES)
         for words in ("3rd Party Screen Reader", "Windowed", "HDR off", "Small or Medium",
                       "English", "browser button", "Unequip", "Clear worn gear",
-                      "Levelling mode", "– / +"):
+                      "Levelling mode", "Hover a slot"):
             self.assertIn(words, text)
 
     def test_seen_once_finished(self):
