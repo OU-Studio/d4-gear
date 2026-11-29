@@ -28,8 +28,8 @@ TAB_Y = 140    # the Gear / Notes / Talisman / Mercenaries tabs
 TILE, ROW, ROWS = 76, 98, 5   # a slot: its square, the step to the next, slots down a side
 SIDE = 16                     # the slot columns' distance from the window's edges
 ASSETS = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "assets"
-# assets/slot-icons.png: 96px cells, a column per icon and a row per rarity, drawn by
-# tools/make_panel_art.js from the website's item icons.
+# assets/slot-icons.png: 96px cells, a column per icon and a row per rarity, cut from Joe's
+# painted item sheet (tools/art/item-sheet.png) by tools/make_slot_icons.py.
 ICONS = ["helm", "chest", "gloves", "pants", "boots", "amulet", "ring", "sword", "dagger",
          "axe", "mace", "staff", "polearm", "scythe", "bow", "crossbow", "wand", "focus",
          "totem", "shield", "item"]
