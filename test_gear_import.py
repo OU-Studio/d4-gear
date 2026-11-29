@@ -1,4 +1,6 @@
 import json
+import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -93,6 +95,29 @@ class Import(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             page = importer.button_page(script, Path(d) / "b.html").read_text()
             self.assertIn('href="javascript:', page)
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_button_finds_a_build_whose_slug_was_renamed(self):
+        # The author renamed the page, so the build's own slug no longer
+        # matches the address; the page state still keys it by the address.
+        doc = dict(DOCUMENT, slugifiedName="old-name")
+        state = {"q": [{"queryKey": ["ngf-banner"], "state": {}},
+                       {"queryKey": ["page", "builds", "new-name", []],
+                        "state": {"data": [{"doc": doc}]}}]}
+        stub = """
+        const said = [];
+        global.location = {origin: 'https://mobalytics.gg', href: 'https://mobalytics.gg/diablo-4/builds/new-name',
+                           pathname: '/diablo-4/builds/new-name'};
+        global.window = {__PRELOADED_STATE__: PAGE_STATE};
+        global.alert = m => said.push(m);
+        global.fetch = async () => ({text: async () => ''});
+        global.document = {body: {appendChild() {}}, execCommand: () => true,
+                           createElement: () => ({select() {}, remove() {}, style: {}})};
+        """.replace("PAGE_STATE", json.dumps(state))
+        script = Path("browser_button.js").read_text(encoding="utf-8").strip()
+        run = stub + "Promise.resolve(" + script + ").then(() => setTimeout(() => console.log(said.join('|')), 0));"
+        out = subprocess.run(["node", "-e", run], capture_output=True, text=True, timeout=30)
+        self.assertIn("build copied", out.stdout, out.stderr)
 
     def test_bad_links_and_pages(self):
         for link in ("https://example.com/diablo-4/builds/x",
