@@ -9,6 +9,7 @@ python -m pip install -r requirements.txt pyinstaller
 python -m PyInstaller --noconfirm --clean --windowed --name GheedsGear `
     --icon assets\gheeds-gear.ico `
     --add-data "icons;icons" `
+    --add-data "assets\gheeds-gear.ico;assets" `
     --add-data "dance_of_knives_starter.json;." `
     --add-data "example_build.json;." `
     --add-data "browser_button.js;." `

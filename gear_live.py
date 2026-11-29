@@ -564,6 +564,11 @@ def run_app(tracker, tail, settings, memory, store=None):
         reader = None
     root = tk.Tk()
     root.withdraw()  # no main window: just the tooltip and the F6 panel
+    try:  # Gheed's coin on every window and in the taskbar
+        import gear_paths
+        root.iconbitmap(default=str(gear_paths.resource("assets/gheeds-gear.ico")))
+    except Exception:
+        pass
     cell = settings["icon_scale"] or 1
     hover = overlay.Hover((int(90 * cell), int(125 * cell)))
     tip = overlay.Tooltip(root, hover, settings["hide_overlay_from_capture"])
