@@ -1,3 +1,2 @@
-- The app is now just a build tracker: trading (tooltip prices, F8 and the Gheed's Gear button) stays hidden unless a tester code is typed in Setup
-- Fixed: the browser button said "no build found" on Mobalytics builds whose page address was renamed after publishing
-- New Gheed's Gear logo for the app, the installer and the taskbar
+- Fixed: after "Update now" the app closed but didn't reopen, and the update didn't install. The installer now waits for the app to finish closing instead of giving up
+- Updates now keep a log in Documents\D4Gear\update-install.log, in case one ever goes wrong

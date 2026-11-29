@@ -71,7 +71,7 @@ def install(installer):
     """Starts the installer quietly. The caller should quit straight after."""
     flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     subprocess.Popen([str(installer), "/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
-                      "/UPDATE=1"], creationflags=flags, close_fds=True,
+                      "/UPDATE=1", f"/LOG={paths.data('update-install.log')}"], creationflags=flags, close_fds=True,
                      cwd=os.path.dirname(str(installer)))
 
 

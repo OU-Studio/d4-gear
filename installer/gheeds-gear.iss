@@ -33,7 +33,8 @@ Compression=lzma2
 SolidCompression=yes
 CloseApplications=yes
 RestartApplications=no
-AppMutex=D4GearHelper
+; No AppMutex here: in a silent update Inno's own "app is running" check answers Cancel and
+; quits without a word if the app hasn't finished closing yet. InitializeSetup waits instead.
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
@@ -58,6 +59,7 @@ Filename: "{app}\{#AppExe}"; Flags: nowait; Check: WizardSilent
 [Code]
 const
   RegKey = 'Software\GheedsGear';
+  AppMutexName = 'D4GearHelper';
 
 var
   AboutPage: TOutputMsgWizardPage;
@@ -69,6 +71,47 @@ var
 function IsUpdate(): Boolean;
 begin
   Result := ExpandConstant('{param:UPDATE|0}') = '1';
+end;
+
+// The app quits a moment after starting an update, so give it time to close.
+function WaitForAppToClose(Seconds: Integer): Boolean;
+var
+  Waited: Integer;
+begin
+  Waited := 0;
+  while CheckForMutexes(AppMutexName) and (Waited < Seconds * 1000) do begin
+    Sleep(250);
+    Waited := Waited + 250;
+  end;
+  Result := not CheckForMutexes(AppMutexName);
+end;
+
+function InitializeSetup(): Boolean;
+begin
+  Result := True;
+  if WizardSilent() then begin
+    // Never give up on a silent update: if the app is still open after the wait, the
+    // Restart Manager (CloseApplications) closes it before files are replaced.
+    WaitForAppToClose(30);
+    exit;
+  end;
+  while not WaitForAppToClose(2) do
+    if MsgBox('Gheed''s Gear is open. Close it (Quit app in its panel), then click OK.',
+              mbError, MB_OKCANCEL) <> IDOK then begin
+      Result := False;
+      exit;
+    end;
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  Result := True;
+  while CheckForMutexes(AppMutexName) do
+    if MsgBox('Gheed''s Gear is open. Close it (Quit app in its panel), then click OK.',
+              mbError, MB_OKCANCEL) <> IDOK then begin
+      Result := False;
+      exit;
+    end;
 end;
 
 function HasGame(Folder: String): Boolean;
