@@ -272,6 +272,20 @@ class Speed(unittest.TestCase):
         tracker.use(build, levelling=False)
         self.assertIn("(vs weapon4)", tracker.add(Scanned(axe, False, False, 900))[2][0])
 
+    def test_bag_item_with_worn_items_name_keeps_worn(self):
+        build = engine.Build("Druid", {"weapon2": engine.SlotTarget({"Willpower": 1})})
+        worn = Item("weapon", [Affix("Willpower")], "magic", "DETERMINED DREAMWHISPER TOTEM",
+                    dps=25, item_power=55, kind="Totem")
+        bag = Item("weapon", [Affix("Willpower")], "magic", "DETERMINED DREAMWHISPER TOTEM",
+                   dps=22, item_power=43, kind="Totem")
+        tracker = Tracker(build)
+        tracker.add(Scanned(worn, True, False, 55, label="Off-Hand"))
+        tracker.add(Scanned(bag, False, False, 43))
+        self.assertIs(tracker.worn["weapon2"], worn)
+        tracker.use(build, levelling=True, core="Willpower")
+        tracker.add(Scanned(bag, False, False, 43))
+        self.assertIs(tracker.worn["weapon2"], worn)
+
 
 def parse_log(path):
     import gear_parser

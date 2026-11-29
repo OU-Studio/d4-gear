@@ -48,7 +48,10 @@ COLOURS = {"Equip": "#2e7d32", "Craft": "#b26a00", "Keep": "#1565c0",
 
 def same_item(a, b):
     """Same item, even if only one reading had temper lines removed by icons."""
-    return (a.name, a.slot) == (b.name, b.slot) and \
+    # Magic and white items share names ("Determined Dreamwhisper Totem"), so
+    # item power, damage and armour must match too.
+    return (a.name, a.slot, a.item_power, a.dps, a.armor) == \
+        (b.name, b.slot, b.item_power, b.dps, b.armor) and \
         all((x.name, x.ga) == (y.name, y.ga) for x, y in zip(a.affixes, b.affixes))
 
 
