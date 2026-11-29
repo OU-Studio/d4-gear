@@ -41,6 +41,23 @@ class SwitchBuildTest(unittest.TestCase):
             self.assertEqual(app.panel.refreshed, 1)
             self.assertEqual(redrawn, [True])
 
+    def test_levelling_button_switches_mode_and_redraws(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = library.Library(folder)
+            store.use(store.add(plan("First", "Maximum Life")))
+            tracker = Tracker(store.active_build(), store.other_builds())
+            app = gear_app.App(None, store, tracker)
+            app.panel = FakePanel()
+
+            app.toggle_levelling()
+            self.assertTrue(tracker.levelling)
+            self.assertTrue(library.Library(folder).levelling)  # remembered
+            self.assertEqual(app.panel.refreshed, 1)
+
+            app.toggle_levelling()
+            self.assertFalse(tracker.levelling)
+            self.assertEqual(app.panel.refreshed, 2)
+
 
 if __name__ == "__main__":
     unittest.main()
