@@ -285,6 +285,12 @@ class Speed(unittest.TestCase):
         tracker.use(build, levelling=True, core="Willpower")
         tracker.add(Scanned(bag, False, False, 43))
         self.assertIs(tracker.worn["weapon2"], worn)
+        twin = Item("weapon", [Affix("Willpower")], "magic", "DETERMINED DREAMWHISPER TOTEM",
+                    dps=25, item_power=55, kind="Totem")  # an identical copy in the bag
+        for levelling in (True, False):
+            tracker.use(build, levelling=levelling, core="Willpower")
+            tracker.add(Scanned(twin, False, False, 55))
+            self.assertIs(tracker.worn["weapon2"], worn)
 
 
 def parse_log(path):

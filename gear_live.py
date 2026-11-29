@@ -130,19 +130,23 @@ class Tracker:
             if not slot:
                 self.summary = ["Not a slot in this build"]
                 return "Equipped", title, list(self.summary)
-            for other in [s for s, i in self.worn.items() if s != slot and same_item(i, item)]:
-                del self.worn[other]
-            self.worn[slot] = item
+            self._wear(scan, slot)
             n = engine.level_numbers(item, self.core)
             self.summary = [f"{self.core} {n.core:,.0f}", f"ilvl {n.item_power}"]
             if n.kind != "jewellery":
                 self.summary.append(f"{'DPS' if n.kind == 'weapon' else 'Armour'} {n.main:,.0f}")
             return "Equipped", title, list(self.summary)
-        for s in [s for s, i in self.worn.items() if same_item(i, item)]:
-            del self.worn[s]
         r = engine.level_evaluate(item, self.build, self.worn, self.core)
         self.summary = list(r.lines)
         return r.verdict, title, list(r.lines)
+
+    def _wear(self, scan, slot):
+        """Only a worn item ("Unequip") read in a slot changes that slot. If the
+        game gave no slot heading, the same item can't also be in another slot."""
+        if not LABEL_SLOTS.get(scan.label):
+            for other in [s for s, i in self.worn.items() if s != slot and same_item(i, scan.item)]:
+                del self.worn[other]
+        self.worn[slot] = scan.item
 
     def _slot_for(self, scan):
         slot = LABEL_SLOTS.get(scan.label)
@@ -176,9 +180,7 @@ class Tracker:
             if not slot:
                 self.summary = ["Not a slot in this build"]
                 return "Equipped", title, list(self.summary)
-            for other in [s for s, i in self.worn.items() if s != slot and same_item(i, item)]:
-                del self.worn[other]
-            self.worn[slot] = item
+            self._wear(scan, slot)
             slot = next(s for s, i in engine.arrange(self.build, self.worn).items()
                         if i is item)
             if slot not in self.build.slots:
@@ -190,9 +192,8 @@ class Tracker:
                      craft_text(c)]
             self.summary = [short_craft(c)]
         else:
-            # An item now seen in the bag is no longer worn.
-            for s in [s for s, i in self.worn.items() if same_item(i, item)]:
-                del self.worn[s]
+            # A bag item never changes what is worn: two items can be identical,
+            # and after a swap the new worn piece is hovered once.
             r = engine.evaluate(item, self.build, self.worn, self.others)
             self.last_score = r.score
             lines = [f"{r.score}% of perfect" + (f"  (vs {r.slot})" if r.slot else ""),

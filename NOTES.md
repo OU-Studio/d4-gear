@@ -1,1 +1,2 @@
 - Fixed: hovering a bag item with the same name as one you wear (common for magic items, e.g. two "Determined Dreamwhisper Totem"s) cleared that slot on the build panel. Items now also have to match item power, damage and armour to count as the same item
+- Hovering an item in your bag no longer changes your worn gear at all, so two identical items are fine. Worn slots only change when you hover a worn item (one that says "Unequip"). After you swap gear, hover the new worn piece once so the panel picks it up
