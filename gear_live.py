@@ -720,7 +720,10 @@ def main():
     if not a.console and overlay.already_running():
         return report(f"{NAME} is already running. Press F6 to see it.")
     settings = load_settings()
-    memory = IconMemory(paths.data("icon_memory.json"))
+    old, memory_file = HERE / "icon_memory.json", paths.data("icon_memory.json")
+    if old.exists() and not memory_file.exists():   # from before settings moved to Documents
+        memory_file.write_bytes(old.read_bytes())
+    memory = IconMemory(memory_file)
     store = None
     if a.build:  # one file, view only
         tracker, tail = start(a.build, a.log, memory)
