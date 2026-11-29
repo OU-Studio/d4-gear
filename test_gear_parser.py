@@ -47,13 +47,21 @@ class Parser(unittest.TestCase):
         self.assertEqual([s.item.dps for s in scans[4:]], [22, 22])
         for s in scans:
             self.assertEqual((s.item_power, s.item.affixes, s.stat_lines), (10, [], ()))
-        self.assertEqual([s.equipped for s in scans], [False] + [True] * 5)
+        self.assertEqual([s.equipped for s in scans], [True] * 6)  # all say "Unequip"
 
     def test_white_gear_cannot_be_crafted(self):
         pants = parse(read_lines(STARTER_LOG))[2].item
         target = engine.SlotTarget({"Armor": 1, "Maximum Life": 2})
         self.assertEqual(engine.score(pants, target), 0.0)
         self.assertEqual(engine.craft(pants, target).rating, engine.WHITE)
+
+    def test_right_click_action_decides_worn(self):
+        bag = parse(["Legs", "EQUIPPED", "HIDE PANTS", "Pants", "10 Item Power", "19 Armor",
+                     "Sell Value: 2 Gold", "Durability: 100/100", "Right mouse button", "Equip"])[0]
+        self.assertEqual((bag.equipped, bag.label), (False, ""))
+        worn = parse(["HIDE TUNIC", "Chest Armor", "10 Item Power", "26 Armor",
+                      "Sell Value: 2 Gold", "Durability: 100/100", "Right mouse button", "Unequip"])[0]
+        self.assertTrue(worn.equipped)
 
     def test_title_lines_are_not_white_items(self):
         self.assertEqual(parse(["Legs", "EQUIPPED", "Some Heading", "10 Item Power"]), [])

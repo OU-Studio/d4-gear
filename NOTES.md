@@ -3,3 +3,4 @@
 - The hover tooltip names it as a white item to replace, rather than suggesting a craft
 - A white item with more armour than the white item you wear now shows as Equip ("more armour"), just as a white weapon with more damage per second does
 - Levelling mode shows its item level, armour or damage per second as usual, so any drop with better numbers shows as an upgrade
+- An item only counts as worn gear when its tooltip offers "Unequip" on right click. A bag item (right click "Equip") is never put in a worn slot, even if a worn-slot heading was read just before it

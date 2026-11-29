@@ -67,6 +67,17 @@ def _head(lines, i):
     return None
 
 
+def _action(lines, start):
+    """"Equip" for a bag item, "Unequip" for a worn one: the line after
+    "Right mouse button" in the item's own tooltip. None if not read."""
+    for j in range(start, min(len(lines) - 1, start + 60)):
+        if re.match(r"^[\d,]+ Item Power", lines[j + 1]) and j > start:
+            return None  # the next item began
+        if lines[j] == "Right mouse button":
+            return lines[j + 1] if lines[j + 1] in ("Equip", "Unequip") else None
+    return None
+
+
 def parse(lines):
     items = []
     for i in range(1, len(lines) - 1):
@@ -124,14 +135,17 @@ def parse(lines):
                     affixes.append(Affix(stat, ga=m.group(2) is None))
             blank = False
         slot = SLOTS.get(kind) or ("ranged" if kind.lower().endswith("bow") else "weapon")
-        equipped = i >= 2 and lines[i - 2] == "EQUIPPED"
+        # The worn heading alone isn't enough: trust what right click would do.
+        action = _action(lines, i + 2)
+        headed = i >= 2 and lines[i - 2] == "EQUIPPED"
+        equipped = action == "Unequip" or (headed and action is None)
         label = next((x for x in reversed(lines[max(0, i - 5):max(0, i - 2)]) if x in LABELS), "")
         power_value = int(power.group(1).replace(",", ""))
         items.append(Scanned(Item(slot, affixes, "mythic" if "Mythic" in rarity else rarity.lower(),
                                   name, modifiable, dps, power_value, armor, values),
                              equipped, bool(ancestral),
                              int(power.group(1).replace(",", "")), tempers,
-                             label if equipped else "", tuple(stat_lines), kind, bound))
+                             label if equipped and headed else "", tuple(stat_lines), kind, bound))
     return items
 
 
