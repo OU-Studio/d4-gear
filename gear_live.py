@@ -599,7 +599,8 @@ def run_app(tracker, tail, settings, memory, store=None):
     def draw_item():
         short = ([shown["note"]] if shown["note"] else []) + shown["summary"]
         scan, gheed = shown["scan"], app.gheed if app else None
-        if gheed and scan and not scan.equipped:
+        shown["waiting"] = False
+        if gheed and gheed.unlocked and scan and not scan.equipped:
             line = gheed.price_line(shown["key"], scan)
             shown["waiting"] = line == "Gheed: checking price…"
             if line:
@@ -608,7 +609,7 @@ def run_app(tracker, tail, settings, memory, store=None):
         hover.show(shown["cursor"], (shown["result"][0], shown["score"], short))
 
     def send_hovered():
-        if app and shown.get("scan") and hover.content is not None and not shown["scan"].equipped:
+        if app and app.gheed.unlocked and shown.get("scan") and hover.content is not None and not shown["scan"].equipped:
             app.send_to_gheed(shown["scan"], shown["key"])
 
     skills = gear_skills.SkillHelper()

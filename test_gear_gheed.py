@@ -35,5 +35,34 @@ class Gheed(unittest.TestCase):
             {"price": {"typical": 2.1e9}, "count": 4, "basis": "sold"}), "Gheed: ~2.1B (4 sold)")
 
 
+class Unlock(unittest.TestCase):
+    def test_trading_stays_hidden_until_the_code_is_typed(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            g = gheed.Gheed(d)
+            self.assertFalse(g.unlocked)
+            self.assertIsNone(g.price_line("k", None))   # no price checks while locked
+            self.assertFalse(g.unlock("not-the-code"))
+            self.assertFalse(gheed.Gheed(d).unlocked)
+            g.lock()
+            self.assertFalse(gheed.Gheed(d).unlocked)
+
+
+    def test_the_right_code_turns_trading_on_and_is_remembered(self):
+        import hashlib
+        import tempfile
+        from unittest import mock
+        salt = bytes.fromhex("00112233")
+        digest = hashlib.pbkdf2_hmac("sha256", b"TEST-CODE", salt, 200_000).hex()
+        with mock.patch.object(gheed, "UNLOCK_SALT", salt), \
+                mock.patch.object(gheed, "UNLOCK_HASH", digest), \
+                tempfile.TemporaryDirectory() as d:
+            g = gheed.Gheed(d)
+            self.assertTrue(g.unlock(" test-code "))
+            self.assertTrue(gheed.Gheed(d).unlocked)
+            g.lock()
+            self.assertFalse(gheed.Gheed(d).unlocked)
+
+
 if __name__ == "__main__":
     unittest.main()

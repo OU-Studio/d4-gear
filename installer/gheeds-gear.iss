@@ -209,7 +209,7 @@ begin
       '   - HDR: off' + #13#10 +
       '   - Font Scale: Small or Medium' + #13#10#13#10 +
       'Language: English' + #13#10#13#10 +
-      'Keys: F6 shows the build panel, F8 sends a hovered item to Gheed''s Gear.' + #13#10 +
+      'Keys: F6 shows or hides the build panel.' + #13#10 +
       'If items still aren''t read, open the app''s Setup button for a live check.';
 end;
 

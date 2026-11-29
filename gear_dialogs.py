@@ -683,8 +683,20 @@ class SetupDialog(Dialog):
         self.help = self.label(self.win, "", MUTED, 11, wrap=600)
         self.help.pack(anchor="w")
         self.step(4, "Keys")
-        self.label(self.win, "F6 shows or hides the build panel.   F8 on a hovered item sends it to "
-                             "Gheed's Gear.", TEXT, 13, wrap=600).pack(anchor="w")
+        self.keys = self.label(self.win, "", TEXT, 13, wrap=600)
+        self.keys.pack(anchor="w")
+        self.label(self.win, "TESTER CODE", MUTED, 11, True).pack(anchor="w", pady=(self.px(14), 0))
+        row = tk.Frame(self.win, bg=BG)
+        row.pack(anchor="w", pady=(px(4), 0))
+        self.code = tk.StringVar(self.win)
+        self.code_box = self.entry(row, self.code, 20)
+        self.code_box.pack(side="left")
+        self.code_box.bind("<Return>", lambda e: self.unlock())
+        self.code_button = self.button(row, "", self.unlock)
+        self.code_button.pack(side="left", padx=(px(8), 0))
+        self.code_note = self.label(self.win, "", MUTED, 11, wrap=600)
+        self.code_note.pack(anchor="w", pady=(px(4), 0))
+        self.show_code()
         bar = tk.Frame(self.win, bg=BG)
         bar.pack(fill="x", pady=(px(14), 0))
         self.button(bar, "Done", self.done, GOLD).pack(side="right")
@@ -741,6 +753,33 @@ class SetupDialog(Dialog):
             args += f' -D4Path "{folder}"'
         if not run_elevated("powershell.exe", args):
             self.dll.configure(text="Windows didn't allow it. Try again and choose Yes.", fg=BAD)
+
+    def show_code(self, note=""):
+        on = self.app.gheed.unlocked
+        keys = "F6 shows or hides the build panel."
+        if on:
+            keys += "   F8 on a hovered item sends it to Gheed's Gear."
+        self.keys.configure(text=keys)
+        self.code_box.configure(state="disabled" if on else "normal")
+        self.code_button.configure(text="Lock" if on else "Unlock",
+                                   command=self.lock if on else self.unlock)
+        self.code_note.configure(
+            text=note or ("Trading is on: prices on tooltips, F8 and the Gheed's Gear button."
+                          if on else "Only needed for testing. Leave it empty to just track builds."),
+            fg=GOLD if on else MUTED)
+
+    def unlock(self):
+        if self.app.gheed.unlock(self.code.get()):
+            self.code.set("")
+            self.show_code()
+        else:
+            self.code_note.configure(text="That code isn't right.", fg=BAD)
+        self.app.panel.refresh()
+
+    def lock(self):
+        self.app.gheed.lock()
+        self.show_code()
+        self.app.panel.refresh()
 
     def done(self):
         self.gear_paths.write_json(self.gear_paths.data("setup.json"), {"done": True})
