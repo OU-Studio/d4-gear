@@ -30,8 +30,9 @@ From the code instead: `run_live.bat` (installs what it needs the first time). F
 - **Gear**: a tooltip follows the mouse with Equip / Craft / Keep / Trash and why. "★" lines
   mean it suits another version or saved build.
 - **Levelling mode**: button on the panel; judges gear on main stat, ilvl and DPS/armour.
-- **Gheed's Gear**: prices from the trade site on item tooltips; F8 on a hovered item lists it
-  (button on the panel to paste your key from the website and pick region/season).
+- **Gheed's Gear trading** (testers only, hidden until a tester code is typed in Setup): prices
+  from the trade site on item tooltips; F8 on a hovered item lists it (button on the panel to
+  paste your key from the website and pick region/season).
 - **Skill tree**: hover a skill for how many points it needs; once each build node has been
   hovered, rings mark the whole tree (and the next point while levelling).
 

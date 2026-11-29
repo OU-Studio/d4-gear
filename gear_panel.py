@@ -256,9 +256,12 @@ class Panel:
             x += w + 6
         self._button(x, y, 34, "+", self.app.add_version, GOLD)
         self._button(x + 40, y, 104, "Edit version", self.app.edit_version, MUTED)
-        self._button(self.width - GAP - 150 - 136 - 86, y, 80, "Setup", self.app.setup_help, MUTED)
-        self._button(self.width - GAP - 150 - 136, y, 130, "Gheed's Gear",
-                     self.app.gheed_settings, GOLD)
+        if self.app.gheed.unlocked:
+            self._button(self.width - GAP - 150 - 136 - 86, y, 80, "Setup", self.app.setup_help, MUTED)
+            self._button(self.width - GAP - 150 - 136, y, 130, "Gheed's Gear",
+                         self.app.gheed_settings, GOLD)
+        else:
+            self._button(self.width - GAP - 150 - 86, y, 80, "Setup", self.app.setup_help, MUTED)
         on = self.tracker.levelling
         self._button(self.width - GAP - 150, y, 150,
                      "Levelling mode: ON" if on else "Levelling mode: off",

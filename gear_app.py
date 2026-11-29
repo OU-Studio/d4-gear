@@ -78,10 +78,13 @@ class App:
         dialogs.VersionDialog(self)
 
     def gheed_settings(self):
-        dialogs.GheedDialog(self)
+        if self.gheed.unlocked:
+            dialogs.GheedDialog(self)
 
     def send_to_gheed(self, scan, key):
-        """F8 on a hovered item."""
+        """F8 on a hovered item (only once trading is unlocked in Setup)."""
+        if not self.gheed.unlocked:
+            return
         if not self.gheed.ready:
             dialogs.GheedDialog(self)
             self.dialog.message.configure(

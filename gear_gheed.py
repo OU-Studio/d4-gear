@@ -2,7 +2,11 @@
 ("Press F8 to send to Gheed"). Talks to the trade site's open API; nothing here touches the game.
 
 Settings (and the API key) are kept in Documents\\D4Gear\\gheed.json.
+
+All of this stays hidden (no prices, no F8, no Gheed's Gear button) until a tester code is
+typed into Setup. Only a salted hash of the code is kept here, never the code itself.
 """
+import hashlib
 import json
 import re
 import urllib.error
@@ -15,10 +19,21 @@ import gear_panel
 API = "https://gheeds-gear-production.up.railway.app"
 SITE = "https://gheeds.framework.ou.studio"
 REGIONS = {"americas": "Americas", "europe": "Europe", "asia": "Asia"}
-DEFAULTS = {"api": API, "site": SITE, "key": "", "season": True, "hardcore": False,
+DEFAULTS = {"api": API, "site": SITE, "key": "", "unlock": "", "season": True, "hardcore": False,
             "region": "europe", "prices": True}
+UNLOCK_SALT = bytes.fromhex("321ac860d6f55aee")
+UNLOCK_HASH = "a1d516bf8a98b43b6787a497e67d43e86c70db39d5e2ddc916b7fcd8b208de15"
 SLOTS = {"helm", "chest", "gloves", "pants", "boots", "amulet", "ring", "weapon", "ranged",
          "offhand"}
+
+
+def code_matches(code):
+    """True for the tester code that turns on trading (spaces and case don't matter)."""
+    code = re.sub(r"\s+", "", str(code)).upper()
+    if not code:
+        return False
+    digest = hashlib.pbkdf2_hmac("sha256", code.encode(), UNLOCK_SALT, 200_000).hex()
+    return digest == UNLOCK_HASH
 
 
 def gold(n):
@@ -81,6 +96,19 @@ class Gheed:
         self.settings = {**DEFAULTS, **saved}
         self.pool = ThreadPoolExecutor(max_workers=2)
         self.prices = {}            # item key -> Future of the API's answer
+        self.unlocked = code_matches(self.settings["unlock"])
+
+    def unlock(self, code):
+        """Turns trading on if the code is right. Returns whether it is now on."""
+        if not code_matches(code):
+            return False
+        self.unlocked = True
+        self.save(unlock=re.sub(r"\s+", "", code).upper())
+        return True
+
+    def lock(self):
+        self.unlocked = False
+        self.save(unlock="")
 
     def save(self, **changes):
         self.settings.update(changes)
@@ -119,7 +147,7 @@ class Gheed:
     # Price checks -------------------------------------------------------------------
     def price_line(self, key, scan):
         """A line for the tooltip: the price if known, else starts asking. None: not tradeable."""
-        if not self.settings["prices"]:
+        if not self.unlocked or not self.settings["prices"]:
             return None
         item = payload(scan)
         if item is None:
