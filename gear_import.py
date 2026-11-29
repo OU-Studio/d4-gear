@@ -50,7 +50,7 @@ def check_link(link):
 
 def fetch(link):
     request = urllib.request.Request(link, headers={
-        "User-Agent": "D4GearHelper/1.0 (personal build import)", "Accept": "text/html"})
+        "User-Agent": "GheedsGear/1.0 (personal build import)", "Accept": "text/html"})
     try:
         with urllib.request.urlopen(request, timeout=25) as page:
             return page.read(8_000_000).decode("utf-8", "replace")
@@ -226,7 +226,7 @@ def from_paste(text):
         data = None
     if not isinstance(data, dict) or data.get("d4gear") != 1:
         raise ImportFailed("Nothing from the browser button is copied yet. Open the build "
-                           "on Mobalytics and click the D4 Gear button in your bookmarks bar.")
+                           "on Mobalytics and click the Gheed's Gear button in your bookmarks bar.")
     link = data.get("link", "")
     wanted = re.search(r"activeVariantId,([\w-]+)", urllib.parse.unquote(link))
     document = data.get("document") or {}
@@ -246,14 +246,14 @@ def button_page(script, path):
     """A page with the button to drag to the bookmarks bar."""
     import html
     href = html.escape("javascript:" + script, quote=True)
-    path.write_text(f"""<!DOCTYPE html><meta charset="utf-8"><title>D4 Gear browser button</title>
+    path.write_text(f"""<!DOCTYPE html><meta charset="utf-8"><title>Gheed's Gear browser button</title>
 <body style="background:#0d0a09;color:#ece3d6;font:16px Segoe UI,sans-serif;padding:40px;max-width:640px">
-<h1 style="color:#d4ad66;font-family:Palatino Linotype,serif;font-weight:normal">D4 Gear browser button</h1>
+<h1 style="color:#d4ad66;font-family:Palatino Linotype,serif;font-weight:normal">Gheed's Gear browser button</h1>
 <p>1. Show your bookmarks bar: <b>Ctrl+Shift+B</b>.</p>
 <p>2. Drag this button onto the bookmarks bar:</p>
 <p><a href="{href}" style="display:inline-block;padding:10px 18px;background:#d4ad66;color:#0d0a09;
-border-radius:4px;text-decoration:none;font-weight:bold">D4 Gear</a></p>
-<p>3. Open any Mobalytics Diablo 4 build, click <b>D4 Gear</b> in the bookmarks bar, then
+border-radius:4px;text-decoration:none;font-weight:bold">Gheed's Gear</a></p>
+<p>3. Open any Mobalytics Diablo 4 build, click <b>Gheed's Gear</b> in the bookmarks bar, then
 click <b>Paste from browser</b> in the app.</p>
 <p style="color:#8c7f73">It only copies the build's gear list from the page you are looking at.
 If it says no build was found, press F5 on the build page and click it again.</p>

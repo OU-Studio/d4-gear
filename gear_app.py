@@ -11,6 +11,7 @@ class App:
         self.dialog = None
         self.skills = None
         self.watcher = None
+        self.last_item = None       # name of the last item read, for the setup test
         import gear_gheed
         self.gheed = gear_gheed.Gheed(store.folder)
 
@@ -87,6 +88,12 @@ class App:
                 text="Add your key first: Get a key opens the website (Account, Make a key).")
             return
         dialogs.SendDialog(self, scan, key)
+
+    def setup_help(self):
+        dialogs.SetupDialog(self)
+
+    def offer_update(self, update):
+        dialogs.UpdateDialog(self, update)
 
     def close_dialog(self):
         if self.dialog:

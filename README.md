@@ -1,4 +1,4 @@
-# D4 Gear
+# Gheed's Gear (desktop app)
 
 A Diablo 4 helper for Windows. Hover items and skills in game and it tells you what to keep,
 craft or trash for your build, and what to put points into.
@@ -6,9 +6,24 @@ craft or trash for your build, and what to put points into.
 It only reads: the text the game speaks for its screen reader (through the D4ME text log) and
 the screen. It never sends input to the game or touches its memory.
 
-## Run it
+## Install
 
-Double-click `run_live.bat` (installs what it needs the first time). F6 shows the build panel.
+Download `GheedsGear-Setup-<version>.exe` from the
+[latest release](https://github.com/OU-Studio/d4-gear/releases/latest) and run it. It walks you
+through putting the screen reader file in your Diablo IV folder and the game settings to change.
+The app checks for updates each time it opens.
+
+Windows may warn that the installer is from an unknown publisher (it isn't code-signed yet):
+choose **More info**, then **Run anyway**.
+
+From the code instead: `run_live.bat` (installs what it needs the first time). F6 shows the build panel.
+
+## Releasing a new version
+
+1. Change `VERSION` in `version.py` and write what's new in `NOTES.md`.
+2. Commit, then `git tag v<version>` and `git push --tags`.
+3. GitHub builds the installer and publishes the release (`.github/workflows/build.yml`).
+   Everyone's app offers the update the next time it opens.
 
 - **Builds**: import a Mobalytics build with the browser button (F6 → Import link → Get the
   browser button), with all its versions (Starter, Midgame, Endgame…). Click a slot to edit it.
@@ -36,6 +51,10 @@ Saved builds and skill tree maps live in `Documents\D4Gear`. Settings are in `co
 | `gear_skills.py` | Skill tooltips and what to put points into |
 | `gear_treemap.py` | Finds the skill tree on screen for the overlay |
 | `gear_gheed.py` | Gheed's Gear price checks and listing |
+| `gear_update.py` | Checks GitHub for a newer release and installs it |
+| `gear_paths.py`, `version.py` | Where files live; the version number |
+| `installer/`, `build.ps1` | The Windows installer (Inno Setup) and a local build script |
+| `screen-reader/` | Source of the screen reader file (SAAPI64.dll) and the script that signs and installs it |
 | `gear_overlay.py` | Windows bits: see-through windows, hotkeys, mouse |
 
 ## Tests

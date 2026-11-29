@@ -97,7 +97,7 @@ class Gheed:
             self.settings["api"].rstrip("/") + path, method=method,
             data=json.dumps(body).encode() if body is not None else None,
             headers={"Content-Type": "application/json", "Accept": "application/json",
-                     "User-Agent": "D4Gear"})
+                     "User-Agent": "GheedsGear"})
         if signed:
             request.add_header("Authorization", f"Bearer {self.settings['key']}")
         try:

@@ -5,3 +5,8 @@ icon_memory.json
 d4gear.log
 # Full-screen game screenshots for the image tests (too big for git): put them here locally
 test_shots
+# Build output
+build/
+dist/
+*.spec
+screen-reader/SAAPI64.dll
