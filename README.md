@@ -53,6 +53,7 @@ Saved builds and skill tree maps live in `Documents\Gheed's Gear` (it was `Docum
 | `gear_skills.py` | Skill tooltips and what to put points into |
 | `gear_treemap.py` | Finds the skill tree on screen for the overlay |
 | `gear_gheed.py` | Gheed's Gear price checks and listing |
+| `gear_tutorial.py` | The first-run tutorial (its words are in `PAGES`) |
 | `gear_update.py` | Checks GitHub for a newer release and installs it |
 | `gear_paths.py`, `version.py` | Where files live; the version number |
 | `installer/`, `build.ps1` | The Windows installer (Inno Setup) and a local build script |

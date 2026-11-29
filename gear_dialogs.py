@@ -702,6 +702,8 @@ class SetupDialog(Dialog):
         bar.pack(fill="x", pady=(px(14), 0))
         self.button(bar, "Done", self.done, GOLD).pack(side="right")
         self.button(bar, "Remind me next time", self.close).pack(side="right", padx=px(8))
+        self.button(bar, "Show the tutorial",
+                    lambda: self.app.tutorial(then=self.app.setup_help)).pack(side="left")
         self.started = __import__("time").time()
         self.refresh()
         self.show()

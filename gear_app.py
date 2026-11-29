@@ -128,6 +128,10 @@ class App:
     def setup_help(self):
         dialogs.SetupDialog(self)
 
+    def tutorial(self, then=None):
+        import gear_tutorial
+        gear_tutorial.TutorialDialog(self, then)
+
     def offer_update(self, update):
         dialogs.UpdateDialog(self, update)
 

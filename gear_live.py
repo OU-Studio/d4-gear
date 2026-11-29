@@ -737,10 +737,14 @@ def run_app(tracker, tail, settings, memory, store=None):
 
 
 def start_extras(root, app):
-    """First run: the setup steps. Every run: a quiet check for a newer version."""
+    """First run: the tutorial and the setup steps. Every run: a quiet check for a newer version."""
     import gear_update
+    import gear_tutorial
     if not paths.read_json(paths.data("setup.json"), {}).get("done"):
-        root.after(600, app.setup_help)
+        if gear_tutorial.seen():
+            root.after(600, app.setup_help)
+        else:           # a new install: the tutorial first, then Setup
+            root.after(600, lambda: app.tutorial(then=app.setup_help))
     if not gear_update.can_update():
         return
     found = ThreadPoolExecutor(max_workers=1).submit(gear_update.check)
