@@ -130,6 +130,10 @@ class Library:
             saved = {}
         self.current = saved.get("build", "")
         self.levelling = bool(saved.get("levelling", False))
+        folded = saved.get("collapsed")
+        self.collapsed = {k: [s for s in v if isinstance(s, str)]
+                          for k, v in folded.items() if isinstance(v, list)} \
+            if isinstance(folded, dict) else {}
         if self.current not in self.plans:
             self.current = next(iter(self.plans), "")
 
@@ -150,10 +154,20 @@ class Library:
         self._remember()
 
     def _remember(self):
-        self._write(self.state, {"build": self.current, "levelling": self.levelling})
+        self._write(self.state, {"build": self.current, "levelling": self.levelling,
+                                 "collapsed": {k: v for k, v in self.collapsed.items() if v}})
 
     def set_levelling(self, on):
         self.levelling = bool(on)
+        self._remember()
+
+    def folded(self):
+        """Slots of the build in use whose panel card is collapsed."""
+        return set(self.collapsed.get(self.current, []))
+
+    def set_folded(self, slot, on):
+        slots = [s for s in self.collapsed.get(self.current, []) if s != slot]
+        self.collapsed[self.current] = slots + [slot] if on else slots
         self._remember()
 
     def core_stat(self):

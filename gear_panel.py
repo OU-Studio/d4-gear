@@ -15,6 +15,7 @@ RARITY = {"unique": "#cf9f5f", "mythic": "#bd85ee", "legendary": "#f08a35",
           "rare": "#e8d455", "magic": "#8494ff", "common": TEXT}
 SERIF, SANS = "Palatino Linotype", "Segoe UI"
 CARD_W, CARD_H, GAP, HEAD_H, LABEL_H = 300, 192, 12, 142, 28
+FOLDED_H = 36  # a collapsed card: slot name and score only
 
 
 def title_case(name):
@@ -136,6 +137,7 @@ class Panel:
         self.size = None
         self.hits = []              # clickable areas: (x0, y0, x1, y1, action)
         self.held = None
+        self.folded = set()         # collapsed cards when there is no app to remember them
         self.win = tk.Toplevel(root)
         self.win.overrideredirect(True)
         self.win.attributes("-topmost", True)
@@ -154,12 +156,24 @@ class Panel:
             return shown_slots(self.app.library.plan)
         return list(self.tracker.build.slots)
 
+    def _folded(self):
+        return self.app.folded() if self.app else self.folded
+
+    def _fold(self, slot):
+        if self.app:
+            self.app.fold_slot(slot)
+            return
+        self.folded ^= {slot}
+        self.refresh()
+
     def _layout(self):
         """Size the window to what it has to show, keeping where it was put."""
         columns = panel_model(self.tracker.build, self.tracker.worn, self._slots())
-        rows = max(len(cards) for _, cards in columns)
+        folded = self._folded()
+        tallest = max(sum((FOLDED_H if c["id"] in folded else CARD_H) + GAP for c in cards)
+                      for _, cards in columns)
         size = (max(3, len(columns)) * (CARD_W + GAP) + GAP,
-                HEAD_H + LABEL_H + rows * (CARD_H + GAP) + GAP)
+                HEAD_H + LABEL_H + tallest + GAP)
         if size == self.size:
             return
         first, self.size = self.size is None, size
@@ -304,26 +318,39 @@ class Panel:
         if not level:
             self._bar(GAP + 4, 128, self.width - 2 * GAP - 8, total)
         columns = panel_model(build, worn, self._slots(), core)
+        folded = self._folded()
         for column, (label, cards) in enumerate(columns):
             x = GAP + column * (CARD_W + GAP)
             self._text(x + 2, HEAD_H + 12, label, MUTED, 11, True)
-            for row, card in enumerate(cards):
-                y = HEAD_H + LABEL_H + row * (CARD_H + GAP)
-                self._card(x, y, card)
+            y = HEAD_H + LABEL_H
+            for card in cards:
+                card["folded"] = card["id"] in folded
+                height = FOLDED_H if card["folded"] else CARD_H
+                self._card(x, y, card, height)
                 if self.app:
-                    self.hits.append((x, y, x + CARD_W, y + CARD_H,
+                    self.hits.append((x, y, x + CARD_W, y + height,
                                       lambda s=card["id"]: self.app.edit_slot(s)))
+                # After the card's own area, so it wins the click.
+                self.hits.append((x + CARD_W - 34, y + 4, x + CARD_W - 4, y + 32,
+                                  lambda s=card["id"]: self._fold(s)))
+                y += height + GAP
 
-    def _card(self, x, y, card):
-        self._box(x, y, CARD_W, CARD_H, CARD, EDGE)
+    def _card(self, x, y, card, height=CARD_H):
+        self._box(x, y, CARD_W, height, CARD, EDGE)
         score = card["score"]
-        self._box(x, y, 3, CARD_H, MUTED if score is None else percent_colour(score))
+        self._box(x, y, 3, height, MUTED if score is None else percent_colour(score))
         self._text(x + 14, y + 18, card["slot"].upper(), GOLD, 12, True)
-        top = "–" if score is None else f"{score:.0f}%"
+        top = "" if score is None else f"{score:.0f}%"  # "–" is the collapse button
         if card.get("power"):
             top = f"{card['power']} ilvl"
-        self._text(x + CARD_W - 12, y + 18, top, GOLD if card.get("power") else
+        self._text(x + CARD_W - 40, y + 18, top, GOLD if card.get("power") else
                    MUTED if score is None else percent_colour(score), 17, True, anchor="e")
+        # Collapse / open button, top right.
+        self._box(x + CARD_W - 30, y + 8, 20, 20, "#241c17", EDGE)
+        self._text(x + CARD_W - 20, y + 18, "+" if card.get("folded") else "–", GOLD, 14,
+                   True, anchor="center")
+        if card.get("folded"):
+            return
         self._text(x + 14, y + 41, card["name"], card["name_colour"], 13, width=CARD_W - 26)
         if card["wants"]:
             self._text(x + 14, y + 59, card["wants"], BAD, 11, width=CARD_W - 26)

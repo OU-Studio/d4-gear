@@ -56,6 +56,15 @@ class App:
         self.reload()
 
     # Called by the panel ---------------------------------------------------
+    def folded(self):
+        return self.library.folded()
+
+    def fold_slot(self, slot):
+        """The card's - / + button: collapse it to its title and score, or open it."""
+        self.library.set_folded(slot, slot not in self.library.folded())
+        if self.panel:
+            self.panel.refresh()
+
     def edit_slot(self, slot):
         dialogs.SlotDialog(self, slot)
 

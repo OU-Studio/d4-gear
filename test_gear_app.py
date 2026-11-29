@@ -58,6 +58,27 @@ class SwitchBuildTest(unittest.TestCase):
             self.assertFalse(tracker.levelling)
             self.assertEqual(app.panel.refreshed, 2)
 
+    def test_collapsed_cards_are_remembered_per_build(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = library.Library(folder)
+            first = store.add(plan("First", "Maximum Life"))
+            second = store.add(plan("Second", "Armor"), use=False)
+            store.use(first)
+            tracker = Tracker(store.active_build(), store.other_builds())
+            app = gear_app.App(None, store, tracker)
+            app.panel = FakePanel()
+
+            app.fold_slot("helm")
+            self.assertEqual(app.folded(), {"helm"})
+            self.assertEqual(app.panel.refreshed, 1)
+            store.use(second)
+            self.assertEqual(app.folded(), set())
+            store.use(first)
+            self.assertEqual(library.Library(folder).folded(), {"helm"})  # after a restart
+
+            app.fold_slot("helm")
+            self.assertEqual(library.Library(folder).folded(), set())
+
 
 if __name__ == "__main__":
     unittest.main()
