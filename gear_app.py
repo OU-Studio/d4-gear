@@ -65,6 +65,26 @@ class App:
         if self.panel:
             self.panel.refresh()
 
+    forget_worn = None  # set by the live app: clears worn gear and remembers it
+
+    def clear_worn(self):
+        """The Gear tab's Clear worn gear button: for a new character."""
+        from tkinter import messagebox
+        parent = self.panel.win if self.panel else self.root
+        if not messagebox.askyesno(
+                "Gheed's Gear",
+                "Clear worn gear for a new character?\n\n"
+                "Every slot goes back to \"Not scanned yet\", in every build. "
+                "Hover your new character's gear to fill them in again.\n\n"
+                "Your builds and settings are kept.", parent=parent):
+            return
+        if self.forget_worn:
+            self.forget_worn()
+        else:
+            self.tracker.clear_worn()
+        if self.panel:
+            self.panel.refresh()
+
     def edit_slot(self, slot):
         dialogs.SlotDialog(self, slot)
 

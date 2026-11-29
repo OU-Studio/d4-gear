@@ -419,6 +419,9 @@ class Panel:
                 self._button(x, TAB_Y, w, label, lambda v=view: self.show_view(v),
                              BG if on else MUTED, GOLD if on else CARD, GOLD if on else EDGE)
                 x += w + 6
+            if self.view == "gear":
+                self._button(right - 4 - 150, TAB_Y, 150, "Clear worn gear",
+                             self.app.clear_worn, MUTED)
             if self.view != "gear":
                 plan = self.app.library.plan
                 showing = (plan.get("name"), plan.get("active"))

@@ -236,6 +236,11 @@ class Tracker:
                 lines.append(f"Slot wants: {target.unique}")
         return ("Equipped" if scan.equipped else r.verdict), title, lines
 
+    def clear_worn(self):
+        """A new character: forget every worn item, in every build and version."""
+        self.worn.clear()
+        self.last_score, self.summary = 0.0, []
+
     def progress(self):
         return engine.gear_progress(self.build, self.worn)
 
@@ -312,11 +317,47 @@ class LogTail:
         return found
 
 
-def start(build, log_path, memory=None, others=()):
+CLEARED = "worn-cleared.json"  # where in the log the worn gear was last cleared
+HEAD = 256  # bytes from the start of the log, to tell the same log from a new one
+
+
+def _log_head(path):
+    try:
+        with open(path, "rb") as f:
+            return hashlib.sha1(f.read(HEAD)).hexdigest()
+    except OSError:
+        return ""
+
+
+def cleared_from(log_path, mark=None):
+    """Where to start learning worn gear: after the last clear, if it was this log."""
+    mark = Path(mark) if mark else paths.data(CLEARED)
+    saved = paths.read_json(mark, {}) if mark.exists() else {}
+    pos = saved.get("pos", 0)
+    try:
+        size = os.path.getsize(log_path)
+    except OSError:
+        return 0
+    if not pos or size < pos or saved.get("head") != _log_head(log_path):
+        return 0  # nothing cleared, or the log was emptied and started again
+    return pos
+
+
+def forget_worn(tracker, tail, mark=None):
+    """Clear worn gear now, and remember it so a restart doesn't learn it back."""
+    tracker.clear_worn()
+    tail.read()  # skip to the end: older hovers are the old character
+    tail.buffer = []
+    paths.write_json(Path(mark) if mark else paths.data(CLEARED),
+                     {"pos": tail.pos, "head": _log_head(tail.path)})
+
+
+def start(build, log_path, memory=None, others=(), mark=None):
     if not isinstance(build, engine.Build):
         build = engine.load_build(build)
     tracker = Tracker(build, others)
     tail = LogTail(log_path)
+    tail.pos = cleared_from(log_path, mark)
     for scan in parser.parse(tail.read()):  # learn worn gear from earlier hovers
         if memory:
             memory.apply(scan)
@@ -584,6 +625,7 @@ def run_app(tracker, tail, settings, memory, store=None):
                              root.destroy, status, app)
     if app:
         app.panel = panel
+        app.forget_worn = lambda: forget_worn(tracker, tail)
     hotkeys = overlay.Hotkeys({settings["panel_key"]: panel.toggle,
                                settings["send_key"]: lambda: send_hovered()})
 

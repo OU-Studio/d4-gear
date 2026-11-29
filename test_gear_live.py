@@ -7,7 +7,8 @@ import gear_engine as engine
 from gear_engine import Affix, Item
 from gear_parser import Scanned
 
-from gear_live import IconMemory, LogTail, Scanner, Tracker, item_key, latest, start
+from gear_live import (IconMemory, LogTail, Scanner, Tracker, forget_worn, item_key, latest,
+                       start)
 from gear_overlay import Hotkeys, Hover, tip_position
 from gear_panel import panel_model
 
@@ -38,7 +39,7 @@ class Live(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "log.txt"
             path.write_text(log(HELM), encoding="utf-8")
-            tracker, tail = start("dance_of_knives_starter.json", path)
+            tracker, tail = start("dance_of_knives_starter.json", path, mark=Path(d) / "c.json")
             self.assertIn("helm", tracker.worn)
             with open(path, "a", encoding="utf-8") as f:
                 f.write(log(BAG))
@@ -48,6 +49,25 @@ class Live(unittest.TestCase):
             verdict, title, lines = latest(tracker, scans)
             self.assertIn("Bag Crown", title)
             self.assertEqual(tracker.worn["helm"].name, "TEST CROWN")
+
+    def test_clear_worn_gear_stays_cleared_after_restart(self):
+        with tempfile.TemporaryDirectory() as d:
+            path, mark = Path(d) / "log.txt", Path(d) / "c.json"
+            path.write_text(log(HELM), encoding="utf-8")
+            tracker, tail = start("dance_of_knives_starter.json", path, mark=mark)
+            self.assertIn("helm", tracker.worn)
+            forget_worn(tracker, tail, mark)
+            self.assertEqual(tracker.worn, {})
+            tracker, tail = start("dance_of_knives_starter.json", path, mark=mark)
+            self.assertEqual(tracker.worn, {})  # the old character isn't learned back
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(log(HELM.replace("TEST CROWN", "NEW CROWN")))
+            tracker, tail = start("dance_of_knives_starter.json", path, mark=mark)
+            self.assertEqual(tracker.worn["helm"].name, "NEW CROWN")  # hovered after
+            path.write_text(log(BAG) + log(HELM), encoding="utf-8")  # a new log: from its top
+            tracker, tail = start("dance_of_knives_starter.json", path, mark=mark)
+            self.assertIn("helm", tracker.worn)
+
 
 class Overlay(unittest.TestCase):
     def test_tooltip_follows_mouse_until_it_leaves_the_item(self):

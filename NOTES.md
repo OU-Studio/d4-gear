@@ -1,3 +1,3 @@
-- Tooltips are quieter. They no longer say "Checking icons..." while an item is read, or "Icons not read: hover again" when an item has no enchant or temper icons. The tooltip shows the item from its text straight away, and updates if any enchant or temper icons are found
-- Items with no stat lines are no longer scanned for icons at all
-- A missing icon never lowers a score: an item with no enchant icon is simply treated as not enchanted
+- New **Clear worn gear** button on the build panel's Gear tab, for when you start a new character. It asks first, then sets every slot back to "Not scanned yet" in every build and version. Hover your new character's gear to fill them in again
+- Your builds, versions, settings and collapsed cards are kept
+- The clear sticks after you restart the app: gear hovered before the clear is not learned back from the game's text log
