@@ -1,0 +1,97 @@
+[2026-11-29 20:22:06.132] [speech] HIDE TUNIC
+[2026-11-29 20:22:06.132] [speech] Chest Armor
+[2026-11-29 20:22:06.132] [speech] 10 Item Power
+[2026-11-29 20:22:06.132] [speech] 26 Armor
+[2026-11-29 20:22:06.132] [speech] Sell Value: 2 Gold
+[2026-11-29 20:22:06.132] [speech] Durability: 100/100
+[2026-11-29 20:22:06.132] [speech] Right mouse button
+[2026-11-29 20:22:06.132] [speech] Unequip
+[2026-11-29 20:22:06.132] [speech] Shift key
+[2026-11-29 20:22:06.132] [speech] Left mouse button
+[2026-11-29 20:22:06.132] [speech] Link
+[2026-11-29 20:22:06.132] [speech] Spacebar
+[2026-11-29 20:22:06.132] [speech] Mark as Favorite
+[2026-11-29 20:22:07.432] [speech] Hands
+[2026-11-29 20:22:07.432] [speech] EQUIPPED
+[2026-11-29 20:22:07.432] [speech] HIDE GLOVES
+[2026-11-29 20:22:07.432] [speech] Gloves
+[2026-11-29 20:22:07.432] [speech] 10 Item Power
+[2026-11-29 20:22:07.432] [speech] 8 Armor
+[2026-11-29 20:22:07.432] [speech] Sell Value: 1 Gold
+[2026-11-29 20:22:07.432] [speech] Durability: 100/100
+[2026-11-29 20:22:07.432] [speech] Right mouse button
+[2026-11-29 20:22:07.432] [speech] Unequip
+[2026-11-29 20:22:07.432] [speech] Shift key
+[2026-11-29 20:22:07.432] [speech] Left mouse button
+[2026-11-29 20:22:07.432] [speech] Link
+[2026-11-29 20:22:07.432] [speech] Spacebar
+[2026-11-29 20:22:07.432] [speech] Mark as Favorite
+[2026-11-29 20:22:07.590] [speech] Legs
+[2026-11-29 20:22:07.590] [speech] EQUIPPED
+[2026-11-29 20:22:07.590] [speech] HIDE PANTS
+[2026-11-29 20:22:07.590] [speech] Pants
+[2026-11-29 20:22:07.590] [speech] 10 Item Power
+[2026-11-29 20:22:07.590] [speech] 19 Armor
+[2026-11-29 20:22:07.590] [speech] Sell Value: 2 Gold
+[2026-11-29 20:22:07.590] [speech] Durability: 100/100
+[2026-11-29 20:22:07.590] [speech] Right mouse button
+[2026-11-29 20:22:07.590] [speech] Unequip
+[2026-11-29 20:22:07.590] [speech] Shift key
+[2026-11-29 20:22:07.590] [speech] Left mouse button
+[2026-11-29 20:22:07.590] [speech] Link
+[2026-11-29 20:22:07.590] [speech] Spacebar
+[2026-11-29 20:22:07.590] [speech] Mark as Favorite
+[2026-11-29 20:22:07.770] [speech] Feet
+[2026-11-29 20:22:07.770] [speech] EQUIPPED
+[2026-11-29 20:22:07.770] [speech] HIDE BOOTS
+[2026-11-29 20:22:07.770] [speech] Boots
+[2026-11-29 20:22:07.770] [speech] 10 Item Power
+[2026-11-29 20:22:07.770] [speech] 8 Armor
+[2026-11-29 20:22:07.770] [speech] Sell Value: 1 Gold
+[2026-11-29 20:22:07.770] [speech] Durability: 100/100
+[2026-11-29 20:22:07.770] [speech] Right mouse button
+[2026-11-29 20:22:07.770] [speech] Unequip
+[2026-11-29 20:22:07.770] [speech] Shift key
+[2026-11-29 20:22:07.770] [speech] Left mouse button
+[2026-11-29 20:22:07.770] [speech] Link
+[2026-11-29 20:22:07.770] [speech] Spacebar
+[2026-11-29 20:22:07.770] [speech] Mark as Favorite
+[2026-11-29 20:22:07.986] [speech] Main Hand
+[2026-11-29 20:22:07.986] [speech] EQUIPPED
+[2026-11-29 20:22:07.986] [speech] CLUB
+[2026-11-29 20:22:07.986] [speech] Mace
+[2026-11-29 20:22:07.986] [speech] 10 Item Power
+[2026-11-29 20:22:07.986] [speech] 22 Damage Per Second
+[2026-11-29 20:22:07.986] [speech] 
+[2026-11-29 20:22:07.986] [speech] [16 - 24] Damage per Hit
+[2026-11-29 20:22:07.986] [speech] 
+[2026-11-29 20:22:07.986] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 20:22:07.986] [speech] Sell Value: 2 Gold
+[2026-11-29 20:22:07.986] [speech] Durability: 100/100
+[2026-11-29 20:22:07.986] [speech] Right mouse button
+[2026-11-29 20:22:07.986] [speech] Unequip
+[2026-11-29 20:22:07.986] [speech] Shift key
+[2026-11-29 20:22:07.986] [speech] Left mouse button
+[2026-11-29 20:22:07.986] [speech] Link
+[2026-11-29 20:22:07.986] [speech] Spacebar
+[2026-11-29 20:22:07.986] [speech] Mark as Favorite
+[2026-11-29 20:22:09.001] [speech] Off-Hand
+[2026-11-29 20:22:09.001] [speech] EQUIPPED
+[2026-11-29 20:22:09.001] [speech] TOTEM
+[2026-11-29 20:22:09.001] [speech] Totem
+[2026-11-29 20:22:09.001] [speech] 10 Item Power
+[2026-11-29 20:22:09.001] [speech] 22 Damage Per Second
+[2026-11-29 20:22:09.001] [speech] 
+[2026-11-29 20:22:09.001] [speech] [16 - 24] Damage per Hit
+[2026-11-29 20:22:09.001] [speech] 
+[2026-11-29 20:22:09.001] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 20:22:09.001] [speech] Druid Only
+[2026-11-29 20:22:09.001] [speech] Sell Value: 2 Gold
+[2026-11-29 20:22:09.001] [speech] Durability: 100/100
+[2026-11-29 20:22:09.001] [speech] Right mouse button
+[2026-11-29 20:22:09.001] [speech] Unequip
+[2026-11-29 20:22:09.001] [speech] Shift key
+[2026-11-29 20:22:09.001] [speech] Left mouse button
+[2026-11-29 20:22:09.001] [speech] Link
+[2026-11-29 20:22:09.001] [speech] Spacebar
+[2026-11-29 20:22:09.001] [speech] Mark as Favorite

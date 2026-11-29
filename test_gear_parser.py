@@ -1,5 +1,10 @@
 import unittest
-from gear_parser import parse
+from pathlib import Path
+
+import gear_engine as engine
+from gear_parser import parse, read_lines
+
+STARTER_LOG = Path(__file__).parent / "test_data" / "starter_gear_log.txt"
 
 
 def block(*body):
@@ -26,6 +31,32 @@ class Parser(unittest.TestCase):
                    "Sell Value: 1 Gold", "Durability: 90/100"])[0]
         self.assertEqual([a.name for a in s.item.affixes], ["Weapon Damage"])
         self.assertEqual((s.item.dps, s.item.modifiable), (3707, False))
+
+    def test_white_starter_gear_has_no_rarity_line(self):
+        scans = parse(read_lines(STARTER_LOG))
+        self.assertEqual([(s.item.name, s.item.rarity, s.item.slot, s.kind) for s in scans],
+                         [("HIDE TUNIC", "common", "chest", "Chest Armor"),
+                          ("HIDE GLOVES", "common", "gloves", "Gloves"),
+                          ("HIDE PANTS", "common", "pants", "Pants"),
+                          ("HIDE BOOTS", "common", "boots", "Boots"),
+                          ("CLUB", "common", "weapon", "Mace"),
+                          ("TOTEM", "common", "weapon", "Totem")])
+        self.assertEqual([s.label for s in scans],
+                         ["", "Hands", "Legs", "Feet", "Main Hand", "Off-Hand"])
+        self.assertEqual([s.item.armor for s in scans[:4]], [26, 8, 19, 8])
+        self.assertEqual([s.item.dps for s in scans[4:]], [22, 22])
+        for s in scans:
+            self.assertEqual((s.item_power, s.item.affixes, s.stat_lines), (10, [], ()))
+        self.assertEqual([s.equipped for s in scans], [False] + [True] * 5)
+
+    def test_white_gear_cannot_be_crafted(self):
+        pants = parse(read_lines(STARTER_LOG))[2].item
+        target = engine.SlotTarget({"Armor": 1, "Maximum Life": 2})
+        self.assertEqual(engine.score(pants, target), 0.0)
+        self.assertEqual(engine.craft(pants, target).rating, engine.WHITE)
+
+    def test_title_lines_are_not_white_items(self):
+        self.assertEqual(parse(["Legs", "EQUIPPED", "Some Heading", "10 Item Power"]), [])
 
 
 if __name__ == "__main__":

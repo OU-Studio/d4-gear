@@ -183,6 +183,36 @@ class Speed(unittest.TestCase):
         s.tick(0.2, (900, 900))
         self.assertEqual((reader.calls, s.memory.known), (0, {}))
 
+    def test_white_starter_gear_fills_worn_slots(self):
+        build = engine.Build("Druid", {
+            "pants": engine.SlotTarget({"Armor": 1}),
+            "weapon1": engine.SlotTarget({"Willpower": 1}),
+            "weapon2": engine.SlotTarget({"Willpower": 1})})
+        log_path = Path(__file__).parent / "test_data" / "starter_gear_log.txt"
+        with tempfile.TemporaryDirectory() as d:
+            tracker, _ = start(build, log_path, mark=Path(d) / "none.json")
+        self.assertEqual({s: i.name for s, i in tracker.worn.items()},
+                         {"gloves": "HIDE GLOVES", "pants": "HIDE PANTS", "boots": "HIDE BOOTS",
+                          "weapon1": "CLUB", "weapon2": "TOTEM"})
+        cards = {c["id"]: c for _, col in panel_model(build, tracker.worn) for c in col}
+        self.assertEqual((cards["pants"]["name"], cards["pants"]["score"]), ("Hide Pants", 0.0))
+        self.assertEqual(cards["pants"]["footer"], "Look for a better one")
+        pants = next(s for s in parse_log(log_path) if s.item.name == "HIDE PANTS")
+        verdict, title, lines = tracker.add(pants)
+        self.assertEqual((verdict, title), ("Equipped", "Hide Pants  (common pants)"))
+        self.assertEqual(tracker.summary[0], engine.WHITE)
+        tracker.use(build, levelling=True, core="Willpower")
+        tracker.add(pants)
+        self.assertEqual(tracker.summary, ["Willpower 0", "ilvl 10", "Armour 19"])
+        cards = {c["id"]: c for _, col in panel_model(build, tracker.worn, core="Willpower")
+                 for c in col}
+        self.assertEqual(cards["pants"]["power"], 10)
+
+
+def parse_log(path):
+    import gear_parser
+    return gear_parser.parse(gear_parser.read_lines(path))
+
 
 if __name__ == "__main__":
     unittest.main()

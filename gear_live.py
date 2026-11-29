@@ -271,7 +271,7 @@ def also_text(fit):
 def craft_text(c):
     if c.rating == "Locked":
         return "No craft: nothing that can still change would improve it"
-    if c.rating in ("Perfect", "Complete", "Not for this slot", "Not for this build"):
+    if c.rating in ("Perfect", "Complete", "Not for this slot", "Not for this build", engine.WHITE):
         return c.rating
     return f"Craft: {c.rating} ({c.to_roll} to roll, best {c.best}%)"
 

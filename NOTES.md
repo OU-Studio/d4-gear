@@ -1,3 +1,4 @@
-- New **Clear worn gear** button on the build panel's Gear tab, for when you start a new character. It asks first, then sets every slot back to "Not scanned yet" in every build and version. Hover your new character's gear to fill them in again
-- Your builds, versions, settings and collapsed cards are kept
-- The clear sticks after you restart the app: gear hovered before the clear is not learned back from the game's text log
+- White (Common) starter gear now works. These items have no rarity line and no affixes, so before this they were skipped: no tooltip, the Setup read test kept waiting, and the panel never filled those slots
+- Worn white gear fills its slot on the build panel (Legs, Hands, Feet, Main Hand, Off-Hand and so on), scores 0% and says "Look for a better one"
+- The hover tooltip names it as a white item to replace, rather than suggesting a craft
+- Levelling mode shows its item level, armour or damage per second as usual, so any drop with better numbers shows as an upgrade

@@ -14,6 +14,7 @@ GA_MULTIPLIER = 1.25
 GA_ON_UNWANTED = 2
 ENCHANT_ONLY = {"unique", "mythic"}  # one enchant; no Cube add/remove/reroll
 CRAFTABLE_RATINGS = {"Great", "Good", "Long shot"}
+WHITE = "White item: replace it"  # Common starter gear: no affixes, can't be crafted
 
 
 @dataclass
@@ -183,6 +184,8 @@ def craft(item, target):
     to_roll = len(target.stats) - len(found)
     if to_roll == 0:
         return Craft(0, "Perfect" if now == 100 else "Complete", now)
+    if item.rarity == "common":
+        return Craft(to_roll, WHITE, now)
     if not item.modifiable:
         return Craft(to_roll, "Locked", now)
     missing = [n for n in target.stats if n not in found]

@@ -17,6 +17,7 @@ AFFIX = re.compile(r"^[+x]?\[?[\d,.]+%?\s+(?:to )?(.+?)(\s+\+?\[[^\]]*\]%?(?:\[[
 TEMPERS = re.compile(r"Tempers: (\d+)/(\d+)")
 SLOTS = {"Helm": "helm", "Chest Armor": "chest", "Gloves": "gloves", "Pants": "pants",
          "Boots": "boots", "Amulet": "amulet", "Ring": "ring"}
+KIND = re.compile(r"^[A-Z][A-Za-z'-]*(?: [A-Za-z'-]+){0,2}$")  # "Pants", "Chest Armor"
 MAX_BASE_AFFIXES = 4  # later lines are treated as temper / transfigure / socket
 
 
@@ -53,14 +54,27 @@ def read_lines(path):
     return out
 
 
+def _head(lines, i):
+    """(ancestral, rarity, kind) if lines[i] is the line above "Item Power".
+    White starter gear has no rarity line: the type follows the NAME."""
+    head = RARITY.match(lines[i])
+    if head:
+        return head.groups()
+    name = re.sub(r"^\[[^\]]+\]\.\s*", "", lines[i - 1]).strip()
+    if KIND.match(lines[i]) and lines[i] != lines[i].upper() and \
+            name != "EQUIPPED" and name == name.upper() and re.search("[A-Z]", name):
+        return None, "Common", lines[i]
+    return None
+
+
 def parse(lines):
     items = []
     for i in range(1, len(lines) - 1):
-        head = RARITY.match(lines[i])
         power = re.match(r"^([\d,]+) Item Power", lines[i + 1])
-        if not (head and power):
+        head = _head(lines, i) if power else None
+        if not head:
             continue
-        ancestral, rarity, kind = head.groups()
+        ancestral, rarity, kind = head
         name = re.sub(r"^\[[^\]]+\]\.\s*", "", lines[i - 1]).strip()
         affixes, tempers, started, blank, open_block = [], 0, False, False, True
         dps, modifiable, armor, values, bound = 0.0, True, 0.0, {}, False
