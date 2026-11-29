@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-ICON_DIR = Path(__file__).resolve().parent / "icons"
+ICON_DIR = Path(getattr(__import__("sys"), "_MEIPASS", Path(__file__).resolve().parent)) / "icons"
 BASE_WIDTH = 3840       # screen width the icon pictures were cut from
 THRESHOLD = 0.80
 STAT_ICONS = {"base", "ga", "enchanted"}  # lines that are the item's own stats

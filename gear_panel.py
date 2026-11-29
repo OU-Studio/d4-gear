@@ -245,7 +245,7 @@ class Panel:
         plan = self.app.library.plan
         measure = self.font.Font(root=self.win, font=self._font(12, True)).measure
         widths = [min(180, measure(v["name"]) / self.s + 28) for v in plan["versions"]]
-        room = self.width - 2 * GAP - 8 - 200 - 160 - 136
+        room = self.width - 2 * GAP - 8 - 200 - 160 - 136 - 86
         shrink = min(1.0, (room - 6 * len(widths)) / sum(widths))
         x = GAP + 4
         for v, w in zip(plan["versions"], widths):
@@ -256,6 +256,7 @@ class Panel:
             x += w + 6
         self._button(x, y, 34, "+", self.app.add_version, GOLD)
         self._button(x + 40, y, 104, "Edit version", self.app.edit_version, MUTED)
+        self._button(self.width - GAP - 150 - 136 - 86, y, 80, "Setup", self.app.setup_help, MUTED)
         self._button(self.width - GAP - 150 - 136, y, 130, "Gheed's Gear",
                      self.app.gheed_settings, GOLD)
         on = self.tracker.levelling

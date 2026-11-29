@@ -28,7 +28,7 @@ class Dialog:
         app.dialog = self
         self.s = app.panel.s
         self.win = tk.Toplevel(app.root, bg=BG, padx=self.px(18), pady=self.px(14))
-        self.win.title(f"D4 Gear - {title}")
+        self.win.title(f"Gheed's Gear - {title}")
         self.win.attributes("-topmost", True)
         self.win.resizable(False, False)
         self.win.protocol("WM_DELETE_WINDOW", self.close)
@@ -113,7 +113,7 @@ class Dialog:
 
     def ask(self, question):
         from tkinter import messagebox
-        return messagebox.askyesno("D4 Gear", question, parent=self.win)
+        return messagebox.askyesno("Gheed's Gear", question, parent=self.win)
 
 
 class SlotDialog(Dialog):
@@ -233,7 +233,7 @@ class ImportDialog(Dialog):
         tk, px = self.tk, self.px
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.found = None
-        self.label(self.win, "Open the build on Mobalytics, click the D4 Gear button in your "
+        self.label(self.win, "Open the build on Mobalytics, click the Gheed's Gear button in your "
                              "bookmarks bar, then Paste from browser.", TEXT, 13,
                    wrap=560).pack(anchor="w")
         top = tk.Frame(self.win, bg=BG)
@@ -274,12 +274,13 @@ class ImportDialog(Dialog):
     def setup(self):
         import webbrowser
         from pathlib import Path
-        here = Path(__file__).resolve().parent
+        import gear_paths
+        here = gear_paths.APP
         page = importer.button_page((here / "browser_button.js").read_text(encoding="utf-8").strip(),
                                     self.app.library.folder / importer.BUTTON_PAGE)
         webbrowser.open(page.as_uri())
         self.message.configure(fg=MUTED, text="Opened a page in your browser: drag the "
-                               "D4 Gear button from it onto your bookmarks bar.")
+                               "Gheed's Gear button from it onto your bookmarks bar.")
 
     def get(self):
         self._start(importer.from_link, self.link.get())
@@ -627,3 +628,184 @@ class SendDialog(Dialog):
 def gear_panel_title(scan):
     from gear_panel import title_case
     return f"{title_case(scan.item.name)}  ({scan.item.rarity} {scan.kind or scan.item.slot})"
+
+
+def diablo_folder():
+    """The Diablo IV folder the installer recorded, if any (Windows only)."""
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\GheedsGear") as key:
+            return winreg.QueryValueEx(key, "DiabloPath")[0]
+    except (ImportError, OSError):
+        return ""
+
+
+def run_elevated(program, arguments):
+    """Runs a program with administrator rights (Windows asks first). False if refused."""
+    try:
+        import ctypes
+        result = ctypes.windll.shell32.ShellExecuteW(None, "runas", program, arguments, None, 0)
+        return result > 32
+    except (AttributeError, OSError):
+        return False
+
+
+class SetupDialog(Dialog):
+    """First run (and the Setup button): the screen reader file, game settings, a live test."""
+
+    def __init__(self, app):
+        import gear_paths
+        super().__init__(app, "Set up")
+        tk, px = self.tk, self.px
+        self.gear_paths = gear_paths
+        self.step(1, "The screen reader file")
+        self.dll = self.label(self.win, "", TEXT, 13, wrap=600)
+        self.dll.pack(anchor="w")
+        row = tk.Frame(self.win, bg=BG)
+        row.pack(anchor="w", pady=(px(6), 0))
+        self.button(row, "Install or repair it", self.repair).pack(side="left")
+        self.label(self.win, "This file sits in your Diablo IV folder and passes on the text the game "
+                             "reads out for its screen reader option. That's how items are read: the "
+                             "app never reads the game's memory or presses anything for you.",
+                   MUTED, 11, wrap=600).pack(anchor="w", pady=(px(6), 0))
+        self.step(2, "Settings in Diablo IV")
+        for line in ("Options → Accessibility: turn on Use Screen Reader and 3rd Party Screen Reader. "
+                     "The voice goes quiet once the file is in place.",
+                     "Options → Graphics: Display Mode Windowed (the app can't draw over Fullscreen), "
+                     "HDR off, Font Scale Small or Medium.",
+                     "Language: English."):
+            self.label(self.win, "•  " + line, TEXT, 13, wrap=600).pack(anchor="w", pady=(0, px(3)))
+        self.step(3, "Test it")
+        self.label(self.win, "Start Diablo IV, open your inventory and hover any item.", TEXT, 13,
+                   wrap=600).pack(anchor="w")
+        self.test = self.label(self.win, "", MUTED, 13, True, wrap=600)
+        self.test.pack(anchor="w", pady=(px(4), 0))
+        self.help = self.label(self.win, "", MUTED, 11, wrap=600)
+        self.help.pack(anchor="w")
+        self.step(4, "Keys")
+        self.label(self.win, "F6 shows or hides the build panel.   F8 on a hovered item sends it to "
+                             "Gheed's Gear.", TEXT, 13, wrap=600).pack(anchor="w")
+        bar = tk.Frame(self.win, bg=BG)
+        bar.pack(fill="x", pady=(px(14), 0))
+        self.button(bar, "Done", self.done, GOLD).pack(side="right")
+        self.button(bar, "Remind me next time", self.close).pack(side="right", padx=px(8))
+        self.started = __import__("time").time()
+        self.refresh()
+        self.show()
+
+    def step(self, number, title):
+        self.label(self.win, f"{number}.  {title.upper()}", GOLD, 12, True).pack(
+            anchor="w", pady=(self.px(14), self.px(4)))
+
+    def refresh(self):
+        import time
+        if not self.win.winfo_exists():
+            return
+        folder = diablo_folder()
+        if folder and (__import__("pathlib").Path(folder) / "SAAPI64.dll").exists():
+            self.dll.configure(text=f"Installed in {folder}", fg=GOLD)
+        elif folder:
+            self.dll.configure(text=f"Not found in {folder}. Use Install or repair.", fg=BAD)
+        else:
+            self.dll.configure(text="The installer hasn't put it in place yet. Use Install or repair.",
+                               fg=BAD)
+        seen = getattr(self.app, "last_item", None)
+        log = self.gear_paths.TTS_LOG
+        if seen:
+            self.test.configure(text=f"✓ Working: just read “{seen}”.", fg=GOLD)
+            self.help.configure(text="")
+        else:
+            self.test.configure(text="Waiting for an item…", fg=MUTED)
+            age = time.time() - log.stat().st_mtime if log.exists() else None
+            if age is None:
+                hint = "Nothing has come from the game yet. Check the two Accessibility settings above, " \
+                       "then restart Diablo IV."
+            elif age < 120:
+                hint = "Text is arriving from the game: now hover an item in your inventory."
+            else:
+                hint = ("Nothing new from the game lately. If the settings are right and items still "
+                        "aren't read, try running Diablo IV as administrator once.")
+            self.help.configure(text=hint)
+        self.win.after(1000, self.refresh)
+
+    def repair(self):
+        import gear_paths
+        script = gear_paths.resource("screen-reader") / "install-dll.ps1"
+        dll = gear_paths.resource("screen-reader") / "SAAPI64.dll"
+        if not script.exists() or not dll.exists():
+            self.dll.configure(text="Use the installer to set this up (the file comes with it).", fg=BAD)
+            return
+        folder = diablo_folder()
+        args = f'-NoProfile -ExecutionPolicy Bypass -File "{script}" -DllPath "{dll}"'
+        if folder:
+            args += f' -D4Path "{folder}"'
+        if not run_elevated("powershell.exe", args):
+            self.dll.configure(text="Windows didn't allow it. Try again and choose Yes.", fg=BAD)
+
+    def done(self):
+        self.gear_paths.write_json(self.gear_paths.data("setup.json"), {"done": True})
+        self.close()
+
+
+class UpdateDialog(Dialog):
+    """A newer version is out: update now, later, or skip it."""
+
+    def __init__(self, app, update):
+        import version
+        super().__init__(app, "Update available")
+        tk, px = self.tk, self.px
+        self.update = update
+        self.label(self.win, f"Gheed's Gear {update['version']} is out. You have {version.VERSION}.",
+                   TEXT, 14, True).pack(anchor="w")
+        notes = update["notes"].strip()
+        if notes:
+            self.label(self.win, notes[:700] + ("…" if len(notes) > 700 else ""), MUTED, 12,
+                       wrap=560).pack(anchor="w", pady=(px(8), 0))
+        self.label(self.win, "Your builds and settings are kept.", MUTED, 11).pack(
+            anchor="w", pady=(px(8), 0))
+        self.message = self.label(self.win, "", MUTED, 12, wrap=560)
+        self.message.pack(anchor="w", pady=(px(6), 0))
+        bar = tk.Frame(self.win, bg=BG)
+        bar.pack(fill="x", pady=(px(10), 0))
+        self.go = self.button(bar, "Update now", self.start, GOLD)
+        self.go.pack(side="right")
+        self.button(bar, "Later", self.close).pack(side="right", padx=px(8))
+        self.button(bar, "Skip this version", self.skip).pack(side="left")
+        self.show()
+
+    def skip(self):
+        import gear_update
+        gear_update.skip(self.update)
+        self.close()
+
+    def start(self):
+        import threading
+        import gear_update
+        self.go.configure(state="disabled")
+        self.state = {"done": 0, "total": 0, "file": None, "error": None}
+
+        def work():
+            try:
+                self.state["file"] = gear_update.download(
+                    self.update, lambda d, t: self.state.update(done=d, total=t))
+            except Exception as error:   # shown to the user below
+                self.state["error"] = str(error)
+        threading.Thread(target=work, daemon=True).start()
+        self._wait()
+
+    def _wait(self):
+        import gear_update
+        if not self.win.winfo_exists():
+            return
+        s = self.state
+        if s["error"]:
+            self.message.configure(text=f"Couldn't download it: {s['error']}", fg=BAD)
+            self.go.configure(state="normal")
+        elif s["file"]:
+            self.message.configure(text="Installing… the app will reopen in a moment.", fg=GOLD)
+            gear_update.install(s["file"])
+            self.win.after(400, self.app.panel.quit_app)
+        else:
+            share = f" {s['done'] * 100 // s['total']}%" if s["total"] else ""
+            self.message.configure(text=f"Downloading…{share}", fg=MUTED)
+            self.win.after(150, self._wait)

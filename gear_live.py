@@ -21,6 +21,8 @@ from pathlib import Path
 import numpy as np
 
 import gear_app
+import gear_paths as paths
+from version import NAME, VERSION
 import gear_engine as engine
 import gear_library as library
 import gear_overlay as overlay
@@ -28,8 +30,8 @@ import gear_panel
 import gear_parser as parser
 import gear_skills
 
-HERE = Path(__file__).resolve().parent
-DEFAULT_LOG = Path.home() / "Documents" / "D4ME" / "tts_log.txt"
+HERE = paths.APP
+DEFAULT_LOG = paths.TTS_LOG
 DEFAULT_BUILD = HERE / "dance_of_knives_starter.json"
 LABEL_SLOTS = {"Head": "helm", "Torso": "chest", "Hands": "gloves", "Legs": "pants",
                "Feet": "boots", "Ranged": "ranged", "Neck": "amulet",
@@ -84,11 +86,16 @@ class IconMemory:
                 pass
 
 
-def load_settings(path=HERE / "config.json"):
-    try:
-        return {**SETTINGS, **json.loads(Path(path).read_text(encoding="utf-8"))}
-    except FileNotFoundError:
-        return dict(SETTINGS)
+def load_settings(path=None):
+    """Defaults, then the copy that ships with the app, then the user's own
+    (Documents\\D4Gear\\config.json), which updates never overwrite."""
+    shipped = paths.read_json(paths.resource("config.json"), {})
+    if path is not None:
+        return {**SETTINGS, **shipped, **paths.read_json(path, {})}
+    mine = paths.data("config.json")
+    if not mine.exists():
+        paths.write_json(mine, {**SETTINGS, **shipped})
+    return {**SETTINGS, **shipped, **paths.read_json(mine, {})}
 
 
 class Tracker:
@@ -634,6 +641,8 @@ def run_app(tracker, tail, settings, memory, store=None):
             cursor = overlay.cursor_position()
             if scans:
                 scanner.handle(scans, tail.cursor, time.monotonic())
+                if app:
+                    app.last_item = gear_panel.title_case(scans[-1].item.name)
             elif tail.text:
                 advice = skills.advise(tail.text)
                 if advice:
@@ -663,8 +672,29 @@ def run_app(tracker, tail, settings, memory, store=None):
         root.after(20, tick)
 
     panel.toggle()  # shows it started, and how to hide it
+    if app:
+        start_extras(root, app)
     tick()
     root.mainloop()
+
+
+def start_extras(root, app):
+    """First run: the setup steps. Every run: a quiet check for a newer version."""
+    import gear_update
+    if not paths.read_json(paths.data("setup.json"), {}).get("done"):
+        root.after(600, app.setup_help)
+    if not gear_update.can_update():
+        return
+    found = ThreadPoolExecutor(max_workers=1).submit(gear_update.check)
+
+    def offer():
+        if not found.done():
+            return root.after(500, offer)
+        if not found.exception() and found.result():
+            if app.dialog:          # let the setup steps finish first
+                return root.after(2000, offer)
+            app.offer_update(found.result())
+    root.after(1500, offer)
 
 
 def report(message):
@@ -675,7 +705,7 @@ def report(message):
         from tkinter import messagebox
         root = tkinter.Tk()
         root.withdraw()
-        messagebox.showinfo("D4 Gear", message)
+        messagebox.showinfo(NAME, message)
         root.destroy()
     except Exception:
         pass
@@ -688,9 +718,9 @@ def main():
     args.add_argument("--console", action="store_true")
     a = args.parse_args()
     if not a.console and overlay.already_running():
-        return report("D4 Gear is already running. Press F6 to see it.")
+        return report(f"{NAME} is already running. Press F6 to see it.")
     settings = load_settings()
-    memory = IconMemory(HERE / "icon_memory.json")
+    memory = IconMemory(paths.data("icon_memory.json"))
     store = None
     if a.build:  # one file, view only
         tracker, tail = start(a.build, a.log, memory)
@@ -709,10 +739,10 @@ def main():
 
 if __name__ == "__main__":
     if sys.stdout is None:  # started without a console: keep errors in a file
-        sys.stdout = sys.stderr = open(HERE / "d4gear.log", "w", encoding="utf-8",
+        sys.stdout = sys.stderr = open(paths.data("app.log"), "w", encoding="utf-8",
                                        buffering=1)
     try:
         main()
     except Exception as error:
         traceback.print_exc()
-        report(f"D4 Gear could not start:\n{error}")
+        report(f"{NAME} could not start:\n{error}")

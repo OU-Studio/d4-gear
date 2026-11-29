@@ -1,0 +1,105 @@
+# Builds the Windows app and installer. Tag a version to publish it, e.g.:
+#   (set VERSION in version.py and write NOTES.md first)  git tag v1.0.1 && git push --tags
+# Every installed copy sees the new release on its next launch and offers to update.
+name: Build
+
+on:
+  push:
+    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Version
+        shell: pwsh
+        run: |
+          $v = (python -c "import version; print(version.VERSION)").Trim()
+          if ($env:GITHUB_REF_TYPE -eq "tag" -and "v$v" -ne $env:GITHUB_REF_NAME) {
+            throw "The tag $env:GITHUB_REF_NAME doesn't match version.py ($v)"
+          }
+          "VERSION=$v" >> $env:GITHUB_ENV
+
+      - name: Check the PowerShell script (Windows PowerShell 5.1, as users have)
+        shell: powershell
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$pwd\screen-reader\install-dll.ps1", [ref]$null, [ref]$errors) | Out-Null
+          if ($errors) { $errors | Format-List; exit 1 }
+          $bytes = [IO.File]::ReadAllBytes("$pwd\screen-reader\install-dll.ps1")
+          if ($bytes | Where-Object { $_ -gt 127 }) { throw "install-dll.ps1 must be plain ASCII" }
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc
+
+      - name: Build the screen reader file (SAAPI64.dll)
+        shell: msys2 {0}
+        run: |
+          gcc -shared -O2 -Wall -Wextra -o screen-reader/SAAPI64.dll screen-reader/saapi.c screen-reader/saapi.def
+          objdump -p screen-reader/SAAPI64.dll | grep -A8 "Export Address Table"
+
+      - name: Install
+        run: python -m pip install -r requirements.txt pyinstaller
+
+      - name: Test
+        run: python -m unittest -v
+
+      - name: Build the app
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --windowed --name GheedsGear `
+            --icon assets\gheeds-gear.ico `
+            --add-data "icons;icons" `
+            --add-data "dance_of_knives_starter.json;." `
+            --add-data "example_build.json;." `
+            --add-data "browser_button.js;." `
+            --add-data "config.json;." `
+            --add-data "screen-reader\install-dll.ps1;screen-reader" `
+            --add-data "screen-reader\SAAPI64.dll;screen-reader" `
+            gear_live.py
+          if (-not (Test-Path dist\GheedsGear\_internal\screen-reader\SAAPI64.dll)) { throw "screen reader file missing from the build" }
+
+      - name: Smoke test (the app starts and imports everything)
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\GheedsGear\GheedsGear.exe -PassThru
+          Start-Sleep -Seconds 12
+          if ($p.HasExited) {
+            Get-Content "$env:USERPROFILE\Documents\D4Gear\app.log" -ErrorAction SilentlyContinue
+            throw "The app closed by itself (exit code $($p.ExitCode))"
+          }
+          Stop-Process -Id $p.Id -Force
+          Get-Content "$env:USERPROFILE\Documents\D4Gear\app.log" -ErrorAction SilentlyContinue
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" installer\gheeds-gear.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GheedsGear-Setup-${{ env.VERSION }}
+          path: dist/GheedsGear-Setup-*.exe
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Gheed's Gear ${{ env.VERSION }}
+          body_path: NOTES.md
+          files: dist/GheedsGear-Setup-*.exe
