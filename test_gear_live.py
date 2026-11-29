@@ -111,6 +111,55 @@ class Overlay(unittest.TestCase):
                          ("Replace this item", "Build wants Stone of Jordan"))
 
 
+class CharacterWindow(unittest.TestCase):
+    def build(self, slots):
+        return engine.Build("b", {s: engine.SlotTarget({"Armor": 1}) for s in slots})
+
+    def test_slots_go_round_the_figure(self):
+        import gear_panel
+        armour = ["helm", "chest", "gloves", "pants", "boots"]
+        jewels = ["amulet", "ring1", "ring2"]
+        barbarian = self.build(armour + jewels + ["weapon1", "weapon2", "weapon3", "weapon4"])
+        placed = gear_panel.character_layout(panel_model(barbarian, {}))
+        sides = {c["id"]: side for c, _, _, side in placed}
+        self.assertEqual([s for s in sides if sides[s] == "left"], armour)
+        self.assertEqual([s for s in sides if sides[s] == "right"],
+                         jewels + ["weapon1", "weapon2"])
+        self.assertEqual([s for s in sides if sides[s] == "bottom"], ["weapon3", "weapon4"])
+        rogue = self.build(armour + jewels + ["weapon1", "weapon2", "ranged"])
+        bottom = [c["id"] for c, _, _, side in gear_panel.character_layout(
+            panel_model(rogue, {})) if side == "bottom"]
+        self.assertEqual(bottom, ["ranged"])
+
+    def test_icon_sheet_matches_the_icon_list(self):
+        import gear_panel
+        from PIL import Image
+        with Image.open(gear_panel.ASSETS / "slot-icons.png") as sheet:
+            self.assertEqual(sheet.size, (len(gear_panel.ICONS) * gear_panel.ICON_CELL,
+                                          len(gear_panel.ICON_ROWS) * gear_panel.ICON_CELL))
+        self.assertTrue((gear_panel.ASSETS / "gheed.png").exists())
+
+    def test_icons_and_wanted_rarity(self):
+        import gear_panel
+        self.assertEqual(gear_panel.slot_icon("ring2"), "ring")
+        self.assertEqual(gear_panel.slot_icon("weapon2", None, "Druid"), "totem")
+        self.assertEqual(gear_panel.slot_icon("weapon3", None, "Barbarian"), "mace")
+        worn = Item("weapon", [], "rare", "X", kind="Two-Handed Scythe")
+        self.assertEqual(gear_panel.slot_icon("weapon1", worn, "Necromancer"), "scythe")
+        self.assertEqual(gear_panel.slot_icon("ranged"), "bow")
+        build = engine.Build("b", {
+            "helm": engine.SlotTarget({"Armor": 1}, "Harlequin Crest", rarity="mythic"),
+            "gloves": engine.SlotTarget({"Armor": 1}, aspect="Aspect of Malice"),
+            "boots": engine.SlotTarget({"Armor": 1}, "Tibault's Will")})
+        cards = {c["id"]: c for _, col in panel_model(build, {}, list(build.slots) + ["pants"])
+                 for c in col}
+        self.assertEqual({s: c["want"] for s, c in cards.items()},
+                         {"helm": "mythic", "gloves": "legendary", "boots": "unique",
+                          "pants": "none"})
+        self.assertEqual(cards["gloves"]["power"], "Aspect: Aspect of Malice")
+        self.assertEqual(cards["helm"]["power"], "Mythic: Harlequin Crest")
+
+
 class FakeReader:
     calls = 0
 
@@ -206,7 +255,7 @@ class Speed(unittest.TestCase):
         self.assertEqual(tracker.summary, ["Willpower 0", "ilvl 10", "Armour 19"])
         cards = {c["id"]: c for _, col in panel_model(build, tracker.worn, core="Willpower")
                  for c in col}
-        self.assertEqual(cards["pants"]["power"], 10)
+        self.assertEqual(cards["pants"]["ilvl"], 10)
 
     def test_better_white_item_is_an_upgrade(self):
         build = engine.Build("Druid", {"pants": engine.SlotTarget({"Maximum Life": 1})})

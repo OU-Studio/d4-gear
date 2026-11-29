@@ -63,7 +63,8 @@ def version(plan, ident=None):
 
 def to_build(chosen, name):
     return engine.Build(name, {
-        slot: engine.SlotTarget(dict(t["stats"]), t.get("unique", ""), SAME_STATS)
+        slot: engine.SlotTarget(dict(t["stats"]), t.get("unique", ""), SAME_STATS,
+                                t.get("aspect", ""), t.get("rarity", ""))
         for slot, t in chosen["slots"].items()})
 
 
@@ -106,7 +107,13 @@ def set_slot(plan, slot, stats, unique="", everywhere=False):
         engine.SlotTarget(chosen, unique)
     for v in plan["versions"] if everywhere else [version(plan)]:
         if chosen:
-            v["slots"][slot] = {"stats": dict(chosen), "unique": unique.strip()}
+            old = v["slots"].get(slot) or {}
+            made = {"stats": dict(chosen), "unique": unique.strip()}
+            if not made["unique"] and old.get("aspect"):  # kept from the import
+                made["aspect"] = old["aspect"]
+            if made["unique"] and made["unique"] == old.get("unique") and old.get("rarity"):
+                made["rarity"] = old["rarity"]
+            v["slots"][slot] = made
         else:
             v["slots"].pop(slot, None)
 

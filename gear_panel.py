@@ -1,6 +1,13 @@
-"""The build panel (F6): the gear we are looking for and how close each slot is."""
+"""The build panel (F6): the gear we are looking for and how close each slot is.
+
+The Gear tab is laid out like the game's character window: armour down the left,
+jewellery and weapons down the right, extra weapons along the bottom, Gheed in the
+middle. Each slot shows its item type's icon in the rarity the build wants; hovering
+it shows the stats wanted, the aspect or unique, and how the worn item scores."""
 import re
 import string
+import sys
+from pathlib import Path
 
 import gear_engine as engine
 import gear_library as library
@@ -14,10 +21,32 @@ GOLD, TEXT, MUTED = "#d4ad66", "#ece3d6", "#8c7f73"
 GOOD, WARN, BAD, GA = "#78c47c", "#e0a443", "#c9605a", "#ffb866"
 RARITY = {"unique": "#cf9f5f", "mythic": "#bd85ee", "legendary": "#f08a35",
           "rare": "#e8d455", "magic": "#8494ff", "common": TEXT}
+RARITY_NAME = {"unique": "Unique", "mythic": "Mythic", "legendary": "Legendary"}
 SERIF, SANS = "Palatino Linotype", "Segoe UI"
-CARD_W, CARD_H, GAP, HEAD_H, LABEL_H = 300, 192, 12, 174, 28
-FOLDED_H = 36  # a collapsed card: slot name and score only
+WIDTH, CARD_W, GAP, HEAD_H = 640, 300, 12, 174
 TAB_Y = 140    # the Gear / Notes / Talisman / Mercenaries tabs
+TILE, ROW, ROWS = 76, 98, 5   # a slot: its square, the step to the next, slots down a side
+SIDE = 16                     # the slot columns' distance from the window's edges
+ASSETS = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "assets"
+# assets/slot-icons.png: 96px cells, a column per icon and a row per rarity, drawn by
+# tools/make_panel_art.js from the website's item icons.
+ICONS = ["helm", "chest", "gloves", "pants", "boots", "amulet", "ring", "sword", "dagger",
+         "axe", "mace", "staff", "polearm", "scythe", "bow", "crossbow", "wand", "focus",
+         "totem", "shield", "item"]
+ICON_ROWS = ["none", "common", "magic", "rare", "legendary", "unique", "mythic"]
+ICON_CELL = 96
+ICON_WORDS = [("crossbow", "crossbow"), ("bow", "bow"), ("dagger", "dagger"),
+              ("sword", "sword"), ("glaive", "polearm"), ("polearm", "polearm"),
+              ("scythe", "scythe"), ("axe", "axe"), ("mace", "mace"), ("flail", "mace"),
+              ("bludgeon", "mace"), ("slash", "sword"), ("quarterstaff", "staff"),
+              ("staff", "staff"), ("wand", "wand"), ("focus", "focus"), ("totem", "totem"),
+              ("shield", "shield")]
+# A weapon slot's icon before anything is worn there, by class.
+CLASS_WEAPONS = {"barbarian": ("axe", "sword", "mace", "sword"),
+                 "rogue": ("dagger", "sword"), "sorcerer": ("wand", "focus"),
+                 "sorceress": ("wand", "focus"), "necromancer": ("scythe", "focus"),
+                 "druid": ("mace", "totem"), "spiritborn": ("polearm", "item"),
+                 "paladin": ("sword", "shield")}
 VIEWS = [("gear", "Gear", 70), ("notes", "Notes", 76), ("talisman", "Talisman", 92),
          ("mercenary", "Mercenaries", 116)]
 WHAT = {"notes": "notes", "talisman": "talisman", "mercenary": "mercenaries"}
@@ -38,7 +67,7 @@ def level_card(card, target, item, core):
     """Levelling mode: item power instead of a percentage, no crafting."""
     if item:
         n = engine.level_numbers(item, core)
-        card["power"] = n.item_power
+        card["ilvl"] = n.item_power
         card["name"] = title_case(item.name)
         card["name_colour"] = RARITY.get(item.rarity, TEXT)
         parts = [f"{core} {n.core:,.0f}"]
@@ -53,12 +82,45 @@ def level_card(card, target, item, core):
     return card
 
 
-def slot_card(slot, target, item, core=None):
+def slot_icon(slot, item=None, character=""):
+    """Which item type picture a slot shows: what is worn there, else what the slot holds."""
+    kind = engine.slot_type(slot)
+    if kind in ("helm", "chest", "gloves", "pants", "boots", "amulet", "ring"):
+        return kind
+    if item and item.kind:
+        low = item.kind.lower()
+        for word, icon in ICON_WORDS:
+            if word in low:
+                return icon
+    if slot == "ranged":
+        return "bow"
+    weapons = CLASS_WEAPONS.get((character or "").strip().lower(), ("sword", "focus"))
+    index = {"weapon1": 0, "weapon2": 1, "weapon3": 2, "weapon4": 3}.get(slot, 0)
+    return weapons[index] if index < len(weapons) else "item"
+
+
+def wanted_rarity(target):
+    """The rarity the build wants in a slot: what its icon is tinted."""
+    if target is None:
+        return "none"
+    if target.unique:
+        return "mythic" if target.rarity == "mythic" else "unique"
+    return "legendary"
+
+
+def slot_card(slot, target, item, core=None, character=""):
     """Everything one slot's card shows, with no drawing in it.
     core: the class's main stat, for levelling mode."""
     card = {"id": slot, "slot": library.slot_label(slot), "score": None,
             "name": "Not scanned yet", "name_colour": MUTED, "wants": "",
-            "footer": "Hover it in game", "footer_colour": MUTED, "stats": []}
+            "footer": "Hover it in game", "footer_colour": MUTED, "stats": [],
+            "icon": slot_icon(slot, item, character), "want": wanted_rarity(target),
+            "power": "", "wrong": False, "worn": item is not None}
+    if target is not None:
+        if target.unique:
+            card["power"] = f"{RARITY_NAME[card['want']]}: {title_case(target.unique)}"
+        elif target.aspect:
+            card["power"] = f"Aspect: {target.aspect}"
     if target is None:
         card["name"] = title_case(item.name) if item else "Nothing set for this slot"
         card["footer"] = "Click to add stats"
@@ -71,6 +133,7 @@ def slot_card(slot, target, item, core=None):
         craft = engine.craft(item, target)
         wrong = craft.rating == "Not for this slot"
         card["score"] = engine.score(item, target)
+        card["wrong"] = wrong
         card["name"] = title_case(item.name)
         card["name_colour"] = RARITY.get(item.rarity, TEXT)
         if not wrong:
@@ -113,7 +176,7 @@ def shown_slots(plan):
     return list(dict.fromkeys(standard + used))
 
 
-def panel_model(build, worn, show=None, core=None):
+def panel_model(build, worn, show=None, core=None, character=""):
     """Columns of cards. Slots the layout doesn't know go in the last column.
 
     show: slots to include even if the build has nothing set for them.
@@ -126,9 +189,31 @@ def panel_model(build, worn, show=None, core=None):
     for index, (label, slots) in enumerate(COLUMNS):
         if index == len(COLUMNS) - 1:
             slots = slots + [s for s in show if s not in known]
-        columns.append((label, [slot_card(s, build.slots.get(s), worn.get(s), core)
+        columns.append((label, [slot_card(s, build.slots.get(s), worn.get(s), core, character)
                                 for s in slots if s in show]))
     return [c for c in columns if c[1]]
+
+
+def character_layout(columns, width=WIDTH):
+    """Where each slot goes: [(card, x, y, side)], side "left", "right" or "bottom".
+    Armour runs down the left; jewellery then the main and off hand down the right;
+    any other weapons (a Barbarian's two-handers, a Rogue's ranged) along the bottom."""
+    groups = dict(columns)
+    left = groups.get("ARMOUR", [])
+    right = groups.get("JEWELLERY", [])
+    weapons = groups.get("WEAPONS", [])
+    side = [c for c in weapons if c["id"] in ("weapon1", "weapon2")]
+    right = right + side[:max(0, ROWS - len(right))]
+    bottom = [c for c in weapons if c not in right]
+    top = HEAD_H + 10
+    placed = [(c, SIDE, top + i * ROW, "left") for i, c in enumerate(left)]
+    placed += [(c, width - SIDE - TILE, top + i * ROW, "right") for i, c in enumerate(right)]
+    if bottom:
+        step = TILE + 30
+        x = (width - (len(bottom) * step - 30)) / 2
+        y = top + max(ROWS, len(left), len(right)) * ROW
+        placed += [(c, x + i * step, y, "bottom") for i, c in enumerate(bottom)]
+    return placed
 
 
 def _text_rows(text):
@@ -215,7 +300,10 @@ class Panel:
         self.size = None
         self.hits = []              # clickable areas: (x0, y0, x1, y1, action)
         self.held = None
-        self.folded = set()         # collapsed cards when there is no app to remember them
+        self.tiles = []             # the Gear tab's slots: (x0, y0, x1, y1, card, side)
+        self.tip = None             # the slot whose details are showing
+        self.images = {}            # pictures, scaled to the panel: key -> PhotoImage
+        self.art = None             # (slot icon sheet, Gheed) as PIL images, or False
         self.view = "gear"          # which tab: gear, notes, talisman or mercenary
         self.scroll = 0             # lines scrolled down on the text tabs
         self.more = 0               # how far the text tab can still scroll
@@ -229,6 +317,7 @@ class Panel:
         self.canvas.bind("<ButtonPress-1>", self._press)
         self.canvas.bind("<B1-Motion>", self._drag)
         self.canvas.bind("<Motion>", self._hover)
+        self.canvas.bind("<Leave>", lambda _: self._show_tip(None))
         self.win.bind("<MouseWheel>", self._wheel)  # the window's, so any part of it scrolls
         self._layout()
         # Left visible to screenshots, unlike the mouse tooltip.
@@ -240,24 +329,14 @@ class Panel:
             return shown_slots(self.app.library.plan)
         return list(self.tracker.build.slots)
 
-    def _folded(self):
-        return self.app.folded() if self.app else self.folded
-
-    def _fold(self, slot):
-        if self.app:
-            self.app.fold_slot(slot)
-            return
-        self.folded ^= {slot}
-        self.refresh()
+    def _character(self):
+        return (self.app.library.plan.get("class") or "") if self.app else ""
 
     def _layout(self):
         """Size the window to what it has to show, keeping where it was put."""
         columns = panel_model(self.tracker.build, self.tracker.worn, self._slots())
-        folded = self._folded()
-        tallest = max(sum((FOLDED_H if c["id"] in folded else CARD_H) + GAP for c in cards)
-                      for _, cards in columns)
-        size = (max(3, len(columns)) * (CARD_W + GAP) + GAP,
-                HEAD_H + LABEL_H + tallest + GAP)
+        bottom = max([y for _, _, y, _ in character_layout(columns)] + [HEAD_H + 10])
+        size = (WIDTH, max(bottom + ROW, HEAD_H + 10 + ROWS * ROW) + GAP)
         if size == self.size:
             return
         first, self.size = self.size is None, size
@@ -287,6 +366,9 @@ class Panel:
 
     def _hover(self, event):
         self.canvas.configure(cursor="hand2" if self._at(event.x, event.y) else "")
+        x, y = event.x / self.s, event.y / self.s
+        tile = next((t for t in self.tiles if t[0] <= x <= t[2] and t[1] <= y <= t[3]), None)
+        self._show_tip(tile)
 
     def _drag(self, event):
         if self.held:
@@ -322,6 +404,8 @@ class Panel:
         overlay.give_focus(self.win, game)
 
     # Drawing -------------------------------------------------------------
+    tag = None  # set while drawing the hover details, so they can be taken off alone
+
     def _font(self, size, bold=False, family=SANS):
         return (family, -max(1, round(size * self.s)), "bold" if bold else "normal")
 
@@ -334,11 +418,15 @@ class Panel:
                 while text and measure(text + "…") > width * self.s:
                     text = text[:-1]
                 text = text.rstrip() + "…"
+        if self.tag:
+            more.setdefault("tags", self.tag)
         return self.canvas.create_text(x * self.s, y * self.s, text=text, fill=colour,
                                        font=font, anchor=anchor, **more)
 
     def _box(self, x, y, w, h, fill, outline="", **more):
         s = self.s
+        if self.tag:
+            more.setdefault("tags", self.tag)
         return self.canvas.create_rectangle(x * s, y * s, (x + w) * s, (y + h) * s,
                                             fill=fill, outline=outline, **more)
 
@@ -357,7 +445,7 @@ class Panel:
         plan = self.app.library.plan
         measure = self.font.Font(root=self.win, font=self._font(12, True)).measure
         widths = [min(180, measure(v["name"]) / self.s + 28) for v in plan["versions"]]
-        room = self.width - 2 * GAP - 8 - 200 - 160 - 136 - 86
+        room = self.width - 2 * GAP - 8 - 150 - 6 - 40 - 110
         shrink = min(1.0, (room - 6 * len(widths)) / sum(widths))
         x = GAP + 4
         for v, w in zip(plan["versions"], widths):
@@ -368,14 +456,8 @@ class Panel:
             x += w + 6
         self._button(x, y, 34, "+", self.app.add_version, GOLD)
         self._button(x + 40, y, 104, "Edit version", self.app.edit_version, MUTED)
-        if self.app.gheed.unlocked:
-            self._button(self.width - GAP - 150 - 136 - 86, y, 80, "Setup", self.app.setup_help, MUTED)
-            self._button(self.width - GAP - 150 - 136, y, 130, "Gheed's Gear",
-                         self.app.gheed_settings, GOLD)
-        else:
-            self._button(self.width - GAP - 150 - 86, y, 80, "Setup", self.app.setup_help, MUTED)
         on = self.tracker.levelling
-        self._button(self.width - GAP - 150, y, 150,
+        self._button(self.width - GAP - 4 - 150, y, 150,
                      "Levelling mode: ON" if on else "Levelling mode: off",
                      self.app.toggle_levelling, BG if on else MUTED,
                      "#78c47c" if on else CARD, "#78c47c" if on else EDGE)
@@ -385,34 +467,31 @@ class Panel:
             return
         self._layout()
         self.canvas.delete("all")
-        self.hits = []
+        self.hits, self.tiles, self.tip = [], [], None
         build, worn = self.tracker.build, self.tracker.worn
         level = self.tracker.levelling
         core = self.tracker.core if level else None
         total = self.tracker.progress()
-        right = self.width - GAP
-        buttons = right - 214
+        right = self.width - GAP - 4
+        buttons = right - 3 * 96 - 12  # two rows of three buttons, top right
         self._box(1, 1, self.width - 2, self.height - 2, "", EDGE)
-        self._text(GAP + 4, 30, build.name, GOLD, 21, True, SERIF, width=buttons - 150)
+        self._text(GAP + 4, 30, build.name, GOLD, 21, True, SERIF, width=buttons - GAP - 16)
         have = sum(1 for s in build.slots if s in (worn if level else engine.arrange(build, worn)))
         note = self.status() or (f"{have} of {len(build.slots)} worn items scanned   "
-                                 f"•   {self.key} to hide   •   drag here to move")
-        self._text(GAP + 4, 59, note, MUTED, 12, width=buttons - 150)
-        if level:
-            power = self.tracker.average_power()
-            self._text(buttons - 14, 36, f"{power:.0f}" if power else "–", GOLD, 38, True,
-                       SERIF, anchor="e")
-            self._text(buttons - 14, 64, "average ilvl", MUTED, 11, anchor="e")
-        else:
-            self._text(buttons - 14, 36, f"{total:.0f}%", percent_colour(total), 38, True,
-                       SERIF, anchor="e")
-            self._text(buttons - 14, 64, "of perfect gear", MUTED, 11, anchor="e")
+                                 f"•   {self.key} to hide")
+        self._text(GAP + 4, 59, note, MUTED, 12, width=buttons - GAP - 16)
+        row = [("Hide", self.toggle, TEXT), ("Quit app", self.quit_app, BAD)]
         if self.app:
-            self._button(buttons, 16, 104, "Import build", self.app.import_build, GOLD)
-            self._button(buttons + 110, 16, 104, "My builds", self.app.builds)
+            self._button(buttons, 16, 96, "Import build", self.app.import_build, GOLD)
+            self._button(buttons + 102, 16, 96, "My builds", self.app.builds)
+            self._button(buttons + 204, 16, 96, "Setup", self.app.setup_help, MUTED)
+            if self.app.gheed.unlocked:
+                row.insert(0, ("Gheed's Gear", self.app.gheed_settings, GOLD))
             self._tabs(90)
-        self._button(buttons, 50, 104, "Hide", self.toggle)
-        self._button(buttons + 110, 50, 104, "Quit app", self.quit_app, BAD)
+        x = right - len(row) * 102 + 6
+        for label, action, colour in row:
+            self._button(x, 50, 96, label, action, colour)
+            x += 102
         if not level:
             self._bar(GAP + 4, 128, self.width - 2 * GAP - 8, total)
         if self.app:
@@ -423,7 +502,7 @@ class Panel:
                              BG if on else MUTED, GOLD if on else CARD, GOLD if on else EDGE)
                 x += w + 6
             if self.view == "gear":
-                self._button(right - 4 - 150, TAB_Y, 150, "Clear worn gear",
+                self._button(right - 140, TAB_Y, 140, "Clear worn gear",
                              self.app.clear_worn, MUTED)
             if self.view != "gear":
                 plan = self.app.library.plan
@@ -433,23 +512,109 @@ class Panel:
                 self.showing = showing
                 self._sheet(sheet(plan, self.view, self.opened))
                 return
-        columns = panel_model(build, worn, self._slots(), core)
-        folded = self._folded()
-        for column, (label, cards) in enumerate(columns):
-            x = GAP + column * (CARD_W + GAP)
-            self._text(x + 2, HEAD_H + 12, label, MUTED, 11, True)
-            y = HEAD_H + LABEL_H
-            for card in cards:
-                card["folded"] = card["id"] in folded
-                height = FOLDED_H if card["folded"] else CARD_H
-                self._card(x, y, card, height)
-                if self.app:
-                    self.hits.append((x, y, x + CARD_W, y + height,
-                                      lambda s=card["id"]: self.app.edit_slot(s)))
-                # After the card's own area, so it wins the click.
-                self.hits.append((x + CARD_W - 34, y + 4, x + CARD_W - 4, y + 32,
-                                  lambda s=card["id"]: self._fold(s)))
-                y += height + GAP
+        self._figure(level, total)
+        columns = panel_model(build, worn, self._slots(), core, self._character())
+        for card, x, y, side in character_layout(columns, self.width):
+            self._slot(x, y, card)
+            self.tiles.append((x, y, x + TILE, y + TILE, card, side))
+            if self.app:
+                self.hits.append((x, y, x + TILE, y + TILE,
+                                  lambda s=card["id"]: self.app.edit_slot(s)))
+
+    # The character window ---------------------------------------------------
+    def _load_art(self):
+        """The slot icon sheet and Gheed, or False if they can't be shown."""
+        if self.art is None:
+            try:
+                from PIL import Image, ImageTk  # noqa: F401 (ImageTk: checked here, used below)
+                self.art = (Image.open(ASSETS / "slot-icons.png").convert("RGBA"),
+                            Image.open(ASSETS / "gheed.png").convert("RGBA"))
+            except Exception:  # pictures are a nicety: the panel works without them
+                self.art = False
+        return self.art
+
+    def _picture(self, key, crop, size):
+        """A PhotoImage of part of the art, scaled to size (unscaled pixels)."""
+        art = self._load_art()
+        if not art:
+            return None
+        w, h = max(1, round(size[0] * self.s)), max(1, round(size[1] * self.s))
+        if (key, w, h) not in self.images:
+            from PIL import Image, ImageTk
+            image = crop(art).resize((w, h), Image.LANCZOS)
+            self.images[(key, w, h)] = ImageTk.PhotoImage(image, master=self.win)
+        return self.images[(key, w, h)]
+
+    def _image(self, x, y, picture, anchor="nw"):
+        if picture is not None:
+            self.canvas.create_image(x * self.s, y * self.s, image=picture, anchor=anchor)
+
+    def _figure(self, level, total):
+        """Gheed in the middle, under the build's score."""
+        middle = self.width / 2
+        top = HEAD_H + 10
+        if level:
+            power = self.tracker.average_power()
+            self._text(middle, top + 22, f"{power:.0f}" if power else "–", GOLD, 34, True,
+                       SERIF, anchor="center")
+            self._text(middle, top + 50, "average ilvl", MUTED, 11, anchor="center")
+        else:
+            self._text(middle, top + 22, f"{total:.0f}%", percent_colour(total), 34, True,
+                       SERIF, anchor="center")
+            self._text(middle, top + 50, "of perfect gear", MUTED, 11, anchor="center")
+        h = ROWS * ROW - 84
+        w = h * 240 / 340
+        self._image(middle - w / 2, top + 70, self._picture("gheed", lambda a: a[1], (w, h)))
+
+    def _slot(self, x, y, card):
+        """One slot: the item type in the wanted rarity, and its score underneath."""
+        colour = RARITY.get(card["want"], EDGE)
+        self._box(x, y, TILE, TILE, _mix(colour, BG, .28), _mix(colour, BG, .9), width=2)
+        column, row = ICONS.index(card["icon"]), ICON_ROWS.index(card["want"])
+        cell = ICON_CELL
+        picture = self._picture(("icon", card["icon"], card["want"]),
+                                lambda a: a[0].crop((column * cell, row * cell,
+                                                     (column + 1) * cell, (row + 1) * cell)),
+                                (TILE - 4, TILE - 4))
+        if picture is None:
+            self._text(x + TILE / 2, y + TILE / 2, card["slot"], colour, 11, True,
+                       anchor="center", width=TILE - 8)
+        self._image(x + 2, y + 2, picture)
+        if card["wrong"]:  # something else is worn where the build wants another item
+            self._box(x + TILE - 18, y + 4, 14, 14, BAD)
+            self._text(x + TILE - 11, y + 11, "!", BG, 11, True, anchor="center")
+        if card.get("ilvl"):
+            label, tint = f"{card['ilvl']} ilvl", GOLD
+        elif card["score"] is not None:
+            label, tint = f"{card['score']:.0f}%", percent_colour(card["score"])
+        else:
+            label, tint = ("–" if card["want"] != "none" else ""), MUTED
+        self._text(x + TILE / 2, y + TILE + 11, label, tint, 13, True, anchor="center")
+
+    def _show_tip(self, tile):
+        """The hovered slot's details, drawn beside it over the middle of the panel."""
+        slot = tile[4]["id"] if tile else None
+        if slot == self.tip:
+            return
+        self.tip = slot
+        self.canvas.delete("tip")
+        if not tile:
+            return
+        x0, y0, x1, y1, card, side = tile
+        height = self._card_height(card)
+        if side == "left":
+            x, y = x1 + 10, y0
+        elif side == "right":
+            x, y = x0 - 10 - CARD_W, y0
+        else:
+            x, y = (x0 + x1) / 2 - CARD_W / 2, y0 - 10 - height
+        x = max(GAP, min(x, self.width - GAP - CARD_W))
+        y = max(HEAD_H + 6, min(y, self.height - GAP - height))
+        self.tag = "tip"
+        try:
+            self._card(x, y, card, height)
+        finally:
+            self.tag = None
 
     def _wrap(self, text, font, width):
         """Split text into lines that fit width (in unscaled pixels)."""
@@ -541,36 +706,52 @@ class Panel:
                 return
             yield line
 
-    def _card(self, x, y, card, height=CARD_H):
-        self._box(x, y, CARD_W, height, CARD, EDGE)
+    @staticmethod
+    def _card_height(card):
+        extra = (18 if card["power"] else 0) + (18 if card["wants"] else 0)
+        return 92 + extra + 21 * len(card["stats"]) + 14
+
+    def _card(self, x, y, card, height):
+        """A slot's details: what is worn, what the build wants and how close it is."""
+        colour = RARITY.get(card["want"], EDGE)
+        self._box(x - 2, y - 2, CARD_W + 4, height + 4, "#000000")
+        self._box(x, y, CARD_W, height, CARD, _mix(colour, BG, .75), width=2)
         score = card["score"]
         self._box(x, y, 3, height, MUTED if score is None else percent_colour(score))
         self._text(x + 14, y + 18, card["slot"].upper(), GOLD, 12, True)
-        top = "" if score is None else f"{score:.0f}%"  # "–" is the collapse button
-        if card.get("power"):
-            top = f"{card['power']} ilvl"
-        self._text(x + CARD_W - 40, y + 18, top, GOLD if card.get("power") else
+        top = "" if score is None else f"{score:.0f}%"
+        if card.get("ilvl"):
+            top = f"{card['ilvl']} ilvl"
+        self._text(x + CARD_W - 12, y + 18, top, GOLD if card.get("ilvl") else
                    MUTED if score is None else percent_colour(score), 17, True, anchor="e")
-        # Collapse / open button, top right.
-        self._box(x + CARD_W - 30, y + 8, 20, 20, "#241c17", EDGE)
-        self._text(x + CARD_W - 20, y + 18, "+" if card.get("folded") else "–", GOLD, 14,
-                   True, anchor="center")
-        if card.get("folded"):
-            return
-        self._text(x + 14, y + 41, card["name"], card["name_colour"], 13, width=CARD_W - 26)
+        line = y + 41
+        if card["power"]:  # the unique, mythic or aspect the build puts here
+            self._text(x + 14, line, card["power"], colour, 12, True, width=CARD_W - 26)
+            line += 18
+        self._text(x + 14, line, ("Worn: " if card["worn"] else "") + card["name"],
+                   card["name_colour"], 13, width=CARD_W - 26)
+        line += 18
         if card["wants"]:
-            self._text(x + 14, y + 59, card["wants"], BAD, 11, width=CARD_W - 26)
-        if not card.get("power"):
-            self._bar(x + 14, y + 71, CARD_W - 28, score or 0)
+            self._text(x + 14, line, card["wants"], BAD, 11, width=CARD_W - 26)
+            line += 18
+        if not card.get("ilvl"):
+            self._bar(x + 14, line + 2, CARD_W - 28, score or 0)
         for index, stat in enumerate(card["stats"]):
-            line = y + 92 + index * 21
-            mark, colour = {"ga": ("★ GA", GA), "yes": ("✓", GOOD),
-                            "no": ("–", MUTED)}[stat["state"]]
-            self._box(x + 14, line - 8, 16, 16, "#241c17", EDGE)
-            self._text(x + 22, line, str(stat["priority"]), GOLD, 11, True, anchor="center")
+            row = line + 24 + index * 21
+            mark, tint = {"ga": ("★ GA", GA), "yes": ("✓", GOOD),
+                          "no": ("–", MUTED)}[stat["state"]]
+            self._box(x + 14, row - 8, 16, 16, "#241c17", EDGE)
+            self._text(x + 22, row, str(stat["priority"]), GOLD, 11, True, anchor="center")
             name = stat["name"] + ("  ↻" if stat["enchanted"] else "")
-            self._text(x + 39, line, name, MUTED if stat["state"] == "no" else TEXT, 12,
+            self._text(x + 39, row, name, MUTED if stat["state"] == "no" else TEXT, 12,
                        width=CARD_W - 92)
-            self._text(x + CARD_W - 12, line, mark, colour, 12, True, anchor="e")
-        self._text(x + 14, y + CARD_H - 13, card["footer"], card["footer_colour"], 11, True,
+            self._text(x + CARD_W - 12, row, mark, tint, 12, True, anchor="e")
+        self._text(x + 14, y + height - 14, card["footer"], card["footer_colour"], 11, True,
                    width=CARD_W - 26)
+
+
+def _mix(colour, other, amount):
+    """colour blended into other: amount 1 is all colour."""
+    a = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(other[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(p * amount + q * (1 - amount)):02x}" for p, q in zip(a, b))

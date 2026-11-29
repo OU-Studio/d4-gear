@@ -86,6 +86,17 @@ class Import(unittest.TestCase):
         self.assertEqual(end["slots"]["weapon1"]["unique"], "Grief")
         self.assertEqual(notes, [])
 
+    def test_aspects_are_kept_and_kept_through_edits(self):
+        plan = imported()[0]
+        start = plan["versions"][1]
+        self.assertEqual(start["slots"]["gloves"]["aspect"], "Aspect of Imitated Imbuement")
+        self.assertNotIn("aspect", start["slots"]["helm"])  # a unique, not an aspect
+        plan["active"] = start["id"]
+        library.set_slot(plan, "gloves", [("Armor", 1)])
+        self.assertEqual(start["slots"]["gloves"]["aspect"], "Aspect of Imitated Imbuement")
+        build = library.to_build(start, "x")
+        self.assertEqual(build.slots["gloves"].aspect, "Aspect of Imitated Imbuement")
+
     def test_version_in_the_link_is_selected(self):
         self.assertEqual(importer.from_paste(pasted(LINK))[0]["active"], "9")
 

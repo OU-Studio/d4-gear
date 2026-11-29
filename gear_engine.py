@@ -43,6 +43,8 @@ class SlotTarget:
     stats: dict                    # affix name -> priority 1-4
     unique: str = ""               # required Unique/Mythic name, if any
     equivalents: dict = field(default_factory=dict)  # item stat -> wanted stat
+    aspect: str = ""               # the legendary aspect the build puts here, if known
+    rarity: str = ""               # "mythic" when the build's unique is a mythic
 
     def wanted(self, name):
         """The build's name for a stat (interchangeable stats count in full)."""

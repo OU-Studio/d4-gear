@@ -329,10 +329,14 @@ def convert(document, link="", extras=True):
             if not names:
                 notes.append(f"{title}: no stats listed for {library.slot_label(slot)}.")
                 continue
-            unique = ""
-            if "unique" in (entity.get("type") or "").lower():
-                unique = re.sub(r"\s*\([^)]*\)\s*$", "", entity.get("title") or "")
-            slots[slot] = {"stats": {n: p for p, n in enumerate(names, 1)}, "unique": unique}
+            kind = (entity.get("type") or "").lower()
+            power = re.sub(r"\s*\([^)]*\)\s*$", "", entity.get("title") or "").strip()
+            slots[slot] = {"stats": {n: p for p, n in enumerate(names, 1)},
+                           "unique": power if "unique" in kind or "mythic" in kind else ""}
+            if "mythic" in kind:
+                slots[slot]["rarity"] = "mythic"
+            elif "aspect" in kind and power:  # the legendary power the build puts here
+                slots[slot]["aspect"] = power
         skills = read_skills(value)
         text, sections = sections_of.get(ident, ("", []))
         if slots or skills:
