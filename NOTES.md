@@ -1,1 +1,2 @@
+- Fixed: the browser button said "no build found" on Mobalytics builds whose page address was renamed after publishing
 - New Gheed's Gear logo for the app, the installer and the taskbar
