@@ -102,17 +102,27 @@ def load_build(path):
 
 
 OFF_HAND = {"Totem", "Focus", "Shield"}  # can only be held in the off hand
+TWO_HANDED = {"Polearm", "Staff", "Glaive", "Quarterstaff"}  # and every "Two-Handed ..."
+
+
+def hand(item):
+    """"off", "two" or "one": which weapons an item can stand in for."""
+    if item.kind in OFF_HAND:
+        return "off"
+    if item.kind.startswith("Two-Handed") or item.kind in TWO_HANDED:
+        return "two"
+    return "one"
 
 
 def hand_fits(item, slot, worn=None):
-    """A totem, focus or shield only competes with the off hand, and a mace
-    or sword never with a worn totem. Rings and other slots always fit."""
+    """A weapon is only compared with a worn weapon held the same way: a totem
+    with the off hand, a one-hander with one-handers (both of a Barbarian's,
+    say), a two-hander with two-handers. Rings and other slots always fit."""
     if slot_type(slot) != "weapon":
         return True
-    off = item.kind in OFF_HAND
-    if worn is not None and worn.kind:
-        return (worn.kind in OFF_HAND) == off
-    return slot == "weapon2" if off else True
+    if worn is not None and worn.kind and item.kind:
+        return hand(worn) == hand(item)
+    return slot == "weapon2" if hand(item) == "off" else True
 
 
 def slot_type(slot):
@@ -390,7 +400,10 @@ def level_evaluate(item, build, equipped, core):
         tries.append((level_check(level_numbers(item, core, target),
                                   level_numbers(worn, core, target)), slot, worn))
     rank = {"Upgrade": 0, "Your call": 1, "Not an upgrade": 2}
-    check, slot, worn = min(tries, key=lambda t: rank[t[0]])
+    # Two slots it could go in (two rings, a Barbarian's two one-handers):
+    # an empty one first, then the weaker worn item.
+    check, slot, worn = min(tries, key=lambda t: (
+        rank[t[0]], -1 if t[2] is None else level_numbers(t[2], core).main))
     mine = level_numbers(item, core, build.slots.get(slot))
     lines = []
     if worn is None:

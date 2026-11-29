@@ -146,7 +146,8 @@ class Tracker:
             return slot
         every = dict.fromkeys(s for b in (self.build, *self.others) for s in b.slots)
         options = [s for s in every if engine.slot_type(s) == scan.item.slot]
-        options.sort(key=lambda s: s not in self.build.slots)
+        options.sort(key=lambda s: (not engine.hand_fits(scan.item, s, self.worn.get(s)),
+                                    s not in self.build.slots))
         for s in options:  # already known there
             if s in self.worn and same_item(self.worn[s], scan.item):
                 return s

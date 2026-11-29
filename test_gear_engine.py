@@ -120,5 +120,23 @@ class Table(unittest.TestCase):
         self.assertNotEqual(evaluate(worse, BUILD, worn).verdict, "Equip")
 
 
+class Hands(unittest.TestCase):
+    def test_barbarian_one_hander_vs_both_one_handers(self):
+        from gear_engine import Build, Item, SlotTarget, level_evaluate
+        want = SlotTarget({"Strength": 1})
+        build = Build("Barb", {f"weapon{n}": want for n in range(1, 5)})
+        worn = {"weapon1": Item("weapon", name="BIG AXE", dps=90, kind="Two-Handed Axe"),
+                "weapon2": Item("weapon", name="BIG MACE", dps=80, kind="Two-Handed Mace"),
+                "weapon3": Item("weapon", name="GOOD SWORD", dps=40, kind="Sword"),
+                "weapon4": Item("weapon", name="OLD AXE", dps=20, kind="Axe")}
+        sword = Item("weapon", name="NEW SWORD", dps=30, kind="Sword")
+        r = level_evaluate(sword, build, worn, "Strength")
+        self.assertEqual((r.verdict, r.slot), ("Equip", "weapon4"))
+        big = Item("weapon", name="NEW TWO-HANDER", dps=85, kind="Two-Handed Sword")
+        self.assertEqual(level_evaluate(big, build, worn, "Strength").slot, "weapon2")
+        totem = Item("weapon", name="TOTEM", dps=99, kind="Totem")
+        self.assertFalse(any(hand_fits(totem, s, i) for s, i in worn.items()))
+
+
 if __name__ == "__main__":
     unittest.main()
