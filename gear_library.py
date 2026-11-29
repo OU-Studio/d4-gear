@@ -22,7 +22,8 @@ SAME_STATS = {"Imbuement Skills": "Poison Imbuement",
               "Poison Imbuement": "Imbuement Skills"}
 SLOT_LABELS = {"helm": "Helm", "chest": "Chest", "gloves": "Gloves", "pants": "Pants",
                "boots": "Boots", "amulet": "Amulet", "ring1": "Ring 1", "ring2": "Ring 2",
-               "weapon1": "Main hand", "weapon2": "Off hand", "ranged": "Ranged"}
+               "weapon1": "Main hand", "weapon2": "Off hand", "ranged": "Ranged",
+               "weapon3": "Two-handed bludgeoning", "weapon4": "Two-handed slashing"}
 
 
 def slot_label(slot):

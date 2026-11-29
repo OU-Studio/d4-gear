@@ -59,7 +59,11 @@ def _version_titles(document):
 def _slot_name(slug, taken):
     if slug in SLOTS:
         return SLOTS[slug]
-    if "weapon" in slug:  # e.g. a Barbarian's two-handers
+    if "bludgeon" in slug and "weapon3" not in taken:  # a Barbarian's two-handers
+        return "weapon3"
+    if "slash" in slug and "weapon4" not in taken:
+        return "weapon4"
+    if "weapon" in slug:
         return next((f"weapon{n}" for n in range(1, 5) if f"weapon{n}" not in taken), None)
     return None
 

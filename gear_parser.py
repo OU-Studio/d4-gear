@@ -18,7 +18,7 @@ COMPARED = re.compile(r"\s+\([+-][\d,.]+%?\)$")
 TEMPERS = re.compile(r"Tempers: (\d+)/(\d+)")
 SLOTS = {"Helm": "helm", "Chest Armor": "chest", "Gloves": "gloves", "Pants": "pants",
          "Boots": "boots", "Amulet": "amulet", "Ring": "ring"}
-KIND = re.compile(r"^[A-Z][A-Za-z'-]*(?: [A-Za-z'-]+){0,2}$")  # "Pants", "Chest Armor"
+KIND = re.compile(r"^[A-Z][A-Za-z'-]*(?: [A-Za-z'-]+){0,2}(?: \([A-Za-z]+\))?$")  # "Pants", "Chest Armor"
 MAX_BASE_AFFIXES = 4  # later lines are treated as temper / transfigure / socket
 
 

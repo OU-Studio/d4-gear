@@ -8,7 +8,7 @@ import gear_overlay as overlay
 
 COLUMNS = [("ARMOUR", ["helm", "chest", "gloves", "pants", "boots"]),
            ("JEWELLERY", ["amulet", "ring1", "ring2"]),
-           ("WEAPONS", ["weapon1", "weapon2", "ranged"])]
+           ("WEAPONS", ["weapon1", "weapon2", "weapon3", "weapon4", "ranged"])]
 BG, CARD, EDGE = "#0d0a09", "#181311", "#34281f"
 GOLD, TEXT, MUTED = "#d4ad66", "#ece3d6", "#8c7f73"
 GOOD, WARN, BAD, GA = "#78c47c", "#e0a443", "#c9605a", "#ffb866"
@@ -107,6 +107,9 @@ def shown_slots(plan):
     standard = [s for _, slots in COLUMNS for s in slots]
     if plan.get("class") not in ("", "Rogue", None) and "ranged" not in used:
         standard.remove("ranged")
+    for slot in ("weapon3", "weapon4"):  # a Barbarian's two-handers
+        if (plan.get("class") or "").casefold() != "barbarian" and slot not in used:
+            standard.remove(slot)
     return list(dict.fromkeys(standard + used))
 
 

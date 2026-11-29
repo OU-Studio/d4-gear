@@ -1,0 +1,110 @@
+[2026-11-29 22:12:05.627] [speech] Two-Handed Bludgeoning
+[2026-11-29 22:12:05.627] [speech]   Slot Transmog: ON
+[2026-11-29 22:12:05.627] [speech] EQUIPPED
+[2026-11-29 22:12:05.627] [speech] [FAVORITED ITEM]. CRUSHING BONEBREAKER   
+[2026-11-29 22:12:05.627] [speech] Ancestral Legendary Two-Handed Mace (Bludgeoning)
+[2026-11-29 22:12:05.627] [speech] 900 Item Power
+[2026-11-29 22:12:05.627] [speech] 25 ( +25) Quality
+[2026-11-29 22:12:05.627] [speech]  Transfigured
+[2026-11-29 22:12:05.627] [speech] 4,560 Damage Per Second
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] [1,570 - 2,198] Damage per Hit
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] +461 Weapon Damage [230 - 383]
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] +540 Strength
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] Requires Level 70. Account Bound
+[2026-11-29 22:12:05.627] [speech] Unmodifiable
+[2026-11-29 22:12:05.627] [speech] Sell Value: 69,069 Gold
+[2026-11-29 22:12:05.627] [speech] Durability: 100/100
+[2026-11-29 22:12:05.627] [speech] Right mouse button
+[2026-11-29 22:12:05.627] [speech] Unequip
+[2026-11-29 22:12:05.627] [speech] Shift key
+[2026-11-29 22:12:05.627] [speech] Left mouse button
+[2026-11-29 22:12:05.627] [speech] Link
+[2026-11-29 22:12:05.627] [speech] Spacebar
+[2026-11-29 22:12:05.627] [speech] Unmark Item
+[2026-11-29 22:12:05.627] [speech] Main Hand
+[2026-11-29 22:12:05.627] [speech]   Slot Transmog: ON
+[2026-11-29 22:12:05.627] [speech] EQUIPPED
+[2026-11-29 22:12:05.627] [speech] [FAVORITED ITEM]. RAMALADNI&apos;S MAGNUM OPUS   
+[2026-11-29 22:12:05.627] [speech] Ancestral Legendary Sword (Slashing)
+[2026-11-29 22:12:05.627] [speech] 900 Item Power
+[2026-11-29 22:12:05.627] [speech] 25 ( +25) Quality
+[2026-11-29 22:12:05.627] [speech]  Transfigured
+[2026-11-29 22:12:05.627] [speech] 2,072 Damage Per Second
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] [1,570 - 2,198] Damage per Hit
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] +199 Strength +[150 - 180]
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] Requires Level 70. Account Bound
+[2026-11-29 22:12:05.627] [speech] Unmodifiable
+[2026-11-29 22:12:05.627] [speech] Sell Value: 69,069 Gold
+[2026-11-29 22:12:05.627] [speech] Durability: 100/100
+[2026-11-29 22:12:05.627] [speech] Right mouse button
+[2026-11-29 22:12:05.627] [speech] Unequip
+[2026-11-29 22:12:05.627] [speech] Shift key
+[2026-11-29 22:12:05.627] [speech] Left mouse button
+[2026-11-29 22:12:05.627] [speech] Link
+[2026-11-29 22:12:05.627] [speech] Spacebar
+[2026-11-29 22:12:05.627] [speech] Unmark Item
+[2026-11-29 22:12:05.627] [speech] Off-Hand
+[2026-11-29 22:12:05.627] [speech]   Slot Transmog: ON
+[2026-11-29 22:12:05.627] [speech] EQUIPPED
+[2026-11-29 22:12:05.627] [speech] [FAVORITED ITEM]. EDGEMASTER&apos;S SPINAMIKRA   
+[2026-11-29 22:12:05.627] [speech] Ancestral Legendary Mace (Bludgeoning)
+[2026-11-29 22:12:05.627] [speech] 900 Item Power
+[2026-11-29 22:12:05.627] [speech] 25 ( +25) Quality
+[2026-11-29 22:12:05.627] [speech]  Transfigured
+[2026-11-29 22:12:05.627] [speech] 2,072 Damage Per Second
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] [1,570 - 2,198] Damage per Hit
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] +225 Strength +[150 - 180]
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] Requires Level 70. Account Bound
+[2026-11-29 22:12:05.627] [speech] Unmodifiable
+[2026-11-29 22:12:05.627] [speech] Sell Value: 69,069 Gold
+[2026-11-29 22:12:05.627] [speech] Durability: 100/100
+[2026-11-29 22:12:05.627] [speech] Right mouse button
+[2026-11-29 22:12:05.627] [speech] Unequip
+[2026-11-29 22:12:05.627] [speech] Shift key
+[2026-11-29 22:12:05.627] [speech] Left mouse button
+[2026-11-29 22:12:05.627] [speech] Link
+[2026-11-29 22:12:05.627] [speech] Spacebar
+[2026-11-29 22:12:05.627] [speech] Unmark Item
+[2026-11-29 22:12:05.627] [speech] Two-Handed Slashing
+[2026-11-29 22:12:05.627] [speech]   Slot Transmog: ON
+[2026-11-29 22:12:05.627] [speech] EQUIPPED
+[2026-11-29 22:12:05.627] [speech] [FAVORITED ITEM]. SERRATED  CLEAVER OF CHANNELING   
+[2026-11-29 22:12:05.627] [speech] Ancestral Legendary Two-Handed Axe (Slashing)
+[2026-11-29 22:12:05.627] [speech] 900 Item Power
+[2026-11-29 22:12:05.627] [speech] 25 ( +25) Quality
+[2026-11-29 22:12:05.627] [speech]  Transfigured
+[2026-11-29 22:12:05.627] [speech] 4,145 Damage Per Second
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] [1,570 - 2,198] Damage per Hit
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] 1.10 Attacks per Second (Fast)
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] +423 Strength +[300 - 360]
+[2026-11-29 22:12:05.627] [speech] 
+[2026-11-29 22:12:05.627] [speech] Requires Level 70. Account Bound
+[2026-11-29 22:12:05.627] [speech] Unmodifiable
+[2026-11-29 22:12:05.627] [speech] Sell Value: 69,069 Gold
+[2026-11-29 22:12:05.627] [speech] Durability: 100/100
+[2026-11-29 22:12:05.627] [speech] Right mouse button
+[2026-11-29 22:12:05.627] [speech] Unequip
+[2026-11-29 22:12:05.627] [speech] Shift key
+[2026-11-29 22:12:05.627] [speech] Left mouse button
+[2026-11-29 22:12:05.627] [speech] Link
+[2026-11-29 22:12:05.627] [speech] Spacebar
+[2026-11-29 22:12:05.627] [speech] Unmark Item

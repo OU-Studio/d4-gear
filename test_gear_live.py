@@ -253,6 +253,25 @@ class Speed(unittest.TestCase):
         tracker.use(build, levelling=False)
         self.assertIn("(vs weapon2)", tracker.add(determined)[2][0])
 
+    def test_barbarian_four_weapons(self):
+        """Joe's Barbarian, hovered in game: each weapon lands in its own slot,
+        and a bag two-hander is compared with the worn one of its type."""
+        want = engine.SlotTarget({"Strength": 1})
+        build = engine.Build("Barb", {f"weapon{n}": want for n in range(1, 5)})
+        log_path = Path(__file__).parent / "test_data" / "barbarian_weapons_log.txt"
+        with tempfile.TemporaryDirectory() as d:
+            tracker, _ = start(build, log_path, mark=Path(d) / "none.json")
+        self.assertEqual({s: i.name for s, i in tracker.worn.items()},
+                         {"weapon3": "CRUSHING BONEBREAKER", "weapon1": "RAMALADNI'S MAGNUM OPUS",
+                          "weapon2": "EDGEMASTER'S SPINAMIKRA",
+                          "weapon4": "SERRATED  CLEAVER OF CHANNELING"})
+        axe = Item("weapon", [Affix("Strength")], "rare", "BAG AXE", dps=4500,
+                   kind="Two-Handed Axe (Slashing)")
+        tracker.use(build, levelling=True, core="Strength")
+        self.assertEqual(engine.level_evaluate(axe, build, tracker.worn, "Strength").slot, "weapon4")
+        tracker.use(build, levelling=False)
+        self.assertIn("(vs weapon4)", tracker.add(Scanned(axe, False, False, 900))[2][0])
+
 
 def parse_log(path):
     import gear_parser

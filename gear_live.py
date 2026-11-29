@@ -35,7 +35,8 @@ DEFAULT_LOG = paths.TTS_LOG
 DEFAULT_BUILD = HERE / "dance_of_knives_starter.json"
 LABEL_SLOTS = {"Head": "helm", "Torso": "chest", "Hands": "gloves", "Legs": "pants",
                "Feet": "boots", "Ranged": "ranged", "Neck": "amulet",
-               "Main Hand": "weapon1", "Off-Hand": "weapon2"}
+               "Main Hand": "weapon1", "Off-Hand": "weapon2",
+               "Two-Handed Bludgeoning": "weapon3", "Two-Handed Slashing": "weapon4"}
 QUIET = 0.05  # seconds with no new text: a tooltip arrives within about 0.01
 ICON_DELAY = 0.15  # let the game finish drawing its tooltip before looking
 ICON_TRIES = 3
