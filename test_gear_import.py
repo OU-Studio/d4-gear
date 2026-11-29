@@ -129,6 +129,118 @@ class Import(unittest.TestCase):
             importer.from_page("<html></html>")
 
 
+def para(*parts):
+    return {"type": "paragraph", "children": [
+        {"type": "static-data-widget", "label": p[1:]} if p.startswith("@")
+        else {"type": "text", "text": p} for p in parts]}
+
+
+def rich(*blocks):
+    return {"value": {"root": {"type": "root", "children": list(blocks)}}}
+
+
+# Made-up text, shaped like the page's sections.
+NOTES_DOC = {
+    "data": {"name": "Test build", "buildVariants": {"values": [{
+        "id": "1", "genericBuilder": {"slots": [
+            slot("helm", "Some Aspect", "aspects", "maximum-life"),
+            {"gameSlotSlug": "season-12-charm-2", "gameEntity": {
+                "slug": "charm-b", "title": "Charm B", "type": "charms", "color": "#60D34F"}},
+            {"gameSlotSlug": "season-12-charm-1", "gameEntity": {
+                "slug": "charm-a", "title": "Charm A", "type": "charms", "color": "bad"}},
+            {"gameSlotSlug": "season-12-seal", "gameEntity": {
+                "slug": "new-seal", "title": "Seal", "type": "seals"}}]},
+        "mercenary": {"primaryMercenary": {"slug": "raheir-the-shieldbearer"},
+                      "reinforcementMercenary": {"slug": "varyana-the-berserker-crone"},
+                      "skill": {"slug": "bloodthirst"},
+                      "opportunity": {"opportunity": None, "skill": None},
+                      "skillTree": [{"actionType": "ACTIVATE", "skill": {"slug": "ready-at-hand"}},
+                                    {"actionType": "DEACTIVATE", "skill": {"slug": "gone"}}]}}]}},
+    "content": [
+        {"id": "v", "data": {"childrenVariants": [{
+            "id": "1", "title": "Main", "childrenIds": ["t", "m"],
+            "description": rich({"type": "heading", "tag": "h4", "children": [
+                {"type": "text", "text": "Starter"}]}, para("Play it ", "@Some Skill", "."))}]}},
+        {"id": "t", "data": {"title": "Talisman", "theme": "talisman",
+                             "simplifiedContent": rich(para("Use ", "@Charm A"))}},
+        {"id": "t2", "data": {"title": "Talisman", "theme": "talisman",
+                              "simplifiedContent": rich(para("Not this version"))}},
+        {"id": "m", "__typename": "Diablo4DocumentUgWidgetMercenaryV1",
+         "data": {"title": "Mercenaries", "descriptionMercenary": {"value": None}}},
+        {"id": "o", "data": {"title": "Build Overview", "simplifiedContent": rich(
+            para("Line one"), {"type": "list", "listType": "bullet", "children": [
+                {"type": "listitem", "children": [{"type": "text", "text": "a"},
+                                                  {"type": "linebreak"},
+                                                  {"type": "text", "text": "b"}]}]},
+            {"type": "list", "listType": "number", "children": [
+                {"type": "listitem", "children": [{"type": "text", "text": "first"}]}]})}}]}
+
+
+class Extras(unittest.TestCase):
+    def test_notes_talisman_and_mercenaries(self):
+        plan, _ = importer.convert(NOTES_DOC)
+        main = plan["versions"][0]
+        self.assertEqual(main["notes"], "# Starter\nPlay it Some Skill.")
+        self.assertEqual(plan["overview"], "Line one\n\n• a\nb\n\n1. first")
+        self.assertEqual(main["talisman"], {"notes": "Use Charm A", "items": [
+            {"slot": "Charm 1", "name": "Charm A", "colour": ""},
+            {"slot": "Charm 2", "name": "Charm B", "colour": "#60D34F"}]})
+        merc = main["mercenary"]
+        self.assertEqual((merc["primary"], merc["reinforcement"], merc["skill"]),
+                         ("Raheir the Shieldbearer", "Varyana the Berserker Crone",
+                          "Bloodthirst"))
+        self.assertEqual((merc["tree"], merc["opportunity"], merc["notes"]),
+                         (["Ready at Hand"], "", ""))
+
+    def test_tabs_show_the_sections(self):
+        from gear_panel import sheet
+        plan, _ = importer.convert(NOTES_DOC, "https://mobalytics.gg/diablo-4/builds/x")
+        notes = sheet(plan, "notes")
+        self.assertIn(("text", "# Starter"), notes)
+        self.assertIn(("head", "BUILD OVERVIEW"), notes)
+        self.assertIn(("row", "CHARM 2", "Charm B", "#60D34F"), sheet(plan, "talisman"))
+        merc = sheet(plan, "mercenary")
+        self.assertIn(("row", "MAIN", "Raheir the Shieldbearer", "#ece3d6"), merc)
+        self.assertNotIn(("gap",), merc[-1:])
+        del plan["versions"][0]["talisman"]
+        self.assertIn("imported before", sheet(plan, "talisman")[0][1])
+        plan["source"] = ""
+        self.assertIn("Import a build", sheet(plan, "talisman")[0][1])
+
+    def test_old_button_says_to_update(self):
+        plan, notes = importer.from_paste(json.dumps({"d4gear": 1, "document": NOTES_DOC}))
+        self.assertEqual(notes[0], importer.OLD_BUTTON)
+        self.assertNotIn("talisman", plan["versions"][0])
+        self.assertNotIn("overview", plan)
+        plan, notes = importer.from_paste(json.dumps({"d4gear": 1, "button": 2,
+                                                      "document": NOTES_DOC}))
+        self.assertNotIn(importer.OLD_BUTTON, notes)
+        self.assertEqual(plan["versions"][0]["notes"][:9], "# Starter")
+
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_button_copies_the_sections(self):
+        doc = dict(NOTES_DOC, slugifiedName="test")
+        state = {"q": [{"queryKey": ["page", "test"], "state": {"data": [{"doc": doc}]}}]}
+        stub = """
+        global.location = {origin: 'https://mobalytics.gg', href: 'https://mobalytics.gg/diablo-4/builds/test',
+                           pathname: '/diablo-4/builds/test'};
+        global.window = {__PRELOADED_STATE__: PAGE_STATE};
+        global.alert = () => {};
+        let copied = '';
+        global.document = {body: {appendChild() {}}, execCommand: () => true,
+                           createElement: () => ({select() { copied = this.value }, remove() {}, style: {}})};
+        """.replace("PAGE_STATE", json.dumps(state))
+        script = Path("browser_button.js").read_text(encoding="utf-8").strip()
+        run = stub + "Promise.resolve(" + script + ").then(() => setTimeout(() => console.log(copied), 0));"
+        out = subprocess.run(["node", "-e", run], capture_output=True, text=True, timeout=30)
+        pasted = json.loads(out.stdout)
+        self.assertNotIn("t2", [b["id"] for b in pasted["document"]["content"]])
+        plan, _ = importer.from_paste(out.stdout)
+        self.assertEqual(plan["versions"][0]["talisman"]["notes"], "Use Charm A")
+        self.assertEqual(plan["versions"][0]["mercenary"]["primary"], "Raheir the Shieldbearer")
+        self.assertTrue(plan["overview"].startswith("Line one"))
+
+
 class Saved(unittest.TestCase):
     def test_library_round_trip_and_editing(self):
         with tempfile.TemporaryDirectory() as d:

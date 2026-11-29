@@ -146,14 +146,169 @@ def read_skills(value):
     return {"steps": steps, "bar": bar, "names": names} if steps or bar else {}
 
 
-def convert(document, link=""):
-    """The page's data as a plan dictionary, plus notes about anything odd."""
+SMALL_WORDS = {"of", "the", "to", "on", "at", "in", "a", "an", "and", "for"}
+COLOUR = re.compile(r"#[0-9a-fA-F]{6}")
+
+
+def slug_name(slug):
+    """raheir-the-shieldbearer -> Raheir the Shieldbearer (the page gives only slugs)."""
+    words = (slug or "").split("-")
+    return " ".join(w if i and w in SMALL_WORDS else w.capitalize()
+                    for i, w in enumerate(words) if w)
+
+
+def rich_text(value):
+    """The page's formatted text as plain lines: "# " starts a heading, "• " a bullet."""
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            return value.strip()
+    while isinstance(value, dict) and "root" not in value and isinstance(value.get("value"),
+                                                                        (dict, str)):
+        value = value["value"]
+        if isinstance(value, str):
+            return rich_text(value)
+    if not isinstance(value, dict) or not isinstance(value.get("root"), dict):
+        return ""
+    lines = []
+
+    def inline(node):
+        kind = node.get("type")
+        if kind == "text":
+            return node.get("text") or ""
+        if kind == "static-data-widget":  # an item, skill etc. named in the text
+            return node.get("label") or slug_name(node.get("id"))
+        if kind == "linebreak":
+            return "\n"
+        return "".join(inline(c) for c in node.get("children") or [] if isinstance(c, dict))
+
+    def block(node, depth=0):
+        kind = node.get("type")
+        if kind == "list":
+            for number, item in enumerate(node.get("children") or [], node.get("start") or 1):
+                if not isinstance(item, dict):
+                    continue
+                nested = [c for c in item.get("children") or []
+                          if isinstance(c, dict) and c.get("type") == "list"]
+                text = "".join(inline(c) for c in item.get("children") or []
+                               if isinstance(c, dict) and c not in nested).strip()
+                mark = f"{number}. " if node.get("listType") == "number" else "• "
+                if text:
+                    lines.append("    " * depth + mark + text)
+                for child in nested:
+                    block(child, depth + 1)
+            lines.append("")
+        elif kind == "heading":
+            text = inline(node).strip()
+            if text:
+                lines.append("# " + text)
+        elif kind == "root":
+            for child in node.get("children") or []:
+                if isinstance(child, dict):
+                    block(child, depth)
+        else:  # a paragraph, quote or anything newer
+            lines.extend(inline(node).strip().split("\n") + [""])
+
+    block(value["root"])
+    text = "\n".join(line.rstrip() for line in lines)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
+
+
+def _blocks(document):
+    return {str(b.get("id")): b for b in document.get("content") or []
+            if isinstance(b, dict) and isinstance(b.get("data"), dict)}
+
+
+def _version_blocks(document):
+    """Version id -> (its notes, the page sections that belong to it)."""
+    found, blocks = {}, _blocks(document)
+    for block in blocks.values():
+        for child in block["data"].get("childrenVariants") or []:
+            if isinstance(child, dict):
+                found[str(child.get("id"))] = (
+                    rich_text(child.get("description")),
+                    [blocks[str(i)] for i in child.get("childrenIds") or [] if str(i) in blocks])
+    return found
+
+
+def _section_notes(sections, kind):
+    for block in sections:
+        data, name = block["data"], block.get("__typename") or ""
+        if kind == "talisman" and (data.get("theme") == "talisman"
+                                   or (data.get("title") or "").casefold() == "talisman"):
+            return rich_text(data.get("simplifiedContent"))
+        if kind == "mercenary" and "Mercenary" in name:
+            return rich_text(data.get("descriptionMercenary"))
+    return ""
+
+
+def overview(document):
+    """The guide's Build Overview text, if it has one."""
+    for block in _blocks(document).values():
+        if (block["data"].get("title") or "").strip().casefold() == "build overview":
+            return rich_text(block["data"].get("simplifiedContent"))
+    return ""
+
+
+def read_talisman(value, notes=""):
+    """The seal and charms the version uses, in the game's order."""
+    items = []
+    for raw in (value.get("genericBuilder") or {}).get("slots") or []:
+        slug = (raw or {}).get("gameSlotSlug") or ""
+        entity = raw.get("gameEntity") or {}
+        if not re.search(r"charm|seal", slug) or not entity.get("title") \
+                or (entity.get("slug") or "").startswith("new-"):  # an empty slot
+            continue
+        number = re.search(r"charm-(\d+)", slug)
+        label = f"Charm {number.group(1)}" if number else "Seal"
+        colour = entity.get("color") or ""
+        items.append({"slot": label, "name": entity["title"],
+                      "colour": colour if COLOUR.fullmatch(colour) else ""})
+    items.sort(key=lambda i: (i["slot"] != "Seal", int(i["slot"][6:] or 0)
+                              if i["slot"] != "Seal" else 0))
+    return {"items": items, "notes": notes}
+
+
+def _slug_of(value):
+    """A {"slug": ...} the page gives, or the slug itself."""
+    value = value.get("slug") if isinstance(value, dict) else value
+    return value if isinstance(value, str) else ""
+
+
+def read_mercenary(value, notes=""):
+    merc = value.get("mercenary") or {}
+    chance = merc.get("opportunity") or {}
+    chance = chance if isinstance(chance, dict) else {}
+    tree = [slug_name(_slug_of(s.get("skill"))) for s in merc.get("skillTree") or []
+            if isinstance(s, dict) and (s.get("actionType") or "ACTIVATE") == "ACTIVATE"
+            and _slug_of(s.get("skill"))]
+    return {"primary": slug_name(_slug_of(merc.get("primaryMercenary"))),
+            "reinforcement": slug_name(_slug_of(merc.get("reinforcementMercenary"))),
+            "skill": slug_name(_slug_of(merc.get("skill"))),
+            "opportunity": slug_name(_slug_of(chance.get("opportunity"))),
+            "opportunity_skill": slug_name(_slug_of(chance.get("skill"))),
+            "tree": tree, "notes": notes}
+
+
+BUTTON = 2  # the browser button that also copies notes, talisman and mercenaries
+OLD_BUTTON = ("Your Gheed's Gear browser button is out of date, so the build's notes, "
+              "talisman and mercenaries weren't copied. Click Get the browser button, "
+              "drag the new one onto your bookmarks bar and paste again.")
+
+
+def convert(document, link="", extras=True):
+    """The page's data as a plan dictionary, plus notes about anything odd.
+
+    extras: the page's notes, talisman and mercenaries came too (an older
+    browser button doesn't copy them)."""
     notes = []
     character = _tag(document, "class")
     core = CORE_STAT.get(character.casefold(), "Core Stat")
     if core == "Core Stat":
         notes.append("Unknown class: check the main stat in each slot.")
     titles = _version_titles(document)
+    sections_of = _version_blocks(document)
     versions = []
     values = document["data"]["buildVariants"].get("values") or []
     for number, value in enumerate(values, 1):
@@ -191,14 +346,22 @@ def convert(document, link=""):
                 unique = re.sub(r"\s*\([^)]*\)\s*$", "", entity.get("title") or "")
             slots[slot] = {"stats": {n: p for p, n in enumerate(names, 1)}, "unique": unique}
         skills = read_skills(value)
+        text, sections = sections_of.get(ident, ("", []))
         if slots or skills:
             versions.append({"id": ident, "name": title, "slots": slots, "skills": skills})
+            if extras:
+                versions[-1].update(
+                    notes=text,
+                    talisman=read_talisman(value, _section_notes(sections, "talisman")),
+                    mercenary=read_mercenary(value, _section_notes(sections, "mercenary")))
     if not versions:
         raise ImportFailed("That build has no gear filled in.")
     name = (document["data"].get("name") or "Imported build").strip()
     plan = {"name": name, "source": link.split("?")[0], "class": character,
             "season": _tag(document, "season"), "active": starting_version(versions),
             "versions": versions}
+    if extras:
+        plan["overview"] = overview(document)
     return plan, notes
 
 
@@ -232,7 +395,10 @@ def from_paste(text):
     document = data.get("document") or {}
     if not (document.get("data") or {}).get("buildVariants"):
         raise ImportFailed("No build in what was copied.")
-    plan, notes = convert(document, link)
+    fresh = data.get("button", 1) >= BUTTON
+    plan, notes = convert(document, link, fresh)
+    if not fresh:
+        notes.insert(0, OLD_BUTTON)
     if wanted and any(v["id"] == wanted.group(1) for v in plan["versions"]):
         plan["active"] = wanted.group(1)
     return plan, notes

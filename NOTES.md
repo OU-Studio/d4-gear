@@ -1,5 +1,7 @@
-- New: the – button in the top right of each card in the build panel collapses it to just the slot and its score, so you can tuck away slots you've already sorted (and fit the panel on smaller screens). Click + to open it again. Collapsed cards are remembered per build
-- Fixed: the Levelling mode button now switches the panel straight away
-- Fixed: picking another build in My builds (or changing a version, or editing a slot) now updates the panel, item scores, skill advice and skill tree rings straight away. No need to restart the app any more
-- Your builds, settings and logs now live in Documents\Gheed's Gear (it was Documents\D4Gear). The app moves everything across by itself the first time it opens, so nothing needs doing and nothing is lost
-- Update logs are now in Documents\Gheed's Gear\update-install.log
+- New: the build panel has tabs under the version buttons: Gear (the cards, as before), Notes, Talisman and Mercenaries
+  - Notes shows the guide's notes for the version you're on, then the guide's Build Overview
+  - Talisman shows the seal and charms the version uses, with the guide's notes about them
+  - Mercenaries shows the main and reinforcement mercenary, their skill, the skill picks in order and any notes
+  - Long text scrolls with the mouse wheel or the ▲ ▼ buttons
+- The browser button has been updated to copy these too. Get the new one (F6 → Import link → Get the browser button) and drag it onto your bookmarks bar in place of the old one
+- Builds you imported before this update don't have the new tabs filled in. Open the build on Mobalytics, click the new button, Paste from browser and tick "Replace my saved copy"

@@ -1,4 +1,5 @@
 """The build panel (F6): the gear we are looking for and how close each slot is."""
+import re
 import string
 
 import gear_engine as engine
@@ -14,8 +15,12 @@ GOOD, WARN, BAD, GA = "#78c47c", "#e0a443", "#c9605a", "#ffb866"
 RARITY = {"unique": "#cf9f5f", "mythic": "#bd85ee", "legendary": "#f08a35",
           "rare": "#e8d455", "magic": "#8494ff", "common": TEXT}
 SERIF, SANS = "Palatino Linotype", "Segoe UI"
-CARD_W, CARD_H, GAP, HEAD_H, LABEL_H = 300, 192, 12, 142, 28
+CARD_W, CARD_H, GAP, HEAD_H, LABEL_H = 300, 192, 12, 174, 28
 FOLDED_H = 36  # a collapsed card: slot name and score only
+TAB_Y = 140    # the Gear / Notes / Talisman / Mercenaries tabs
+VIEWS = [("gear", "Gear", 70), ("notes", "Notes", 76), ("talisman", "Talisman", 92),
+         ("mercenary", "Mercenaries", 116)]
+WHAT = {"notes": "notes", "talisman": "talisman", "mercenary": "mercenaries"}
 
 
 def title_case(name):
@@ -123,6 +128,58 @@ def panel_model(build, worn, show=None, core=None):
     return [c for c in columns if c[1]]
 
 
+def _text_rows(text):
+    return [("text", line) if line.strip() else ("gap",) for line in (text or "").split("\n")]
+
+
+def sheet(plan, view):
+    """What the Notes, Talisman and Mercenaries tabs show, as rows to draw:
+    ("head", text), ("row", label, value, colour), ("text", line), ("muted", text), ("gap",).
+    A "text" line starting "# " is a heading."""
+    chosen = library.version(plan)
+    if view not in chosen:  # saved before the import kept these
+        if plan.get("source"):
+            return [("muted", f"This build was imported before Gheed's Gear kept the guide's "
+                              f"{WHAT[view]}."), ("gap",),
+                    ("text", "To see them: Import link > Get the browser button, drag the new "
+                             "button onto your bookmarks bar (replacing the old one), open this "
+                             "build on Mobalytics, click the button, then Paste from browser "
+                             "and tick Replace my saved copy.")]
+        return [("muted", f"Import a build from Mobalytics to see its {WHAT[view]} here.")]
+    rows = []
+    if view == "notes":
+        rows.append(("head", f"{chosen['name'].upper()}: THE GUIDE'S NOTES"))
+        rows += _text_rows(chosen["notes"]) if chosen["notes"].strip() else \
+            [("muted", "The guide has no notes for this version.")]
+        if plan.get("overview"):
+            rows += [("gap",), ("head", "BUILD OVERVIEW")] + _text_rows(plan["overview"])
+    elif view == "talisman":
+        talisman = chosen["talisman"]
+        rows.append(("head", "SEAL AND CHARMS"))
+        rows += [("row", item["slot"].upper(), item["name"], item["colour"] or TEXT)
+                 for item in talisman["items"]] or \
+            [("muted", "The guide doesn't list a talisman for this version.")]
+        if talisman["notes"].strip():
+            rows += [("gap",), ("head", "THE GUIDE'S NOTES")] + _text_rows(talisman["notes"])
+    else:
+        merc = chosen["mercenary"]
+        rows.append(("head", "MERCENARIES"))
+        opportunity = " · ".join(x for x in (merc.get("opportunity"),
+                                             merc.get("opportunity_skill")) if x)
+        rows += [("row", label, value, TEXT) for label, value in (
+            ("MAIN", merc["primary"]), ("REINFORCEMENT", merc["reinforcement"]),
+            ("ITS SKILL", merc["skill"]), ("OPPORTUNITY", opportunity)) if value] or \
+            [("muted", "The guide doesn't pick mercenaries for this version.")]
+        if merc["tree"]:
+            rows += [("gap",), ("head", "SKILL PICKS, IN ORDER"),
+                     ("text", "   ·   ".join(merc["tree"]))]
+        if merc["notes"].strip():
+            rows += [("gap",), ("head", "THE GUIDE'S NOTES")] + _text_rows(merc["notes"])
+    while rows and rows[-1] == ("gap",):
+        rows.pop()
+    return rows
+
+
 class Panel:
     """app (gear_app.App) adds version tabs and editing; without it, view only."""
 
@@ -138,6 +195,10 @@ class Panel:
         self.hits = []              # clickable areas: (x0, y0, x1, y1, action)
         self.held = None
         self.folded = set()         # collapsed cards when there is no app to remember them
+        self.view = "gear"          # which tab: gear, notes, talisman or mercenary
+        self.scroll = 0             # lines scrolled down on the text tabs
+        self.more = 0               # how far the text tab can still scroll
+        self.showing = None         # (build, version) the text tab was scrolled on
         self.win = tk.Toplevel(root)
         self.win.overrideredirect(True)
         self.win.attributes("-topmost", True)
@@ -146,6 +207,7 @@ class Panel:
         self.canvas.bind("<ButtonPress-1>", self._press)
         self.canvas.bind("<B1-Motion>", self._drag)
         self.canvas.bind("<Motion>", self._hover)
+        self.win.bind("<MouseWheel>", self._wheel)  # the window's, so any part of it scrolls
         self._layout()
         # Left visible to screenshots, unlike the mouse tooltip.
         overlay.style_window(self.win, False, False)
@@ -209,6 +271,20 @@ class Panel:
             x = self.win.winfo_x() + event.x - self.held[0]
             y = self.win.winfo_y() + event.y - self.held[1]
             self.win.geometry(f"+{x}+{y}")
+
+    def _wheel(self, event):
+        if self.view != "gear":
+            self._scroll_by(-3 if event.delta > 0 else 3)
+
+    def _scroll_by(self, step):
+        scroll = max(0, min(self.scroll + step, self.scroll + self.more))
+        if scroll != self.scroll:
+            self.scroll = scroll
+            self.refresh()
+
+    def show_view(self, view):
+        self.view, self.scroll = view, 0
+        self.refresh()
 
     def toggle(self):
         self.visible = not self.visible
@@ -317,6 +393,21 @@ class Panel:
         self._button(buttons + 110, 50, 104, "Quit app", self.quit_app, BAD)
         if not level:
             self._bar(GAP + 4, 128, self.width - 2 * GAP - 8, total)
+        if self.app:
+            x = GAP + 4
+            for view, label, w in VIEWS:
+                on = view == self.view
+                self._button(x, TAB_Y, w, label, lambda v=view: self.show_view(v),
+                             BG if on else MUTED, GOLD if on else CARD, GOLD if on else EDGE)
+                x += w + 6
+            if self.view != "gear":
+                plan = self.app.library.plan
+                showing = (plan.get("name"), plan.get("active"))
+                if self.showing and showing != self.showing:
+                    self.scroll = 0  # another build or version: back to the top
+                self.showing = showing
+                self._sheet(sheet(plan, self.view))
+                return
         columns = panel_model(build, worn, self._slots(), core)
         folded = self._folded()
         for column, (label, cards) in enumerate(columns):
@@ -334,6 +425,80 @@ class Panel:
                 self.hits.append((x + CARD_W - 34, y + 4, x + CARD_W - 4, y + 32,
                                   lambda s=card["id"]: self._fold(s)))
                 y += height + GAP
+
+    def _wrap(self, text, font, width):
+        """Split text into lines that fit width (in unscaled pixels)."""
+        measure = self.font.Font(root=self.win, font=font).measure
+        indent = text[:len(text) - len(text.lstrip())]
+        bullet = re.match(r"(•|\d+\.) ", text.lstrip())
+        hang = indent + (" " * (len(bullet.group(0)) + 1) if bullet else "")  # under a bullet
+        lines, line = [], ""
+        for word in text.split():
+            trial = f"{line} {word}" if line else indent + word
+            if line and measure(trial) > width * self.s:
+                lines.append(line)
+                trial = hang + word
+            line = trial
+        return lines + [line] if line else lines
+
+    def _sheet(self, rows):
+        """A text tab: rows from sheet(), wrapped, scrolled with the mouse wheel."""
+        top, left = HEAD_H + 6, GAP
+        w, h = self.width - 2 * GAP, self.height - HEAD_H - 6 - GAP
+        self._box(left, top, w, h, CARD, EDGE)
+        lines = []  # (height, draw)
+        text_w = w - 48
+        for row in rows:
+            kind = row[0]
+            if kind == "gap":
+                lines.append((10, None))
+            elif kind == "head":
+                lines.append((30, lambda x, y, t=row[1]: self._text(x, y + 8, t, GOLD, 11, True)))
+            elif kind == "row":
+                font = self._font(14)
+                for n, part in enumerate(self._wrap(row[2], font, text_w - 150)):
+                    lines.append((24, lambda x, y, p=part, r=row, label=not n:
+                                  self._row(x, y, r[1] if label else "", p, r[3])))
+            else:
+                heading = kind == "text" and row[1].startswith("# ")
+                body = row[1][2:] if heading else row[1]
+                size, colour = (15, TEXT) if heading else (13, MUTED if kind == "muted" else TEXT)
+                height = 26 if heading else 21
+                for part in self._wrap(body, self._font(size, heading), text_w):
+                    lines.append((height, lambda x, y, p=part, s=size, c=colour, b=heading:
+                                  self._text(x, y, p, c, s, b)))
+        room = h - 36
+        # Lines that still don't fit once scrolled to here.
+        fits = lambda start: sum(1 for _ in self._fit(lines[start:], room))
+        last = max(0, next((i for i in range(len(lines)) if i + fits(i) >= len(lines)),
+                           len(lines)))
+        self.scroll = min(self.scroll, last)
+        self.more = last - self.scroll
+        y = top + 24
+        for height, draw in self._fit(lines[self.scroll:], room):
+            if draw:
+                draw(left + 24, y)
+            y += height
+        if self.scroll or self.more:  # buttons too, as the wheel needs the panel focused
+            right, bottom = left + w - 12, top + h - 36
+            self._button(right - 34, bottom, 34, "▼", lambda: self._scroll_by(8),
+                         GOLD if self.more else EDGE)
+            self._button(right - 74, bottom, 34, "▲", lambda: self._scroll_by(-8),
+                         GOLD if self.scroll else EDGE)
+
+    def _row(self, x, y, label, value, colour):
+        if label:
+            self._text(x, y, label, MUTED, 11, True)
+        self._text(x + 150, y, value, colour, 14)
+
+    @staticmethod
+    def _fit(lines, room):
+        used = 0
+        for line in lines:
+            used += line[0]
+            if used > room:
+                return
+            yield line
 
     def _card(self, x, y, card, height=CARD_H):
         self._box(x, y, CARD_W, height, CARD, EDGE)

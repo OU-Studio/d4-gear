@@ -27,6 +27,7 @@ From the code instead: `run_live.bat` (installs what it needs the first time). F
 
 - **Builds**: import a Mobalytics build with the browser button (F6 → Import link → Get the
   browser button), with all its versions (Starter, Midgame, Endgame…). Click a slot to edit it.
+  The panel's Notes, Talisman and Mercenaries tabs show those parts of the guide.
 - **Gear**: a tooltip follows the mouse with Equip / Craft / Keep / Trash and why. "★" lines
   mean it suits another version or saved build.
 - **Levelling mode**: button on the panel; judges gear on main stat, ilvl and DPS/armour.
