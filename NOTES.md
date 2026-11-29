@@ -1,7 +1,3 @@
-- White (Common) starter gear now works. These items have no rarity line and no affixes, so before this they were skipped: no tooltip, the Setup read test kept waiting, and the panel never filled those slots
-- Worn white gear fills its slot on the build panel (Legs, Hands, Feet, Main Hand, Off-Hand and so on), scores 0% and says "Look for a better one"
-- The hover tooltip names it as a white item to replace, rather than suggesting a craft
-- A white item with more armour than the white item you wear now shows as Equip ("more armour"), just as a white weapon with more damage per second does
-- Levelling mode shows its item level, armour or damage per second as usual, so any drop with better numbers shows as an upgrade
 - Fixed: with the game's item comparison on (Shift, "Show/Hide Comparison"), hovering bag items put them in your worn slots. The game reads bag items under an "EQUIPPED" heading in that mode. An item now only counts as worn when right click would "Unequip" it
 - Comparison mode stats are read right: the "(+4)" differences no longer turn a stat into an unknown Greater Affix, and the "Properties lost when equipped" lines (your worn item's stats) are no longer counted as the bag item's
+- If bag items already landed in your worn slots, use Clear worn gear once and hover your real gear again
