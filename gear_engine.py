@@ -263,26 +263,29 @@ def _verdict(item, active, equipped):
         worn_score = score(worn, target) if worn else 0.0
         mine = score(item, target)
         # Same stat score: more damage per second wins (weapons).
-        dps_win = bool(worn and mine == worn_score and item.dps > worn.dps
-                       and not _wrong_unique(item, target))
-        options.append((slot, mine, craft(item, target), worn_score, dps_win))
+        tie = bool(worn and mine == worn_score and not _wrong_unique(item, target))
+        dps_win = tie and item.dps > worn.dps
+        # White starter gear scores 0%: more armour wins (armour pieces).
+        armor_win = tie and not dps_win and worn.rarity == "common" and item.armor > worn.armor
+        options.append((slot, mine, craft(item, target), worn_score, dps_win or armor_win,
+                        "armour" if armor_win else "damage per second"))
 
     # Two rings / two weapons: pick the slot where the gain is biggest.
     upgrades = [o for o in options if o[1] > o[3] or o[4]]
     if upgrades:
-        s, now, c, worn, dps_win = max(upgrades, key=lambda o: o[1] - o[3])
-        why = (f"Matches {worn}% equipped with more damage per second" if dps_win
+        s, now, c, worn, dps_win, more = max(upgrades, key=lambda o: o[1] - o[3])
+        why = (f"Matches {worn}% equipped with more {more}" if dps_win
                else f"{now}% beats {worn}% equipped")
         return Result("Equip", now, c, s, why)
     crafts = [o for o in options if o[2].rating in CRAFTABLE_RATINGS and o[2].best > o[3]]
     if crafts:
-        s, now, c, worn, _ = max(crafts, key=lambda o: o[2].best - o[3])
+        s, now, c, worn, _, _ = max(crafts, key=lambda o: o[2].best - o[3])
         return Result("Craft", now, c, s,
                       f"{c.rating}: {c.to_roll} to roll, best {c.best}% vs {worn}% equipped")
 
     s, now, c = "", 0.0, Craft(0, "Not for this build", 0.0)
     if options:
-        s, now, c, _, _ = max(options, key=lambda o: o[1])
+        s, now, c, _, _, _ = max(options, key=lambda o: o[1])
     return Result("Trash", now, c, s, "No upgrade, craft or saved-build use")
 
 

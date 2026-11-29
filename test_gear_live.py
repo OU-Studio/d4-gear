@@ -208,6 +208,26 @@ class Speed(unittest.TestCase):
                  for c in col}
         self.assertEqual(cards["pants"]["power"], 10)
 
+    def test_better_white_item_is_an_upgrade(self):
+        build = engine.Build("Druid", {"pants": engine.SlotTarget({"Maximum Life": 1})})
+        log_path = Path(__file__).parent / "test_data" / "starter_gear_log.txt"
+        with tempfile.TemporaryDirectory() as d:
+            tracker, _ = start(build, log_path, mark=Path(d) / "none.json")
+        worn = next(s for s in parse_log(log_path) if s.item.name == "HIDE PANTS")
+        for armor, power, verdict in ((40, 15, "Equip"), (12, 10, "Trash")):
+            better = Scanned(Item("pants", [], "common", "LEATHER PANTS", armor=armor,
+                                  item_power=power), False, False, power)
+            tracker.use(build, levelling=False)
+            self.assertEqual(tracker.add(better)[0], verdict)
+            tracker.add(worn)  # still wearing the hide pants
+            tracker.use(build, levelling=True, core="Willpower")
+            self.assertEqual(tracker.add(better)[0], verdict)
+            tracker.add(worn)
+        tracker.use(build, levelling=False)
+        better.item.armor = 40
+        tracker.add(better)
+        self.assertEqual(tracker.summary[0], "Matches 0.0% equipped with more armour")
+
 
 def parse_log(path):
     import gear_parser
