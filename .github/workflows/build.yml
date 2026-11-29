@@ -5,7 +5,7 @@ name: Build
 
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*", "V*"]  # GitHub tag filters are case-sensitive
     branches: [main]
   workflow_dispatch:
 

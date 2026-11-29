@@ -27,6 +27,10 @@ class Updates(unittest.TestCase):
         self.assertIsNone(update.check("1.2.0", fetch=lambda url: RELEASE))
         self.assertIsNone(update.check("1.0.0", fetch=lambda url: {**RELEASE, "assets": []}))
 
+    def test_a_capital_v_tag_works(self):
+        found = update.check("1.0.0", fetch=lambda url: {**RELEASE, "tag_name": "V1.2.0"})
+        self.assertEqual(found["version"], "1.2.0")
+
     def test_a_skipped_version_is_not_offered_again(self):
         update.skip(update.check("1.0.0", fetch=lambda url: RELEASE))
         self.assertIsNone(update.check("1.0.0", fetch=lambda url: RELEASE))

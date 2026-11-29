@@ -43,7 +43,7 @@ def check(current=VERSION, fetch=_get):
     asset = next((a for a in release.get("assets", []) if INSTALLER.search(a.get("name", ""))), None)
     if not asset:
         return None
-    return {"version": version.lstrip("v"), "tag": version, "notes": release.get("body") or "",
+    return {"version": version.lstrip("vV"), "tag": version, "notes": release.get("body") or "",
             "url": asset["browser_download_url"], "size": asset.get("size", 0)}
 
 
