@@ -1,4 +1,4 @@
-- Builds can now come from InfinityBuilds as well as Mobalytics. Open a build on infinitybuilds.gg and click the Gheed's Gear button in your bookmarks bar, then Paste from browser in the app
-- Everything in the guide comes across: every version's gear (aspects, uniques and mythics, stats in the guide's order), the skill bar and the full levelling order, paragon boards with every square, glyphs and the rare and legendary details, talisman, mercenaries, and all the notes
-- Import build has a new "Open InfinityBuilds" button next to "Open Mobalytics"
-- The browser button is new: remove the old bookmark and add it again (Import build > Get the browser button). It still works on Mobalytics as before
+- Builds can now come from Maxroll too, as well as Mobalytics and InfinityBuilds. Open a build guide on maxroll.gg (or a build in Maxroll's planner), click the Gheed's Gear button in your bookmarks bar, then Paste from browser in the app
+- Everything in the guide comes across: every version the guide shows (Starter, Midgame, Endgame, Push...), each slot's aspect or unique and its stats in the guide's order, the skill bar and the full levelling order, paragon boards with every square, glyphs and the rare and legendary details, talisman, mercenaries, and all the notes (overview, summary, changelog and each section's tips)
+- Import build has a new "Open Maxroll" button
+- The browser button is new: remove the old bookmark and add it again (Import build > Get the browser button). It still works on Mobalytics and InfinityBuilds as before

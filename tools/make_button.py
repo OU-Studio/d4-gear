@@ -4,7 +4,8 @@
 
 tools/browser_button_core.js is the build reader; tools/browser_button_paragon.js
 is the paragon reader and the scanning screen; tools/browser_button_ib.js reads a
-build on InfinityBuilds. Both are written so their lines can be
+build on InfinityBuilds and tools/browser_button_mx.js one on Maxroll. They are
+written so their lines can be
 joined: no // comments, and every statement ends with a semicolon.
 """
 import re
@@ -23,7 +24,8 @@ def build():
     core = (HERE / "browser_button_core.js").read_text(encoding="utf-8").strip()
     paragon = squash((HERE / "browser_button_paragon.js").read_text(encoding="utf-8"))
     infinity = squash((HERE / "browser_button_ib.js").read_text(encoding="utf-8"))
-    script = core.replace("/*PARAGON*/", paragon + " " + infinity)
+    maxroll = squash((HERE / "browser_button_mx.js").read_text(encoding="utf-8"))
+    script = core.replace("/*PARAGON*/", paragon + " " + infinity + " " + maxroll)
     assert "/*" not in script and "//" not in script.replace("://", "")
     return script
 

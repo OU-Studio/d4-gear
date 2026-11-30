@@ -249,10 +249,11 @@ def sheet(plan, view, opened=None):
                               f"{WHAT[view]}."), ("gap",),
                     ("text", "To see them: Import build > Get the browser button, drag the new "
                              "button onto your bookmarks bar (replacing the old one), open this "
-                             "build on Mobalytics or InfinityBuilds, click the button, then Paste "
+                             "build on Mobalytics, InfinityBuilds or Maxroll, click the button, then "
+                             "Paste "
                              "from browser "
                              "and tick Replace my saved copy.")]
-        return [("muted", f"Import a build from Mobalytics or InfinityBuilds to see its "
+        return [("muted", f"Import a build from Mobalytics, InfinityBuilds or Maxroll to see its "
                           f"{WHAT[view]} here.")]
     rows = []
     if view == "notes":
@@ -861,7 +862,7 @@ class Panel:
         self.showing = showing
         if not par or not par.boards:
             plan = lib.plan
-            infinity = "infinitybuilds" in (plan.get("source") or "")
+            infinity = re.search(r"infinitybuilds|maxroll", plan.get("source") or "")
             self._sheet([("muted", "This version of the guide has no paragon boards.")]
                         if infinity else
                         [("muted", "This version has no paragon boards yet."), ("gap",),
@@ -870,7 +871,7 @@ class Panel:
                                   "bar (replacing the old one), click it on the Mobalytics build, "
                                   "then Paste from browser and tick Replace my saved copy.")]
                         if plan.get("source") else
-                        [("muted", "Import a build from Mobalytics or InfinityBuilds to see "
+                        [("muted", "Import a build from Mobalytics, InfinityBuilds or Maxroll to see "
                                    "its paragon here.")])
             return
         self.par_board = min(self.par_board, len(par.boards) - 1)
