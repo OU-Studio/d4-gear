@@ -1,4 +1,1 @@
-- New Skills tab in the build panel: each skill shows how many points it gets, with its modifiers underneath, in the order the guide first buys them. Passives are listed where they are first bought
-- Levelling order button on the Skills tab: every skill point in order. Click a line once you've spent the point and it greys out; the next point is highlighted. Ticks are saved per build version, and Untick all starts again
-- The rings drawn over the in-game skill tree and the skill hover tooltip are gone. Hovering a skill in game now shows nothing
-- No need to re-add the browser button: builds you already imported have their skill points
+- Mercenaries tab reordered: your main mercenary comes first with its skill picks in order underneath, then a gap, then the reinforcement mercenary with its skill and opportunity

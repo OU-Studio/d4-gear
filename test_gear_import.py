@@ -240,6 +240,10 @@ class Extras(unittest.TestCase):
         merc = sheet(plan, "mercenary")
         self.assertIn(("row", "MAIN", "Raheir the Shieldbearer", "#ece3d6"), merc)
         self.assertNotIn(("gap",), merc[-1:])
+        labels = [r[1] if r[0] == "row" else r[0] for r in merc]
+        self.assertLess(labels.index("MAIN"), labels.index("SKILLS"))
+        self.assertLess(labels.index("SKILLS"), labels.index("gap"))
+        self.assertLess(labels.index("gap"), labels.index("REINFORCEMENT"))
         del plan["versions"][0]["talisman"]
         self.assertIn("imported before", sheet(plan, "talisman")[0][1])
         plan["source"] = ""

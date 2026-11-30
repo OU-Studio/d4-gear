@@ -273,13 +273,13 @@ def sheet(plan, view, opened=None):
         rows.append(("head", "MERCENARIES"))
         opportunity = " · ".join(x for x in (merc.get("opportunity"),
                                              merc.get("opportunity_skill")) if x)
-        rows += [("row", label, value, TEXT) for label, value in (
-            ("MAIN", merc["primary"]), ("REINFORCEMENT", merc["reinforcement"]),
-            ("ITS SKILL", merc["skill"]), ("OPPORTUNITY", opportunity)) if value] or \
+        main = [("row", label, value, TEXT) for label, value in (
+            ("MAIN", merc["primary"]), ("SKILLS", "  ·  ".join(merc["tree"]))) if value]
+        extra = [("row", label, value, TEXT) for label, value in (
+            ("REINFORCEMENT", merc["reinforcement"]), ("ITS SKILL", merc["skill"]),
+            ("OPPORTUNITY", opportunity)) if value]
+        rows += main + ([("gap",)] if main and extra else []) + extra or \
             [("muted", "The guide doesn't pick mercenaries for this version.")]
-        if merc["tree"]:
-            rows += [("gap",), ("head", "SKILL PICKS, IN ORDER"),
-                     ("text", "   ·   ".join(merc["tree"]))]
         if merc["notes"].strip():
             rows += [("gap",), ("head", "THE GUIDE'S NOTES")] + _text_rows(merc["notes"])
     while rows and rows[-1] == ("gap",):
