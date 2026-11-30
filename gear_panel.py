@@ -289,8 +289,9 @@ def sheet(plan, view, opened=None):
 
 def skill_rows(skills, order=False, ticked=()):
     """What the Skills tab shows, as rows for Panel._sheet.
-    Normal: ("skill", points, name, kind) for each skill or passive in the order the guide
-    first buys it, each followed by ("pick", name) for its modifiers.
+    Normal: ("skill", points, name, kind, free) for each skill or passive in the order the
+    guide first buys it (free: its no-point modifiers such as Human), each followed by
+    ("pick", name, kind) for its upgrades, the Major one first.
     order (levelling): ("bar", text) then ("step", point, state) for every point, where
     point is a dict from SkillPlan.order() and state is "done", "next" or "".
     ticked: the points (numbered from 1) already clicked off."""
@@ -300,10 +301,11 @@ def skill_rows(skills, order=False, ticked=()):
                 ("text", "Import the build again from Mobalytics (Import build > Paste from "
                          "browser) to add the guide's skill tree.")]
     if not order:
-        rows = [("bar", f"{len(plan.steps)} skill points, in the order the guide takes them")]
+        rows = [("bar", f"{len(plan.order())} skill points, in the order the guide takes them")]
         for group in plan.groups():
-            rows.append(("skill", group["points"], group["name"], group["kind"]))
-            rows += [("pick", name) for name in group["picks"]]
+            rows.append(("skill", group["points"], group["name"], group["kind"],
+                         group["free"]))
+            rows += [("pick", name, kind) for name, kind in group["picks"]]
         return rows
     points = plan.order()
     ticked = set(ticked)
@@ -706,7 +708,7 @@ class Panel:
             elif kind == "skill":
                 lines.append((40, lambda x, y, r=row: self._skill_head(x, y, w - 48, *r[1:])))
             elif kind == "pick":
-                lines.append((22, lambda x, y, t=row[1]: self._skill_pick(x, y, w - 48, t)))
+                lines.append((22, lambda x, y, r=row: self._skill_pick(x, y, w - 48, *r[1:])))
             elif kind == "step":
                 lines.append((26, lambda x, y, r=row: self._skill_step(x, y, w - 48, *r[1:])))
             elif kind == "row":
@@ -761,8 +763,8 @@ class Panel:
         if self.app.library.skill_order and self.app.library.ticked():
             self._button(x + w - 100, y - 11, 100, "Untick all", self.app.untick_skills, MUTED)
 
-    def _skill_head(self, x, y, w, points, name, kind):
-        """A skill: its points in a ring, then its name."""
+    def _skill_head(self, x, y, w, points, name, kind, free=()):
+        """A skill: its points in a ring, then its name and any free modifier (Human ...)."""
         r, cx, cy = 15, x + 15, y + 12
         colour = GOLD if kind == "skill" else MUTED
         self.canvas.create_oval((cx - r) * self.s, (cy - r) * self.s, (cx + r) * self.s,
@@ -773,11 +775,17 @@ class Panel:
         self._text(x + 42, cy, name, TEXT, 14, True, width=w - 140)
         if kind != "skill":
             self._text(x + w, cy, kind.upper(), MUTED, 10, True, anchor="e")
+        elif free:
+            self._text(x + w, cy, " · ".join(free).upper() + "  (free)", MUTED, 10, True,
+                       anchor="e")
 
-    def _skill_pick(self, x, y, w, name):
-        """A modifier, under its skill."""
-        self._text(x + 30, y - 4, "↳", EDGE, 13)
-        self._text(x + 50, y - 4, name, TEXT, 13, width=w - 60)
+    def _skill_pick(self, x, y, w, name, kind="upgrade"):
+        """An upgrade, under its skill: ◆ the Major Upgrade, ◇ a Minor one."""
+        mark = {"major": "◆", "minor": "◇"}.get(kind, "↳")
+        self._text(x + 30, y - 4, mark, GOLD if kind == "major" else MUTED, 12)
+        self._text(x + 50, y - 4, name, TEXT, 13, kind == "major", width=w - 140)
+        if kind in ("major", "minor"):
+            self._text(x + w, y - 4, f"{kind.upper()} UPGRADE", MUTED, 10, True, anchor="e")
 
     def _skill_step(self, x, y, w, point, state):
         """One point in levelling order. Click to tick it off (or back on)."""
@@ -798,7 +806,8 @@ class Panel:
             used = self.font.Font(root=self.win, font=font).measure(name) / self.s
             self._text(x + 46 + used + 4, y, "·  " + point["pick"], dim if done else MUTED, 13,
                        width=max(20, w - 140 - used - 4))
-        tag = point["count"] or ("modifier" if point["kind"] == "modifier" else "")
+        tag = point["count"] or {"major": "major upgrade", "minor": "minor upgrade",
+                                 "upgrade": "upgrade"}.get(point["kind"], "")
         self._text(x + w, y, tag, dim if done else MUTED, 11, anchor="e")
         self.hits.append((x - 8, top, x + w + 8, top + h,
                           lambda n=point["n"]: self.app.tick_skill(n)))

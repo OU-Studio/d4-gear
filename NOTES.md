@@ -1,1 +1,4 @@
-- Mercenaries tab reordered: your main mercenary comes first with its skill picks in order underneath, then a gap, then the reinforcement mercenary with its skill and opportunity
+- Skills tab: "Human", "Versatile", "Werewolf" and "Werebear" are now shown as free modifiers beside the skill's name, not as picks under it. They cost no skill point, so they're left out of the point count and the levelling order
+- Under each skill, the Major Upgrade (◆) comes first, then the two Minor Upgrades (◇), each labelled
+- Levelling order labels each upgrade point as major or minor
+- If you ticked points in levelling order on a Druid build, the numbers may have moved: use Untick all and tick again

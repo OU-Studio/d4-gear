@@ -8,6 +8,8 @@ slug otherwise. A modifier's slug starts with its skill's: dance-of-knives-star-
 import re
 from collections import Counter
 
+from gear_skill_names import pick_kind
+
 SMALL = {"of", "and", "the", "to", "a", "an", "on", "in", "for"}
 
 
@@ -49,17 +51,24 @@ class SkillPlan:
         return title_from_slug(slug)
 
     def kind(self, slug):
-        """"skill", "modifier" (belongs to a skill) or "passive"."""
+        """"skill", "passive", or for a node on a skill: "free" (a modifier such as Human
+        that costs no point), "major", "minor" or "upgrade" (not in our name list)."""
         if slug in self.bases:
             return "skill"
-        return "modifier" if self.parent(slug) else "passive"
+        parent = self.parent(slug)
+        return pick_kind(parent, slug) if parent else "passive"
+
+    def _paid(self):
+        """The steps that cost a skill point (free modifiers don't)."""
+        return [s for s in self.steps if self.kind(s["slug"]) != "free"]
 
     def groups(self):
         """The normal Skills view: one entry per skill or passive, in the order the guide
-        first puts a point in it, each with its points and the modifiers it takes, in order.
-        [{"slug", "name", "kind", "points", "picks": [name, ...]}]. Anything the guide
-        later refunds to nothing is left out."""
+        first puts a point in it. [{"slug", "name", "kind", "points", "free": [name, ...],
+        "picks": [(name, kind), ...]}]: free modifiers (Human ...) apart, then the Major
+        Upgrade before the Minor ones. Anything later refunded to nothing is left out."""
         out, by_slug = [], {}
+        rank = {"major": 0, "minor": 1, "upgrade": 1}
         for step in self.steps:
             slug = step["slug"]
             if self.want[slug] <= 0:
@@ -67,26 +76,35 @@ class SkillPlan:
             top = self.parent(slug) or slug
             if top not in by_slug:
                 by_slug[top] = {"slug": top, "name": self.name(top), "kind": self.kind(top),
-                                "points": max(0, self.want[top]), "picks": []}
+                                "points": max(0, self.want[top]), "free": [], "picks": []}
                 out.append(by_slug[top])
-            if top != slug and self.name(slug) not in by_slug[top]["picks"]:
-                by_slug[top]["picks"].append(self.name(slug))
+            group, name, kind = by_slug[top], self.name(slug), self.kind(slug)
+            if top == slug:
+                continue
+            if kind == "free":
+                if name not in group["free"]:
+                    group["free"].append(name)
+            elif (name, kind) not in group["picks"]:
+                group["picks"].append((name, kind))
+        for group in out:
+            group["picks"].sort(key=lambda p: rank[p[1]])  # stable: minors keep their order
         return out
 
     def order(self):
         """The levelling view: every point in order.
-        [{"n": 1.., "skill": name, "pick": modifier name or "", "kind", "count": "3 / 15",
-          "remove": bool}]"""
-        totals = Counter(s["slug"] for s in self.steps if not s.get("remove"))
+        [{"n": 1.., "skill": name, "pick": upgrade name or "", "kind", "count": "3 / 15",
+          "remove": bool}]. Free modifiers are left out: they cost no point."""
+        steps = self._paid()
+        totals = Counter(s["slug"] for s in steps if not s.get("remove"))
         running = Counter()
         out = []
-        for n, step in enumerate(self.steps, 1):
+        for n, step in enumerate(steps, 1):
             slug, remove = step["slug"], bool(step.get("remove"))
             parent = self.parent(slug)
             if not remove:
                 running[slug] += 1
             kind = self.kind(slug)
-            count = "" if kind == "modifier" or remove or totals[slug] < 2 \
+            count = "" if parent or remove or totals[slug] < 2 \
                 else f"{running[slug]} / {totals[slug]}"
             out.append({"n": n, "skill": self.name(parent or slug),
                         "pick": self.name(slug) if parent else "", "kind": kind,
