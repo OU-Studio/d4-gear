@@ -216,7 +216,7 @@ class Tracker:
             if r.verdict == "Keep" and r.also:
                 self.summary = []  # the lines below say what it is kept for
             elif r.verdict == "Craft":
-                self.summary = [f"{r.craft.rating}: up to {r.craft.best:.0f}%"]
+                self.summary = [f"Craft: {r.craft.rating}, up to {r.craft.best:.0f}%"]
             elif r.verdict == "Trash":
                 self.summary = [short_craft(r.craft)]
             else:
@@ -253,6 +253,16 @@ class Tracker:
     def average_power(self):
         powers = [i.item_power for i in self.worn.values() if i.item_power]
         return sum(powers) / len(powers) if powers else 0
+
+
+def item_line(scan):
+    """The tooltip's small line under the verdict, e.g. "Ring · Legendary · ilvl 800"."""
+    if scan is None:
+        return ""
+    item = scan.item
+    kind = item.kind or item.slot.title()
+    rarity = ("Ancestral " if scan.ancestral else "") + item.rarity.title()
+    return f"{kind}  ·  {rarity}" + (f"  ·  ilvl {scan.item_power}" if scan.item_power else "")
 
 
 def short_craft(c):
@@ -655,7 +665,7 @@ def run_app(tracker, tail, settings, memory, store=None):
             if line:
                 send = f"   {settings['send_key']}: send to Gheed" if not scan.bound else ""
                 short = [line + send] + short
-        hover.show(shown["cursor"], (shown["result"][0], shown["score"], short))
+        hover.show(shown["cursor"], (shown["result"][0], shown["score"], short, item_line(scan)))
 
     def send_hovered():
         if app and app.gheed.unlocked and shown.get("scan") and hover.content is not None and not shown["scan"].equipped:

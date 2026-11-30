@@ -3,17 +3,23 @@
 Nothing here sends input to the game: hotkeys are only *read*, and the tooltip
 is a separate see-through window that clicks pass straight through.
 """
+import re
 import sys
 
 WINDOWS = sys.platform == "win32"
 CLEAR = "#010203"   # this colour is see-through on Windows
-BADGES = {"Equip": ("EQUIP", "#2e7d32"), "Craft": ("CRAFT", "#b26a00"),
-          "Keep": ("KEEP", "#1565c0"), "Trash": ("TRASH", "#8e2424"),
-          "Equipped": ("WORN", "#37474f"), "Your call": ("YOUR CALL", "#5e4fa2"),
+# The tooltip uses the build panel's colours (gear_panel imports this module, so
+# they are repeated here rather than imported).
+CARD, EDGE, SHADOW = "#252220", "#3d3128", "#000000"
+GOLD, TEXT, MUTED = "#d4ad66", "#ece3d6", "#8c7f73"
+GOOD, WARN, BAD = "#78c47c", "#e0a443", "#c9605a"
+BADGES = {"Equip": ("EQUIP", GOOD), "Craft": ("CRAFT", WARN),
+          "Keep": ("KEEP", "#8fb3d9"), "Trash": ("TRASH", BAD),
+          "Equipped": ("WORN", "#b0a395"), "Your call": ("YOUR CALL", "#bd85ee"),
           # skill tree
-          "Add": ("ADD", "#2e7d32"), "Learn": ("LEARN", "#2e7d32"), "Done": ("DONE", "#37474f"),
-          "Skip": ("SKIP", "#6d4c41"), "Refund": ("REFUND", "#8e2424"),
-          "Skill": ("SKILL", "#37474f")}
+          "Add": ("ADD", GOOD), "Learn": ("LEARN", GOOD), "Done": ("DONE", "#b0a395"),
+          "Skip": ("SKIP", "#b08a6e"), "Refund": ("REFUND", BAD),
+          "Skill": ("SKILL", GOLD)}
 KEY_CODES = {f"F{n}": 0x6F + n for n in range(1, 13)}
 
 
@@ -177,29 +183,144 @@ class Tooltip:
         self.canvas.move("all", x - x0, y - y0)
 
     def _draw(self, content):
-        """content = (verdict, score, [text lines])"""
-        verdict, score, lines = content
-        text, colour = BADGES.get(verdict, (verdict.upper(), "#37474f"))
-        if verdict not in BADGES and verdict.split(" ")[0] in BADGES:  # e.g. "Add 14"
-            colour = BADGES[verdict.split(" ")[0]][1]
+        """content = (verdict, score, [text lines]) or (..., subtitle)"""
+        verdict, score, lines = content[:3]
+        sub = content[3] if len(content) > 3 else ""
+        text, colour = verdict_style(verdict)
         c, s = self.canvas, self.scale
         c.delete("all")
         if not WINDOWS:
             self.win.deiconify()
-        head = c.create_text(10 * s, 6 * s, anchor="nw", fill="white",
-                             font=("Segoe UI", 13, "bold"), text=text if score is None else f"{text}  {score:.0f}%")
-        top = c.bbox(head)[3] + 6 * s
-        body = c.create_text(10 * s, top + 5 * s, anchor="nw", fill="#eeeeee",
-                             font=("Consolas", 9), text="\n".join(lines))
-        right = max(c.bbox(head)[2], c.bbox(body)[2]) + 10 * s
-        bottom = c.bbox(body)[3] + 8 * s
-        back = c.create_rectangle(0, 0, right, bottom, fill="#111111", outline=colour,
-                                  width=2 * s)
-        band = c.create_rectangle(0, 0, right, top, fill=colour, outline=colour)
-        c.tag_lower(band)
-        c.tag_lower(back)
+        from tkinter import font as tkfont
+
+        def font(size, weight="normal"):
+            return ("Segoe UI", -round(size * s), weight)
+
+        def width_of(text, f):
+            return tkfont.Font(root=self.win, font=f).measure(text)
+
+        body, footer = tip_rows(lines)
+        pad, gap = 16 * s, 20 * s
+        head_f, score_f, sub_f = font(15, "bold"), font(19, "bold"), font(11.5)
+        row_f, value_f = font(12.5), font(12.5, "bold")
+        widths = [width_of(text, head_f) + gap + width_of("100%", score_f), width_of(sub, sub_f)]
+        for row in body + footer:
+            if row[0] == "pair":
+                widths.append(width_of(row[1], row_f) + gap + width_of(row[2], value_f))
+            elif row[0] == "price":
+                widths.append(width_of("  " + row[1], value_f) + gap + width_of(row[2], font(11)))
+            elif row[0] == "text":
+                widths.append(min(width_of(row[1], row_f), 360 * s))
+        inner = max(220 * s, min(max(widths), 360 * s))
+        w = inner + 2 * pad
+        left, right = pad + 3 * s, pad + 3 * s + inner  # 3: the coloured bar on the left
+        w += 3 * s
+        drawn = []
+
+        def put(x, y, text, fill, f, anchor="nw", **more):
+            item = c.create_text(x, y, text=text, fill=fill, font=f, anchor=anchor, **more)
+            drawn.append(item)
+            return c.bbox(item)
+
+        y = 12 * s
+        bottom = put(left, y, text, colour, head_f)[3]
+        if score is not None:
+            put(right, y - 3 * s, f"{score:.0f}%", colour, score_f, "ne")
+        if sub:
+            bottom = put(left, bottom + 2 * s, sub, MUTED, sub_f)[3]
+        y = bottom + 8 * s
+        if score is not None:  # the panel's score bar
+            fill = left + inner * max(0, min(100, score)) / 100
+            drawn.append(c.create_rectangle(left, y, right, y + 3 * s, fill="#3a2f27", width=0))
+            drawn.append(c.create_rectangle(left, y, fill, y + 3 * s, fill=colour, width=0))
+            y += 3 * s + 10 * s
+        for row in body:
+            if row[0] == "gap":
+                y += 6 * s
+                continue
+            if row[0] == "pair":
+                label, value, tint = row[1], row[2], row[3]
+                put(left, y, label, MUTED if tint == "muted" else TEXT, row_f)
+                bottom = put(right, y, value, {"good": GOOD, "bad": BAD}.get(tint, GOLD),
+                             value_f, "ne")[3]
+            else:
+                bottom = put(left, y, row[1], TEXT, row_f, width=inner)[3]
+            y = bottom + 3 * s
+        if footer:
+            y += 4 * s
+            drawn.append(c.create_line(left, y, right, y, fill=EDGE, width=max(1, round(s))))
+            y += 9 * s
+            for row in footer:
+                if row[0] == "price":
+                    dot = 8 * s
+                    top = y + 5 * s
+                    drawn.append(c.create_oval(left, top, left + dot, top + dot, fill=GOLD, width=0))
+                    bottom = put(left + dot + 6 * s, y, row[1], GOLD, value_f)[3]
+                    if row[2]:
+                        put(right, y + 1 * s, row[2], MUTED, font(11), "ne")
+                else:
+                    bottom = put(left, y, row[1], MUTED, row_f, width=inner)[3]
+                y = bottom + 3 * s
+        h = y + 9 * s
+        shadow = c.create_rectangle(3 * s, 4 * s, w + 3 * s, h + 4 * s, fill=SHADOW, width=0,
+                                    stipple="gray50" if not WINDOWS else "")
+        back = c.create_rectangle(0, 0, w, h, fill=CARD, outline=mix(colour, "#1c1c1c", .45),
+                                  width=max(1, round(s)))
+        bar = c.create_rectangle(0, 0, 3 * s, h, fill=colour, width=0)
+        for item in (bar, back, shadow):
+            c.tag_lower(item)
         self.win.attributes("-topmost", True)
         self.shown = content
+
+
+def verdict_style(verdict):
+    """(heading, colour) for a verdict; "Add 14" takes Add's colour."""
+    text, colour = BADGES.get(verdict, (verdict.upper(), "#b0a395"))
+    if verdict not in BADGES and verdict.split(" ")[0] in BADGES:
+        colour = BADGES[verdict.split(" ")[0]][1]
+    return text, colour
+
+
+PAIR = re.compile(r"^(Worn|Craft: [A-Za-z ]+|[A-Z][A-Za-z ]+)(?::|,)? (up to \d+%|[+-]?[\d,.]+%?)$")
+
+
+def tip_rows(lines):
+    """Splits tooltip lines into body rows and footer rows (Gheed price lines).
+
+    Body: ("pair", label, value, tint) for "Worn: 52%", "DPS +1,240",
+    "Craft: Good, up to 80%"; ("text", line); ("gap",). Footer: ("price", text, hint)
+    or ("note", line). tint is "good" / "bad" for a signed change, "muted" for Worn."""
+    body, footer = [], []
+    for line in lines:
+        if line.startswith("Gheed: "):
+            price, _, hint = line[len("Gheed: "):].partition("   ")
+            footer.append(("price", price.strip(), hint.strip()))
+            continue
+        if line.startswith("Account Bound"):
+            footer.append(("note", line))
+            continue
+        if not line.strip():
+            if body and body[-1] != ("gap",):
+                body.append(("gap",))
+            continue
+        m = PAIR.match(line)
+        if m and len(m.group(1)) <= 28:
+            label, value = m.group(1), m.group(2)
+            tint = ("good" if value.startswith("+") else "bad" if value.startswith("-")
+                    else "muted" if label == "Worn" else "")
+            body.append(("pair", label, value, tint))
+        else:
+            body.append(("text", line))
+    while body and body[-1] == ("gap",):
+        body.pop()
+    return body, footer
+
+
+def mix(colour, other, amount):
+    """colour blended into other: amount 1 is all colour."""
+    a = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(other[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(p * amount + q * (1 - amount)):02x}" for p, q in zip(a, b))
 
 
 TREE_COLOURS = {"add": "#5ad65a", "done": "#8a8a8a", "refund": "#ff4d4d", "next": "#ffc94d"}
@@ -252,11 +373,11 @@ class TreeOverlay:
                                       fill=colour, outline="#111111")
             c.tag_lower(back, label)
         if hint:
-            text = c.create_text(self.width / 2, 150 * s, text=hint, fill="#eeeeee",
+            text = c.create_text(self.width / 2, 150 * s, text=hint, fill=TEXT,
                                  font=("Segoe UI", -round(15 * s)), width=900 * s)
             x0, y0, x1, y1 = c.bbox(text)
             back = c.create_rectangle(x0 - 12 * s, y0 - 8 * s, x1 + 12 * s, y1 + 8 * s,
-                                      fill="#111111", outline=TREE_COLOURS["next"])
+                                      fill=CARD, outline=mix(TREE_COLOURS["next"], "#1c1c1c", .6))
             c.tag_lower(back, text)
         if self.drawn is None:
             self.win.deiconify()

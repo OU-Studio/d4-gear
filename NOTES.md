@@ -1,8 +1,5 @@
-- Fixed: hovering a bag item with the same name as one you wear (common for magic items, e.g. two "Determined Dreamwhisper Totem"s) cleared that slot on the build panel. Items now also have to match item power, damage and armour to count as the same item
-- Hovering an item in your bag no longer changes your worn gear at all, so two identical items are fine. Worn slots only change when you hover a worn item (one that says "Unequip"). After you swap gear, hover the new worn piece once so the panel picks it up
-- New: a short tutorial the first time you install the app. It covers the game settings, importing a build with the browser button, how worn gear is learned (hover each item you wear; only tooltips that say Unequip count), levelling mode and the Gear tab. Skip it any time, and open it again from Setup with Show the tutorial
-- New: the Gear tab looks like the character window. Armour runs down the left, jewellery and weapons down the right, and extra weapons (Barbarian two-handers, Rogue ranged) along the bottom, with Gheed in the middle. The panel is about a third narrower and fits a 1080p screen
-- Each slot shows its item type's icon, tinted by the rarity the build wants (orange legendary, gold unique, purple mythic), so you can see at a glance that you're after unique gloves or a legendary helm. A red ! means the wrong item is worn there
-- Hover a slot to see the stats wanted in priority order, the unique or the aspect the build wants there, your worn item and its craft rating. Click a slot to edit it, as before
-- Aspects: builds now remember the aspect for each slot. Paste your build again from Mobalytics (tick Replace my saved copy) to see them. The browser button doesn't need updating
-- The slot cards' – / + fold buttons are gone, since hovering shows the details
+- New look for the mouse tooltip, matching the build panel: a warm dark card with a thin border and a coloured strip in the verdict's colour, and Segoe UI throughout instead of the old typewriter font
+- The verdict (EQUIP, CRAFT, KEEP, TRASH…) sits at the top with the score on the right, then a small line with the item type, rarity and item power, then the panel's score bar
+- Numbers line up on the right: your worn item's score, the DPS change (green for more, red for less) and the craft chance
+- Gheed's price sits in its own gold row at the bottom, with the send key next to it
+- The skill tree hints use the same colours
