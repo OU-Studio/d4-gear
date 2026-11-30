@@ -18,8 +18,6 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import numpy as np
-
 import gear_app
 import gear_paths as paths
 from version import NAME, VERSION
@@ -28,7 +26,6 @@ import gear_library as library
 import gear_overlay as overlay
 import gear_panel
 import gear_parser as parser
-import gear_skills
 
 HERE = paths.APP
 DEFAULT_LOG = paths.TTS_LOG
@@ -461,130 +458,6 @@ class Scanner:
         self.show(self.tracker.add(job["scan"]), "", job["cursor"])
 
 
-class TreeWatcher:
-    """While the skill tree is open, keeps finding it on screen (a few times a
-    second) so its skills can be marked, and places skills as they are hovered."""
-
-    EVERY = 0.25        # seconds between looks
-    GIVE_UP = 6         # failed looks in a row before deciding the tree was closed
-
-    def __init__(self, treemap, grab, pool):
-        self.map, self.grab, self.pool = treemap, grab, pool
-        self.open = self.fresh = False
-        self.transform = None
-        self.job = None
-        self.misses = 0
-        self.last = 0.0
-        self.pending = None
-        self.spots = {}
-        self.jump = None
-        self.after_drag = False
-
-    def opened(self, fresh):
-        """fresh: the tree has just been opened, so a picture now is clean."""
-        self.open = True
-        self.fresh = self.fresh or fresh
-        self.misses = 0
-
-    def closed(self):
-        self.open = self.fresh = False
-        self.transform = None
-        self.pending = None
-
-    def place(self, key, cursor, now, skill=False):
-        if key and cursor:
-            self.pending = (key, cursor, now, skill)
-
-    def tick(self, now, dragging=False):
-        """True when the tree's position on screen may have changed.
-        dragging: the left mouse button is held, so the tree may be moving."""
-        if dragging and self.open:
-            self.dragging = True
-            if self.transform is not None:
-                self.transform = None  # hide the rings rather than leave them behind
-                return True
-            return False
-        if getattr(self, "dragging", False):
-            self.dragging = False
-            self.last = 0.0            # look again as soon as it is let go
-            self.drag_end = now
-            self.after_drag = True
-        if self.job and self.job[1].done():
-            started, future = self.job
-            self.job = None
-            found, picture, spots = (None, None, None) if future.exception() \
-                else future.result()
-            if not self.open:
-                return False
-            if started < getattr(self, "drag_end", 0):
-                return False           # taken while it was still moving
-            if found is None:
-                self.transform = None  # hide the rings at once if the tree went away
-                self.misses += 1
-                if self.misses >= self.GIVE_UP:
-                    self.closed()
-                return True
-            self.misses = 0
-            spots = self._steady(spots or {})
-            if spots is None:
-                return False           # a sudden jump: wait for the next look to agree
-            self.transform, self.spots = found, spots
-            if self.pending and self.pending[2] <= started:
-                key, cursor, _, skill = self.pending
-                self.pending = None
-                self.map.learn(key, cursor, found, picture, skill)
-            elif self.pending and now - self.pending[2] > 3:
-                self.pending = None
-            return True
-        if self.open and not self.job and now - self.last >= self.EVERY:
-            self.last = now
-            start = self.fresh and self.map.image is None
-            self.job = (now, self.pool.submit(self._look, start))
-        return False
-
-    def _steady(self, spots):
-        """Keep rings still unless the tree really moved, and ignore a single odd look."""
-        old = self.spots if self.transform is not None else {}
-        shared = [k for k in spots if k in old]
-        if shared:
-            moved = float(np.median([np.hypot(spots[k][0] - old[k][0], spots[k][1] - old[k][1])
-                                     for k in shared]))
-            radius = float(np.median([spots[k][2] for k in shared]))
-            if moved > radius * 1.5 and not self.after_drag:
-                if self.jump is None or any(
-                        np.hypot(spots[k][0] - self.jump[k][0], spots[k][1] - self.jump[k][1])
-                        > radius * 0.3 for k in shared if k in self.jump):
-                    self.jump = spots
-                    return None
-        self.jump = None
-        self.after_drag = False
-        kept = {}
-        for key, (x, y, r) in spots.items():
-            if key in old and np.hypot(x - old[key][0], y - old[key][1]) < max(3, r * 0.12) \
-                    and abs(r - old[key][2]) < r * 0.03:
-                kept[key] = old[key]   # tiny wobble: leave it where it was
-            else:
-                kept[key] = (x, y, r)
-        return kept
-
-    def _look(self, start):
-        picture = self.grab()
-        found = self.map.locate(picture, start=start)
-        spots = self.map.on_screen(found, picture) if found is not None else None
-        return found, picture, spots
-
-
-def tree_spots(spots, marks, skills=()):
-    """[(x, y, radius, text, style)] for the build's skills that have been placed.
-    spots: {node: (x, y, radius)} on screen."""
-    out = []
-    for key, (x, y, radius) in spots.items():
-        if key in marks:
-            text, style = marks[key]
-            out.append((x, y, radius * (1 if key in skills else 0.75), text, style))
-    return out
-
-
 def run_console(tracker, tail):
     print(f"{tracker.build.name}\nGear {tracker.progress()}% of perfect. Hover items. Ctrl+C quits.")
     while True:
@@ -671,33 +544,6 @@ def run_app(tracker, tail, settings, memory, store=None):
         if app and app.gheed.unlocked and shown.get("scan") and hover.content is not None and not shown["scan"].equipped:
             app.send_to_gheed(shown["scan"], shown["key"])
 
-    skills = gear_skills.SkillHelper()
-    tree_overlay = overlay.TreeOverlay(root) if reader else None
-    watcher = None
-    if app:
-        app.skills = skills
-        skills.use(store.active_skills())
-        if reader:
-            watcher = TreeWatcher(app.tree_map(), gear_icons.grab_screen,
-                                  ThreadPoolExecutor(max_workers=1))
-            app.watcher = watcher
-
-    def draw_tree():
-        if not (watcher and watcher.open and watcher.transform is not None):
-            return tree_overlay and tree_overlay.clear()
-        marks = skills.marks()
-        hint = ""
-        missing = skills.unplaced(watcher.map.nodes)
-        if missing:
-            hint = (f"Hover each once so they can be marked ({len(missing)} left): " +
-                    ", ".join(missing[:5]) + ("…" if len(missing) > 5 else ""))
-        tree_overlay.draw(tree_spots(watcher.spots, marks,
-                                     skills.plan.bases if skills.plan else ()), hint)
-        tip.win.lift()  # the mouse tooltip stays on top of the rings
-
-    if app:
-        app.on_reload.append(draw_tree)  # a new build or version: new rings at once
-
     scanner = Scanner(tracker, memory, reader,
                       gear_icons.grab_screen if reader else None, show,
                       ThreadPoolExecutor(max_workers=2), hover.reach)
@@ -714,24 +560,7 @@ def run_app(tracker, tail, settings, memory, store=None):
             elif tail.text and parser.skipped(tail.text):
                 shown.clear()
                 hover.show(None, None)  # charm or seal: no tooltip
-            elif tail.text:
-                advice = skills.advise(tail.text)
-                if advice:
-                    shown.clear()
-                    hover.show(tail.cursor, (advice[0], None, advice[1]))
-                if watcher:
-                    if skills.opened:
-                        watcher.opened(fresh=not advice)
-                        skills.opened = False
-                    if advice:
-                        watcher.place(skills.last_key, tail.cursor, time.monotonic(),
-                                      getattr(skills, "last_kind", "") == "skill")
-                    if skills.tab == "Paragon":
-                        watcher.closed()
-                    draw_tree()
             tail.text = []
-            if watcher and watcher.tick(time.monotonic(), overlay.mouse_down()):
-                draw_tree()
             scanner.tick(time.monotonic(), cursor)
             if shown.get("waiting") and hover.content is not None:
                 future = app.gheed.prices.get(shown["key"])

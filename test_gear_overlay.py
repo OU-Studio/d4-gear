@@ -21,8 +21,8 @@ class TipRowsTest(unittest.TestCase):
         self.assertEqual(body, [("text", "Build: 5 points, you have 3"), ("gap",),
                                 ("text", "Starter version: 82%, craft to 90%")])
 
-    def test_add_takes_its_verdict_colour(self):
-        self.assertEqual(overlay.verdict_style("Add 14"), ("ADD 14", overlay.GOOD))
+    def test_a_number_after_a_verdict_keeps_its_colour(self):
+        self.assertEqual(overlay.verdict_style("Equip 2"), ("EQUIP 2", overlay.GOOD))
 
 
 if __name__ == "__main__":

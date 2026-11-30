@@ -1,2 +1,4 @@
-- Charms (Set, Unique and Ancestral Unique) and Horadric Seals no longer get a mouse tooltip: hovering one shows nothing, with comparison on or off
-- Charms and seals also never count as worn gear, so a worn charm can no longer take a weapon slot in the build panel
+- New Skills tab in the build panel: each skill shows how many points it gets, with its modifiers underneath, in the order the guide first buys them. Passives are listed where they are first bought
+- Levelling order button on the Skills tab: every skill point in order. Click a line once you've spent the point and it greys out; the next point is highlighted. Ticks are saved per build version, and Untick all starts again
+- The rings drawn over the in-game skill tree and the skill hover tooltip are gone. Hovering a skill in game now shows nothing
+- No need to re-add the browser button: builds you already imported have their skill points

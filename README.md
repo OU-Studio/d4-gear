@@ -1,6 +1,6 @@
 # Gheed's Gear (desktop app)
 
-A Diablo 4 helper for Windows. Hover items and skills in game and it tells you what to keep,
+A Diablo 4 helper for Windows. Hover items in game and it tells you what to keep,
 craft or trash for your build, and what to put points into.
 
 It only reads: the text the game speaks for its screen reader (through the D4ME text log) and
@@ -34,24 +34,23 @@ From the code instead: `run_live.bat` (installs what it needs the first time). F
 - **Gheed's Gear trading** (testers only, hidden until a tester code is typed in Setup): prices
   from the trade site on item tooltips; F8 on a hovered item lists it (button on the panel to
   paste your key from the website and pick region/season).
-- **Skill tree**: hover a skill for how many points it needs; once each build node has been
-  hovered, rings mark the whole tree (and the next point while levelling).
+- **Skills tab** (build panel): each skill with its points and the modifiers it takes, in the
+  order the guide buys them. **Levelling order** lists every point; click a line to tick it off.
 
-Saved builds and skill tree maps live in `Documents\Gheed's Gear` (it was `Documents\D4Gear` before 1.0.5 and moves across by itself). Settings are in `config.json`.
+Saved builds live in `Documents\Gheed's Gear` (it was `Documents\D4Gear` before 1.0.5 and moves across by itself). Settings are in `config.json`.
 
 ## Files
 
 | | |
 |---|---|
-| `gear_live.py` | Starts the app: reads the log, runs the tooltip, panel and tree overlay |
+| `gear_live.py` | Starts the app: reads the log, runs the tooltip and panel |
 | `gear_engine.py` | Scoring, crafting and verdicts (and levelling) |
 | `gear_parser.py` | Turns the log text into items |
 | `gear_icons.py` | Reads Greater Affix / enchant / temper icons from the screen |
 | `gear_panel.py`, `gear_dialogs.py`, `gear_app.py` | The F6 panel and its editing windows |
 | `gear_import.py`, `browser_button.js` | Mobalytics import |
 | `gear_library.py` | Saved builds and versions |
-| `gear_skills.py` | Skill tooltips and what to put points into |
-| `gear_treemap.py` | Finds the skill tree on screen for the overlay |
+| `gear_skills.py` | The build's skill points for the Skills tab |
 | `gear_gheed.py` | Gheed's Gear price checks and listing |
 | `gear_tutorial.py` | The first-run tutorial (its words are in `PAGES`) |
 | `gear_update.py` | Checks GitHub for a newer release and installs it |

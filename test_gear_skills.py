@@ -1,71 +1,76 @@
+import tempfile
 import unittest
 
 import gear_import as importer
-import gear_parser as parser
-from gear_skills import SkillHelper, read_tooltip
+import gear_library as library
+from gear_panel import skill_rows
+from gear_skills import SkillPlan
 
-LOG = "test_data/skill_tree_log.txt"
 STEPS = (["dance-of-knives", "dance-of-knives-slow-and-movement-speed", "dark-shroud",
-          "shadow-clone", "shadow-clone-resolve"] + ["dance-of-knives"] * 14 +
-         ["dance-of-knives-star-shards"])
+          "exploit", "shadow-clone", "shadow-clone-resolve", "exploit"] +
+         ["dance-of-knives"] * 14 + ["dance-of-knives-star-shards"])
+BASIC = ("dance-of-knives", "dark-shroud", "shadow-clone")
 VALUE = {"skillTree": {"skills": [
     {"actionType": "ACTIVATE", "skill": {"slug": s, "type": {
-        "id": "basic" if s in ("dance-of-knives", "dark-shroud", "shadow-clone") else "talent"}}}
+        "id": "basic" if s in BASIC else "talent"}}}
     for s in STEPS]},
     "assignedSkills": {"skills": [{"position": 1, "skill": {
         "slug": "dance-of-knives", "name": "Dance of Knives"}}]}}
 
 
-def blocks():
-    """The log split the way the app sees it: one block per hover."""
-    out, block, last = [], [], None
-    with open(LOG, encoding="utf-8") as f:
-        for raw in f:
-            text = parser.clean(raw)
-            if text is None:
-                continue
-            stamp = raw[1:24]
-            if last and stamp[:19] != last[:19] and block:
-                out.append(block)
-                block = []
-            block.append(text)
-            last = stamp
-    return out + [block]
-
-
 class Skills(unittest.TestCase):
     def setUp(self):
-        self.helper = SkillHelper()
-        self.helper.use(importer.read_skills(VALUE))
-        self.said = [self.helper.advise(b) for b in blocks()]
+        self.data = importer.read_skills(VALUE)
+        self.plan = SkillPlan(self.data)
 
-    def test_reads_each_kind_of_tooltip(self):
-        twisting = read_tooltip(blocks()[0])
-        self.assertEqual((twisting.name, twisting.rank, twisting.bought), ("Twisting Blades", 1, 0))
-        dance = read_tooltip(blocks()[3])
-        self.assertEqual((dance.rank, dance.from_items, dance.bought), (19, 4, 15))
+    def test_groups_put_modifiers_under_their_skill_in_first_bought_order(self):
+        groups = [(g["name"], g["kind"], g["points"], g["picks"]) for g in self.plan.groups()]
+        self.assertEqual(groups, [
+            ("Dance of Knives", "skill", 15, ["Slow and Movement Speed", "Star Shards"]),
+            ("Dark Shroud", "skill", 1, []),
+            ("Exploit", "passive", 2, []),
+            ("Shadow Clone", "skill", 1, ["Resolve"])])
 
-    def test_advice(self):
-        verdicts = [s[0] for s in self.said if s]
-        # Twisting Blades (not in build, 1 bought), Resolve and Twisted Twin (not learned),
-        # Dance of Knives 15/15, its two modifiers learned, then Shadow Clone's Resolve.
-        self.assertEqual(verdicts[:6], ["Skip", "Skip", "Skip", "Done", "Done", "Done"])
-        # Rank 1 on Twisting Blades comes from items, so nothing was bought.
-        self.assertIn("Rank 1 = 0 bought + 1 from items", self.said[0][1])
-        resolve = [s for s in self.said if s and "Build takes this (Shadow Clone)" in s[1]]
-        self.assertEqual(len(resolve), 4)
+    def test_levelling_order_lists_every_point(self):
+        order = self.plan.order()
+        self.assertEqual(len(order), len(STEPS))
+        first = order[0]
+        self.assertEqual((first["n"], first["skill"], first["pick"], first["count"]),
+                         (1, "Dance of Knives", "", "1 / 15"))
+        self.assertEqual((order[1]["skill"], order[1]["pick"], order[1]["kind"]),
+                         ("Dance of Knives", "Slow and Movement Speed", "modifier"))
+        self.assertEqual(order[2]["count"], "")          # one point only: no count
+        self.assertEqual(order[6]["count"], "2 / 2")     # second Exploit
+        self.assertEqual(order[-2]["count"], "15 / 15")
 
-    def test_points_spent_ignores_paragon(self):
-        self.assertEqual(self.helper.spent, 83)
+    def test_refunds(self):
+        plan = SkillPlan({"steps": [{"slug": "a", "type": "basic"},
+                                    {"slug": "b", "type": "basic"},
+                                    {"slug": "b", "type": "basic", "remove": True}]})
+        self.assertEqual([g["name"] for g in plan.groups()], ["A"])
+        self.assertTrue(plan.order()[2]["remove"])
 
-    def test_levelling_order(self):
-        helper = SkillHelper()
-        helper.use(importer.read_skills(VALUE))
-        helper.spent = 5
-        verdict, lines = helper.advise(blocks()[3])
-        self.assertEqual(verdict, "Done")
-        self.assertIn("Next point (6 of 20): Dance of Knives", lines)
-        self.assertTrue(any(x.startswith("This one at point 6, 7") for x in lines))
+    def test_tab_rows(self):
+        normal = skill_rows(self.data)
+        self.assertEqual(normal[1], ("skill", 15, "Dance of Knives", "skill"))
+        self.assertEqual(normal[2], ("pick", "Slow and Movement Speed"))
+        levelling = skill_rows(self.data, True, {1, 2})
+        states = [r[2] for r in levelling if r[0] == "step"][:4]
+        self.assertEqual(states, ["done", "done", "next", ""])
+        self.assertIn("Next: point 3 of 22", levelling[0][1])
+        self.assertEqual(skill_rows({})[0][0], "muted")
+
+    def test_ticks_are_saved_per_build_and_version(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = library.Library(folder)
+            store.add({"name": "One", "slots": {}})
+            store.set_ticked({1, 2, 5})
+            store.set_skill_order(True)
+            again = library.Library(folder)
+            self.assertEqual(again.ticked(), {1, 2, 5})
+            self.assertTrue(again.skill_order)
+            again.plan["active"] = "another"
+            self.assertEqual(again.ticked(), set())
 
 
 if __name__ == "__main__":

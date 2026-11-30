@@ -12,6 +12,7 @@ from pathlib import Path
 import gear_engine as engine
 import gear_library as library
 import gear_overlay as overlay
+import gear_skills
 
 COLUMNS = [("ARMOUR", ["helm", "chest", "gloves", "pants", "boots"]),
            ("JEWELLERY", ["amulet", "ring1", "ring2"]),
@@ -24,7 +25,7 @@ RARITY = {"unique": "#cf9f5f", "mythic": "#bd85ee", "legendary": "#f08a35",
 RARITY_NAME = {"unique": "Unique", "mythic": "Mythic", "legendary": "Legendary"}
 SERIF, SANS = "Palatino Linotype", "Segoe UI"
 WIDTH, CARD_W, GAP, HEAD_H = 640, 300, 12, 174
-TAB_Y = 140    # the Gear / Notes / Talisman / Mercenaries tabs
+TAB_Y = 140    # the Gear / Skills / Notes / Talisman / Mercenaries tabs
 TILE, ROW, ROWS = 76, 98, 5   # a slot: its square, the step to the next, slots down a side
 SIDE = 16                     # the slot columns' distance from the window's edges
 ASSETS = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "assets"
@@ -47,7 +48,7 @@ CLASS_WEAPONS = {"barbarian": ("axe", "sword", "mace", "sword"),
                  "sorceress": ("wand", "focus"), "necromancer": ("scythe", "focus"),
                  "druid": ("mace", "totem"), "spiritborn": ("polearm", "item"),
                  "paladin": ("sword", "shield")}
-VIEWS = [("gear", "Gear", 70), ("notes", "Notes", 76), ("talisman", "Talisman", 92),
+VIEWS = [("gear", "Gear", 70), ("skills", "Skills", 70), ("notes", "Notes", 76), ("talisman", "Talisman", 92),
          ("mercenary", "Mercenaries", 116)]
 WHAT = {"notes": "notes", "talisman": "talisman", "mercenary": "mercenaries"}
 
@@ -286,6 +287,34 @@ def sheet(plan, view, opened=None):
     return rows
 
 
+def skill_rows(skills, order=False, ticked=()):
+    """What the Skills tab shows, as rows for Panel._sheet.
+    Normal: ("skill", points, name, kind) for each skill or passive in the order the guide
+    first buys it, each followed by ("pick", name) for its modifiers.
+    order (levelling): ("bar", text) then ("step", point, state) for every point, where
+    point is a dict from SkillPlan.order() and state is "done", "next" or "".
+    ticked: the points (numbered from 1) already clicked off."""
+    plan = gear_skills.SkillPlan(skills)
+    if not plan.steps:
+        return [("muted", "This version has no skill points."), ("gap",),
+                ("text", "Import the build again from Mobalytics (Import build > Paste from "
+                         "browser) to add the guide's skill tree.")]
+    if not order:
+        rows = [("bar", f"{len(plan.steps)} skill points, in the order the guide takes them")]
+        for group in plan.groups():
+            rows.append(("skill", group["points"], group["name"], group["kind"]))
+            rows += [("pick", name) for name in group["picks"]]
+        return rows
+    points = plan.order()
+    ticked = set(ticked)
+    upcoming = next((p["n"] for p in points if p["n"] not in ticked), None)
+    text = f"Next: point {upcoming} of {len(points)}" if upcoming else "All points spent"
+    rows = [("bar", text + "   ·   click a line once you have spent it")]
+    rows += [("step", p, "done" if p["n"] in ticked else "next" if p["n"] == upcoming else "")
+             for p in points]
+    return rows
+
+
 class Panel:
     """app (gear_app.App) adds version tabs and editing; without it, view only."""
 
@@ -388,6 +417,16 @@ class Panel:
 
     def show_view(self, view):
         self.view, self.scroll = view, 0
+        self.refresh()
+
+    def skill_order_changed(self):
+        """Into levelling order: scroll so the next point is near the top."""
+        self.scroll = 0
+        if self.app.library.skill_order:
+            rows = skill_rows(library.version(self.app.library.plan).get("skills"), True,
+                              self.app.library.ticked())
+            self.scroll = max(0, next((i for i, r in enumerate(rows)
+                                       if r[0] == "step" and r[2] == "next"), 0) - 3)
         self.refresh()
 
     def toggle(self):
@@ -504,6 +543,21 @@ class Panel:
             if self.view == "gear":
                 self._button(right - 140, TAB_Y, 140, "Clear worn gear",
                              self.app.clear_worn, MUTED)
+            if self.view == "skills":
+                on = self.app.library.skill_order
+                self._button(right - 150, TAB_Y, 150,
+                             "Levelling order: ON" if on else "Levelling order",
+                             self.app.toggle_skill_order, BG if on else MUTED,
+                             GOOD if on else CARD, GOOD if on else EDGE)
+            if self.view == "skills":
+                library_ = self.app.library
+                showing = (library_.plan.get("name"), library_.plan.get("active"))
+                if self.showing and showing != self.showing:
+                    self.scroll = 0
+                self.showing = showing
+                self._sheet(skill_rows(library.version(library_.plan).get("skills"),
+                                       library_.skill_order, library_.ticked()))
+                return
             if self.view != "gear":
                 plan = self.app.library.plan
                 showing = (plan.get("name"), plan.get("active"))
@@ -647,6 +701,14 @@ class Panel:
                 lines.append((38, lambda x, y, r=row: self._fold_bar(x, y, w - 48, *r[1:])))
             elif kind == "head":
                 lines.append((30, lambda x, y, t=row[1]: self._text(x, y + 8, t, GOLD, 11, True)))
+            elif kind == "bar":
+                lines.append((32, lambda x, y, r=row: self._skill_bar(x, y, w - 48, r[1])))
+            elif kind == "skill":
+                lines.append((40, lambda x, y, r=row: self._skill_head(x, y, w - 48, *r[1:])))
+            elif kind == "pick":
+                lines.append((22, lambda x, y, t=row[1]: self._skill_pick(x, y, w - 48, t)))
+            elif kind == "step":
+                lines.append((26, lambda x, y, r=row: self._skill_step(x, y, w - 48, *r[1:])))
             elif kind == "row":
                 font = self._font(14)
                 for n, part in enumerate(self._wrap(row[2], font, text_w - 150)):
@@ -692,6 +754,54 @@ class Panel:
             self.opened = {parts[0][0]} if parts else set()
         self.opened ^= {key}
         self.refresh()
+
+    # The Skills tab ---------------------------------------------------------
+    def _skill_bar(self, x, y, w, text):
+        self._text(x, y + 2, text, MUTED, 12, width=w - 110)
+        if self.app.library.skill_order and self.app.library.ticked():
+            self._button(x + w - 100, y - 11, 100, "Untick all", self.app.untick_skills, MUTED)
+
+    def _skill_head(self, x, y, w, points, name, kind):
+        """A skill: its points in a ring, then its name."""
+        r, cx, cy = 15, x + 15, y + 12
+        colour = GOLD if kind == "skill" else MUTED
+        self.canvas.create_oval((cx - r) * self.s, (cy - r) * self.s, (cx + r) * self.s,
+                                (cy + r) * self.s, outline=colour, width=max(1, 2 * self.s),
+                                dash=() if kind == "skill" else (3, 2))
+        self._text(cx, cy, str(points), GOLD if kind == "skill" else TEXT, 13, True,
+                   anchor="center")
+        self._text(x + 42, cy, name, TEXT, 14, True, width=w - 140)
+        if kind != "skill":
+            self._text(x + w, cy, kind.upper(), MUTED, 10, True, anchor="e")
+
+    def _skill_pick(self, x, y, w, name):
+        """A modifier, under its skill."""
+        self._text(x + 30, y - 4, "↳", EDGE, 13)
+        self._text(x + 50, y - 4, name, TEXT, 13, width=w - 60)
+
+    def _skill_step(self, x, y, w, point, state):
+        """One point in levelling order. Click to tick it off (or back on)."""
+        top, h = y - 12, 24
+        if state == "next":
+            self._box(x - 8, top, w + 16, h, "#2c2618", GOLD)
+        done = state == "done"
+        dim = "#5a524b"
+        self._text(x + 22, y, str(point["n"]), dim if done else GOLD if state else MUTED,
+                   12, True, anchor="e")
+        if done:
+            self._text(x + 30, y, "✓", dim, 12, True)
+        name = ("Refund " if point["remove"] else "") + point["skill"]
+        colour = dim if done else BAD if point["remove"] else TEXT
+        font = self._font(13, True)
+        self._text(x + 46, y, name, colour, 13, True, width=w - 140)
+        if point["pick"]:
+            used = self.font.Font(root=self.win, font=font).measure(name) / self.s
+            self._text(x + 46 + used + 4, y, "·  " + point["pick"], dim if done else MUTED, 13,
+                       width=max(20, w - 140 - used - 4))
+        tag = point["count"] or ("modifier" if point["kind"] == "modifier" else "")
+        self._text(x + w, y, tag, dim if done else MUTED, 11, anchor="e")
+        self.hits.append((x - 8, top, x + w + 8, top + h,
+                          lambda n=point["n"]: self.app.tick_skill(n)))
 
     def _row(self, x, y, label, value, colour):
         if label:

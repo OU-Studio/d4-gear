@@ -142,6 +142,11 @@ class Library:
         self.collapsed = {k: [s for s in v if isinstance(s, str)]
                           for k, v in folded.items() if isinstance(v, list)} \
             if isinstance(folded, dict) else {}
+        self.skill_order = bool(saved.get("skill_order", False))
+        ticks = saved.get("ticked")
+        self.ticks = {k: sorted({n for n in v if isinstance(n, int)})
+                      for k, v in ticks.items() if isinstance(v, list)} \
+            if isinstance(ticks, dict) else {}
         if self.current not in self.plans:
             self.current = next(iter(self.plans), "")
 
@@ -163,7 +168,9 @@ class Library:
 
     def _remember(self):
         self._write(self.state, {"build": self.current, "levelling": self.levelling,
-                                 "collapsed": {k: v for k, v in self.collapsed.items() if v}})
+                                 "collapsed": {k: v for k, v in self.collapsed.items() if v},
+                                 "skill_order": self.skill_order,
+                                 "ticked": {k: v for k, v in self.ticks.items() if v}})
 
     def set_levelling(self, on):
         self.levelling = bool(on)
@@ -176,6 +183,23 @@ class Library:
     def set_folded(self, slot, on):
         slots = [s for s in self.collapsed.get(self.current, []) if s != slot]
         self.collapsed[self.current] = slots + [slot] if on else slots
+        self._remember()
+
+    def set_skill_order(self, on):
+        """The Skills tab shows every point in levelling order instead of totals."""
+        self.skill_order = bool(on)
+        self._remember()
+
+    def _tick_key(self):
+        return f"{self.current}/{self.plan.get('active', '')}"
+
+    def ticked(self):
+        """Skill points (numbered from 1) ticked off on the Skills tab, for the build and
+        version in use."""
+        return set(self.ticks.get(self._tick_key(), []))
+
+    def set_ticked(self, points):
+        self.ticks[self._tick_key()] = sorted(points)
         self._remember()
 
     def core_stat(self):
@@ -232,6 +256,7 @@ class Library:
             raise ValueError("Keep at least one build")
         (self.builds / f"{key}.json").unlink(missing_ok=True)
         del self.plans[key]
+        self.ticks = {k: v for k, v in self.ticks.items() if not k.startswith(key + "/")}
         if self.current == key:
             self.use(next(iter(self.plans)))
 

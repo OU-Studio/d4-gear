@@ -21,7 +21,7 @@ def plan(name, stat):
 
 
 class SwitchBuildTest(unittest.TestCase):
-    def test_switching_build_updates_scoring_panel_and_rings(self):
+    def test_switching_build_updates_scoring_and_panel(self):
         with tempfile.TemporaryDirectory() as folder:
             store = library.Library(folder)
             first = store.add(plan("First", "Maximum Life"))
@@ -30,8 +30,6 @@ class SwitchBuildTest(unittest.TestCase):
             tracker = Tracker(store.active_build(), store.other_builds())
             app = gear_app.App(None, store, tracker)
             app.panel = FakePanel()
-            redrawn = []
-            app.on_reload.append(lambda: redrawn.append(True))
 
             store.use(second)
             app.reload()
@@ -39,7 +37,6 @@ class SwitchBuildTest(unittest.TestCase):
             self.assertEqual(tracker.build.name, "Second")
             self.assertIn("Armor", tracker.build.slots["helm"].stats)
             self.assertEqual(app.panel.refreshed, 1)
-            self.assertEqual(redrawn, [True])
 
     def test_levelling_button_switches_mode_and_redraws(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -9,10 +9,7 @@ class App:
         self.seen_stats, self.seen_uniques = set(seen_stats), seen_uniques or {}
         self.panel = None
         self.dialog = None
-        self.skills = None
-        self.watcher = None
         self.last_item = None       # name of the last item read, for the setup test
-        self.on_reload = []         # redraws to run after the build changes (tree rings)
         import gear_gheed
         self.gheed = gear_gheed.Gheed(store.folder)
 
@@ -30,32 +27,31 @@ class App:
         """Score against the build and version now chosen."""
         self.tracker.use(self.library.active_build(), self.library.other_builds(),
                          self.library.levelling, self.library.core_stat())
-        if self.skills:
-            self.skills.use(self.library.active_skills())
-        if self.watcher:
-            folder = self.tree_folder()
-            if self.watcher.map.folder != folder:
-                self.watcher.closed()
-                self.watcher.map = self.tree_map()
         if self.panel:
             self.panel.refresh()
-        for redraw in self.on_reload:
-            redraw()
-
-    def tree_folder(self):
-        """Each class has its own skill tree map."""
-        name = (self.library.plan.get("class") or "").strip().lower() or "unknown-class"
-        return self.library.folder / "skill trees" / name
-
-    def tree_map(self):
-        import gear_treemap
-        return gear_treemap.TreeMap(self.tree_folder())
 
     def toggle_levelling(self):
         self.library.set_levelling(not self.library.levelling)
         self.reload()
 
     # Called by the panel ---------------------------------------------------
+    def toggle_skill_order(self):
+        """The Skills tab's Levelling order button."""
+        self.library.set_skill_order(not self.library.skill_order)
+        if self.panel:
+            self.panel.skill_order_changed()
+
+    def tick_skill(self, point):
+        """A levelling-order line was clicked: grey it out, or bring it back."""
+        self.library.set_ticked(self.library.ticked() ^ {point})
+        if self.panel:
+            self.panel.refresh()
+
+    def untick_skills(self):
+        self.library.set_ticked(set())
+        if self.panel:
+            self.panel.refresh()
+
     def folded(self):
         return self.library.folded()
 

@@ -15,11 +15,7 @@ GOLD, TEXT, MUTED = "#d4ad66", "#ece3d6", "#8c7f73"
 GOOD, WARN, BAD = "#78c47c", "#e0a443", "#c9605a"
 BADGES = {"Equip": ("EQUIP", GOOD), "Craft": ("CRAFT", WARN),
           "Keep": ("KEEP", "#8fb3d9"), "Trash": ("TRASH", BAD),
-          "Equipped": ("WORN", "#b0a395"), "Your call": ("YOUR CALL", "#bd85ee"),
-          # skill tree
-          "Add": ("ADD", GOOD), "Learn": ("LEARN", GOOD), "Done": ("DONE", "#b0a395"),
-          "Skip": ("SKIP", "#b08a6e"), "Refund": ("REFUND", BAD),
-          "Skill": ("SKILL", GOLD)}
+          "Equipped": ("WORN", "#b0a395"), "Your call": ("YOUR CALL", "#bd85ee")}
 KEY_CODES = {f"F{n}": 0x6F + n for n in range(1, 13)}
 
 
@@ -46,11 +42,6 @@ def cursor_position():
     point = wintypes.POINT()
     user32().GetCursorPos(ctypes.byref(point))
     return point.x, point.y
-
-
-def mouse_down():
-    """True while the left mouse button is held (read only, like the hotkeys)."""
-    return WINDOWS and bool(user32().GetAsyncKeyState(0x01) & 0x8000)
 
 
 def style_window(window, click_through, hide_from_capture):
@@ -321,65 +312,3 @@ def mix(colour, other, amount):
     a = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
     b = [int(other[i:i + 2], 16) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(p * amount + q * (1 - amount)):02x}" for p, q in zip(a, b))
-
-
-TREE_COLOURS = {"add": "#5ad65a", "done": "#8a8a8a", "refund": "#ff4d4d", "next": "#ffc94d"}
-
-
-class TreeOverlay:
-    """Rings and numbers drawn over the skill tree. Clicks pass through, and it is
-    always hidden from screenshots, so it never confuses the tree finder."""
-
-    def __init__(self, root):
-        import tkinter as tk
-        self.win = tk.Toplevel(root)
-        self.win.overrideredirect(True)
-        width, height = root.winfo_screenwidth(), root.winfo_screenheight()
-        self.win.geometry(f"{width}x{height}+0+0")
-        self.win.attributes("-topmost", True)
-        if WINDOWS:
-            self.win.attributes("-transparentcolor", CLEAR)
-        self.canvas = tk.Canvas(self.win, bg=CLEAR, highlightthickness=0)
-        self.canvas.pack(fill="both", expand=True)
-        self.scale = root.winfo_fpixels("1i") / 96
-        self.width = width
-        self.drawn = None
-        style_window(self.win, True, True)
-        self.win.withdraw()
-
-    def clear(self):
-        if self.drawn is not None:
-            self.canvas.delete("all")
-            self.win.withdraw()
-            self.drawn = None
-
-    def draw(self, spots, hint=""):
-        """spots: [(x, y, radius, text, style)]"""
-        key = (tuple((round(x), round(y), round(r), t, s) for x, y, r, t, s in spots), hint)
-        if key == self.drawn:
-            return
-        c, s = self.canvas, self.scale
-        c.delete("all")
-        for x, y, r, text, style in spots:
-            colour = TREE_COLOURS.get(style, "#ffffff")
-            width = (5 if style == "next" else 2 if style == "done" else 4) * s
-            c.create_oval(x - r, y - r, x + r, y + r, outline=colour, width=width)
-            size = max(11, min(22, r * 0.38 / s))
-            label = c.create_text(x + r * 0.72, y - r * 0.72, text=text, fill="#111111",
-                                  font=("Segoe UI", -round(size * s), "bold"))
-            x0, y0, x1, y1 = c.bbox(label)
-            pad = 4 * s
-            back = c.create_rectangle(x0 - pad, y0 - pad / 2, x1 + pad, y1 + pad / 2,
-                                      fill=colour, outline="#111111")
-            c.tag_lower(back, label)
-        if hint:
-            text = c.create_text(self.width / 2, 150 * s, text=hint, fill=TEXT,
-                                 font=("Segoe UI", -round(15 * s)), width=900 * s)
-            x0, y0, x1, y1 = c.bbox(text)
-            back = c.create_rectangle(x0 - 12 * s, y0 - 8 * s, x1 + 12 * s, y1 + 8 * s,
-                                      fill=CARD, outline=mix(TREE_COLOURS["next"], "#1c1c1c", .6))
-            c.tag_lower(back, text)
-        if self.drawn is None:
-            self.win.deiconify()
-            style_window(self.win, True, True)
-        self.drawn = key
