@@ -12,6 +12,7 @@ from pathlib import Path
 import gear_engine as engine
 import gear_library as library
 import gear_overlay as overlay
+import gear_paragon
 import gear_skills
 
 COLUMNS = [("ARMOUR", ["helm", "chest", "gloves", "pants", "boots"]),
@@ -48,8 +49,9 @@ CLASS_WEAPONS = {"barbarian": ("axe", "sword", "mace", "sword"),
                  "sorceress": ("wand", "focus"), "necromancer": ("scythe", "focus"),
                  "druid": ("mace", "totem"), "spiritborn": ("polearm", "item"),
                  "paladin": ("sword", "shield")}
-VIEWS = [("gear", "Gear", 70), ("skills", "Skills", 70), ("notes", "Notes", 76), ("talisman", "Talisman", 92),
-         ("mercenary", "Mercenaries", 116)]
+VIEWS = [("gear", "Gear", 58), ("skills", "Skills", 60), ("paragon", "Paragon", 70),
+         ("notes", "Notes", 62), ("talisman", "Talisman", 76),
+         ("mercenary", "Mercenaries", 100)]
 WHAT = {"notes": "notes", "talisman": "talisman", "mercenary": "mercenaries"}
 
 
@@ -317,6 +319,23 @@ def skill_rows(skills, order=False, ticked=()):
     return rows
 
 
+def paragon_rows(par, ticked=()):
+    """The Paragon tab's levelling list: ("board", name) where the path moves to another
+    board, and ("point", square, state, number) for each point, state being "done",
+    "next" or ""."""
+    ticked = set(ticked)
+    upcoming = next((n for n in range(1, len(par.nodes) + 1) if n not in ticked), None)
+    rows, board = [], None
+    for n, square in enumerate(par.nodes, 1):
+        slug = gear_paragon.split_id(square)[0]
+        if slug != board:
+            board = slug
+            rows.append(("board", gear_paragon.board_name(slug)))
+        rows.append(("point", square, "done" if n in ticked else "next" if n == upcoming else "",
+                     n))
+    return rows
+
+
 class Panel:
     """app (gear_app.App) adds version tabs and editing; without it, view only."""
 
@@ -340,6 +359,9 @@ class Panel:
         self.more = 0               # how far the text tab can still scroll
         self.showing = None         # (build, version) the text tab was scrolled on
         self.opened = None          # open Notes sections (None: just the first)
+        self.par_art = None         # the paragon icon sheet, or False
+        self.par_board = 0          # which paragon board is shown
+        self.par_squares = []       # the paragon squares drawn: (x, y, size, id, stat, kind)
         self.win = tk.Toplevel(root)
         self.win.overrideredirect(True)
         self.win.attributes("-topmost", True)
@@ -398,6 +420,9 @@ class Panel:
     def _hover(self, event):
         self.canvas.configure(cursor="hand2" if self._at(event.x, event.y) else "")
         x, y = event.x / self.s, event.y / self.s
+        if self.view == "paragon":
+            self._par_hover(x, y)
+            return
         tile = next((t for t in self.tiles if t[0] <= x <= t[2] and t[1] <= y <= t[3]), None)
         self._show_tip(tile)
 
@@ -545,9 +570,17 @@ class Panel:
             if self.view == "gear":
                 self._button(right - 140, TAB_Y, 140, "Clear worn gear",
                              self.app.clear_worn, MUTED)
+            if self.view == "paragon":
+                on = self.app.library.paragon_order
+                self._button(right - 140, TAB_Y, 140,
+                             "Levelling order: ON" if on else "Levelling order",
+                             self.app.toggle_paragon_order, BG if on else MUTED,
+                             GOOD if on else CARD, GOOD if on else EDGE)
+                self._paragon_tab()
+                return
             if self.view == "skills":
                 on = self.app.library.skill_order
-                self._button(right - 150, TAB_Y, 150,
+                self._button(right - 140, TAB_Y, 140,
                              "Levelling order: ON" if on else "Levelling order",
                              self.app.toggle_skill_order, BG if on else MUTED,
                              GOOD if on else CARD, GOOD if on else EDGE)
@@ -756,6 +789,287 @@ class Panel:
             self.opened = {parts[0][0]} if parts else set()
         self.opened ^= {key}
         self.refresh()
+
+    # The Paragon tab --------------------------------------------------------
+    def paragon_order_changed(self):
+        """Into levelling order: show the board of the next point, scrolled to it."""
+        self.scroll, self.par_more = 0, 0
+        if self.app.library.paragon_order:
+            par = self._paragon()
+            if par:
+                rows = paragon_rows(par, self.app.library.ticked("paragon"))
+                at = next((i for i, r in enumerate(rows) if r[0] == "point" and r[2] == "next"),
+                          None)
+                if at is not None:
+                    self.scroll = max(0, at - 3)
+                    self.par_board = par.board_of(rows[at][1])
+        self.refresh()
+
+    def _paragon(self):
+        plan = self.app.library.plan
+        chosen = library.version(plan).get("paragon")
+        return gear_paragon.Paragon(chosen, plan.get("paragon_page")) if chosen else None
+
+    def _par_load(self):
+        if self.par_art is None:
+            try:
+                from PIL import Image, ImageTk  # noqa: F401
+                self.par_art = Image.open(ASSETS / "paragon-icons.png").convert("RGBA")
+            except Exception:  # pictures are a nicety: squares are drawn plain without them
+                self.par_art = False
+        return self.par_art
+
+    def _par_icon(self, square_kind, sym, level, size):
+        """A square's picture: its frame with its symbol inside, at full strength ("lit"),
+        or dimmed ("dim" for squares off the path, "half" for points not ticked yet)."""
+        art = self._par_load()
+        if not art:
+            return None
+        px = max(4, round(size * self.s))
+        key = ("par", square_kind, sym, level, px)
+        if key not in self.images:
+            from PIL import Image, ImageEnhance, ImageTk
+            cell = gear_paragon.CELL
+
+            def crop(i):
+                r, c = divmod(i, 8)
+                return art.crop((c * cell, r * cell, (c + 1) * cell, (r + 1) * cell))
+            picture = crop(gear_paragon.FRAMES.get(square_kind, 24)).copy()
+            if sym is not None:
+                inner = round(cell * (0.78 if square_kind == "gate" else 0.6))
+                mark = crop(sym).resize((inner, inner), Image.LANCZOS)
+                picture.alpha_composite(mark, ((cell - inner) // 2, (cell - inner) // 2))
+            if level != "lit":
+                rgb, alpha = picture.convert("RGB"), picture.getchannel("A")
+                rgb = ImageEnhance.Brightness(rgb).enhance(0.3 if level == "dim" else 0.6)
+                if level == "dim":
+                    rgb = ImageEnhance.Color(rgb).enhance(0.3)
+                picture = rgb.convert("RGBA")
+                picture.putalpha(alpha)
+            picture = picture.resize((px, px), Image.LANCZOS)
+            self.images[key] = ImageTk.PhotoImage(picture, master=self.win)
+        return self.images[key]
+
+    def _paragon_tab(self):
+        lib = self.app.library
+        par = self._paragon()
+        showing = (lib.plan.get("name"), lib.plan.get("active"))
+        if self.showing != showing:
+            self.scroll, self.par_board = 0, 0
+        self.showing = showing
+        if not par or not par.boards:
+            plan = lib.plan
+            self._sheet([("muted", "This version has no paragon boards yet."), ("gap",),
+                         ("text", "Import the build again with the new browser button: Import "
+                                  "build > Get the browser button, drag it onto your bookmarks "
+                                  "bar (replacing the old one), click it on the Mobalytics build, "
+                                  "then Paste from browser and tick Replace my saved copy.")]
+                        if plan.get("source") else
+                        [("muted", "Import a build from Mobalytics to see its paragon here.")])
+            return
+        self.par_board = min(self.par_board, len(par.boards) - 1)
+        top, left = HEAD_H + 6, GAP
+        w, h = self.width - 2 * GAP, self.height - HEAD_H - 6 - GAP
+        self._box(left, top, w, h, CARD, EDGE)
+        cs = min(20, (h - 16) / gear_paragon.SIZE)
+        bx, by = left + 8, top + 8
+        side = cs * gear_paragon.SIZE
+        self._box(bx, by, side, side, "#151312", EDGE)
+        order = lib.paragon_order
+        ticked = lib.ticked("paragon") if order else set()
+        upcoming = next((n for n in range(1, len(par.nodes) + 1) if n not in ticked), None) \
+            if order else None
+        self.par_squares = []
+        for column, row, square, stat, square_kind, lit in par.squares(self.par_board):
+            x, y = bx + (column - 1) * cs, by + (row - 1) * cs
+            point = par.point.get(square)
+            level = "dim" if not lit else \
+                "half" if order and point and point not in ticked else "lit"
+            picture = self._par_icon(square_kind, gear_paragon.symbol(stat, square_kind),
+                                     level, cs)
+            if picture is None:
+                colour = {"rare": "#e8d455", "legendary": "#f08a35", "magic": "#7c7cff",
+                          "gate": MUTED}.get(square_kind, GOLD)
+                self._box(x + 3, y + 3, cs - 6, cs - 6, colour if lit else "#2e2a26")
+            else:
+                self._image(x, y, picture)
+            if order and point and point == upcoming:
+                self.canvas.create_oval(x * self.s, y * self.s, (x + cs) * self.s,
+                                        (y + cs) * self.s, outline=GOOD, width=2 * self.s)
+            self.par_squares.append((x, y, cs, square, stat, square_kind))
+            if order and point:
+                self.hits.append((x, y, x + cs, y + cs,
+                                  lambda q=square, p=point: self._par_tick(q, p)))
+        if not par.has_layout(par.boards[self.par_board]["board"]):
+            self._text(bx + side / 2, by + side - 14, "Only the path: paste again with the "
+                       "Paragon section open for the whole board", MUTED, 11, anchor="center",
+                       width=side - 10)
+        rx = bx + side + 12
+        rw = left + w - 8 - rx
+        y = self._par_map(par, rx, top + 8, rw)
+        if order:
+            self._par_points(par, rx, y + 8, rw, top + h - 8, ticked, upcoming)
+        else:
+            self._par_boards(par, rx, y + 8, rw, top + h - 8)
+
+    def _par_map(self, par, x, y, w):
+        """All the boards, small, where the guide puts them; click one to show it."""
+        rows = [b["row"] for b in par.boards]
+        cols = [b["column"] for b in par.boards]
+        r0, c0 = min(rows), min(cols)
+        nr, nc = max(rows) - r0 + 1, max(cols) - c0 + 1
+        size = gear_paragon.SIZE
+        cell = min(w / (nc * size), 120 / (nr * size))
+        for index, board in enumerate(par.boards):
+            ox = x + (board["column"] - c0) * size * cell
+            oy = y + (board["row"] - r0) * size * cell
+            for column, row, square, stat, square_kind, lit in par.squares(index):
+                colour = ("#f08a35" if square_kind == "legendary" else "#e8d455"
+                          if square_kind == "rare" else GOLD) if lit else "#34302b"
+                self._box(ox + (column - 1) * cell, oy + (row - 1) * cell,
+                          max(cell - .3, .8), max(cell - .3, .8), colour)
+            edge = GOLD if index == self.par_board else EDGE
+            self._box(ox, oy, size * cell, size * cell, "", edge)
+            self.hits.append((ox, oy, ox + size * cell, oy + size * cell,
+                              lambda i=index: self._par_show(i)))
+        return y + nr * size * cell
+
+    def _par_show(self, index):
+        self.par_board = index
+        self.refresh()
+
+    def _par_boards(self, par, x, y, w, bottom):
+        """The boards in order, then the guide's key nodes on the one shown."""
+        for index, board in enumerate(par.boards):
+            if y + 32 > bottom:
+                return
+            on = index == self.par_board
+            if on:
+                self._box(x - 4, y - 2, w + 8, 32, "#2c2618", GOLD)
+            self._text(x + 10, y + 8, str(index + 1), GOLD, 12, True, anchor="e")
+            self._text(x + 16, y + 8, gear_paragon.board_name(board["board"]), TEXT, 12, True,
+                       width=w - 20)
+            turned = f"turned {board['rotation']}°" if board["rotation"] else "not turned"
+            glyph = (f"{gear_paragon.title(board['glyph'])} {board['glyph_level'] or ''}".strip()
+                     if board["glyph"] else "no glyph")
+            self._text(x + 16, y + 22, f"{par.taken_on(index)} pts · {turned} · {glyph}",
+                       MUTED, 10, width=w - 20)
+            self.hits.append((x - 4, y - 2, x + w + 4, y + 30, lambda i=index: self._par_show(i)))
+            y += 34
+        slug = par.boards[self.par_board]["board"]
+        keys = [k for k in par.keys if gear_paragon.split_id(k)[0] == slug]
+        y += 6
+        if y + 20 > bottom:
+            return
+        self._text(x, y + 6, "KEY NODES", GOLD, 10, True)
+        y += 18
+        if not keys:
+            self._text(x, y + 6, "None picked on this board", MUTED, 11)
+        for key in keys:
+            heading, lines, bonus, met = par.describe(key, "", par.kind_of(key))
+            need = 30 if bonus else 22
+            if y + need > bottom:
+                return
+            colour = "#f08a35" if par.kind_of(key) == "legendary" else "#e8d455"
+            self._text(x, y + 6, heading, colour, 12, True, width=w)
+            detail = ", ".join(lines[1:]) if par.kind_of(key) != "legendary" else lines[0]
+            self._text(x, y + 20, detail, MUTED, 10, width=w)
+            if bonus:
+                self._text(x, y + 33, ("Bonus met" if met else "Bonus not met yet"),
+                           GOOD if met else MUTED, 10, width=w)
+                y += 13
+            y += 30
+
+    def _par_points(self, par, x, y, w, bottom, ticked, upcoming):
+        """Levelling order: every point, with a heading where the path moves board."""
+        text = f"Next: {upcoming} of {len(par.nodes)}" if upcoming else "All points spent"
+        self._text(x, y + 8, text, MUTED, 11, width=w - (70 if ticked else 0))
+        if ticked:
+            self._button(x + w - 64, y - 5, 64, "Untick all", self.app.untick_paragon, MUTED)
+        y += 24
+        rows = paragon_rows(par, ticked)
+        room = int((bottom - y - 30) // 22)
+        last = max(0, len(rows) - room)
+        self.scroll = min(self.scroll, last)
+        self.more = last - self.scroll
+        for kind, *rest in rows[self.scroll:self.scroll + room]:
+            if kind == "board":
+                self._text(x, y + 11, rest[0].upper(), GOLD, 10, True, width=w)
+            else:
+                square, state, n = rest
+                if state == "next":
+                    self._box(x - 4, y, w + 8, 22, "#2c2618", GOLD)
+                dim = "#5a524b"
+                self._text(x + 24, y + 11, str(n), dim if state == "done" else
+                           GOLD if state else MUTED, 11, True, anchor="e")
+                if state == "done":
+                    self._text(x + 28, y + 11, "✓", dim, 10, True)
+                kind_ = par.kind_of(square)
+                colour = dim if state == "done" else {"rare": "#e8d455", "legendary": "#f08a35"
+                                                      }.get(kind_, TEXT)
+                self._text(x + 42, y + 11, par.name(square), colour, 11, kind_ != "normal",
+                           width=w - 44)
+                self.hits.append((x - 4, y, x + w + 4, y + 22,
+                                  lambda q=square, p=n: self._par_tick(q, p)))
+            y += 22
+        if self.scroll or self.more:
+            self._button(x + w - 34, bottom - 26, 34, "▼", lambda: self._scroll_by(8),
+                         GOLD if self.more else EDGE)
+            self._button(x + w - 74, bottom - 26, 34, "▲", lambda: self._scroll_by(-8),
+                         GOLD if self.scroll else EDGE)
+
+    def _par_tick(self, square, point):
+        par = self._paragon()
+        if par:
+            self.par_board = par.board_of(square)
+        self.app.tick_paragon(point)
+
+    def _par_hover(self, x, y):
+        """The card for the paragon square under the mouse."""
+        hit = next((q for q in self.par_squares
+                    if q[0] <= x <= q[0] + q[2] and q[1] <= y <= q[1] + q[2]), None)
+        key = hit[3] if hit else None
+        if key == self.tip:
+            return
+        self.tip = key
+        self.canvas.delete("tip")
+        if not hit:
+            return
+        par = self._paragon()
+        if not par:
+            return
+        sx, sy, cs, square, stat, square_kind = hit
+        heading, lines, bonus, met = par.describe(square, stat, square_kind)
+        point = par.point.get(square)
+        extra = [f"Point {point} of {len(par.nodes)}"] if point else \
+            (["Free"] if square in par.lit else [])
+        font = self._font(11)
+        wrapped = [part for line in lines for part in self._wrap(line, font, 236)]
+        bonus_lines = self._wrap(bonus, font, 236) if bonus else []
+        height = 30 + 16 * (len(wrapped) + len(bonus_lines) + len(extra))
+        cw = 256
+        cx = sx + cs + 8 if sx + cs + 8 + cw < self.width - GAP else sx - 8 - cw
+        cy = max(HEAD_H + 6, min(sy - 6, self.height - GAP - height))
+        self.tag = "tip"
+        try:
+            colour = {"rare": "#e8d455", "legendary": "#f08a35", "magic": "#9aa4ff"}.get(
+                square_kind, GOLD)
+            self._box(cx - 2, cy - 2, cw + 4, height + 4, "#000000")
+            self._box(cx, cy, cw, height, CARD, _mix(colour, BG, .7))
+            self._text(cx + 10, cy + 15, heading, colour, 13, True, width=cw - 20)
+            line_y = cy + 33
+            for i, line in enumerate(wrapped):
+                first = i == 0 and line in ("Rare node", "Legendary node", "Magic node", "Node")
+                self._text(cx + 10, line_y, line, MUTED if first else TEXT, 11)
+                line_y += 16
+            for line in bonus_lines:
+                self._text(cx + 10, line_y, line, GOOD if met else MUTED, 11)
+                line_y += 16
+            for line in extra:
+                self._text(cx + 10, line_y, line, MUTED, 10)
+                line_y += 16
+        finally:
+            self.tag = None
 
     # The Skills tab ---------------------------------------------------------
     def _skill_bar(self, x, y, w, text):

@@ -36,6 +36,9 @@ From the code instead: `run_live.bat` (installs what it needs the first time). F
   paste your key from the website and pick region/season).
 - **Skills tab** (build panel): each skill with its points and the modifiers it takes, in the
   order the guide buys them. **Levelling order** lists every point; click a line to tick it off.
+- **Paragon tab** (build panel): the guide's paragon boards, turned as the guide sets them, with
+  a map of all boards. Hover a square for its name, stats and rare bonus. **Levelling order**
+  lists every paragon point in buying order; click a line or a square to tick it off.
 
 Saved builds live in `Documents\Gheed's Gear` (it was `Documents\D4Gear` before 1.0.5 and moves across by itself). Settings are in `config.json`.
 
@@ -48,7 +51,8 @@ Saved builds live in `Documents\Gheed's Gear` (it was `Documents\D4Gear` before 
 | `gear_parser.py` | Turns the log text into items |
 | `gear_icons.py` | Reads Greater Affix / enchant / temper icons from the screen |
 | `gear_panel.py`, `gear_dialogs.py`, `gear_app.py` | The F6 panel and its editing windows |
-| `gear_import.py`, `browser_button.js` | Mobalytics import |
+| `gear_import.py`, `browser_button.js` | Mobalytics import (the button is built from `tools/browser_button_*.js` by `tools/make_button.py`) |
+| `gear_paragon.py` | The build's paragon boards for the Paragon tab |
 | `gear_library.py` | Saved builds and versions |
 | `gear_skills.py` | The build's skill points for the Skills tab |
 | `gear_gheed.py` | Gheed's Gear price checks and listing |

@@ -8,6 +8,7 @@ import re
 import urllib.parse
 
 import gear_library as library
+import gear_paragon
 
 SLOTS = {"helm": "helm", "chest-armor": "chest", "gloves": "gloves", "pants": "pants",
          "boots": "boots", "amulet": "amulet", "ring-1": "ring1", "ring-2": "ring2",
@@ -280,9 +281,18 @@ def read_mercenary(value, notes=""):
 
 
 BUTTON = 2  # the browser button that also copies notes, talisman and mercenaries
+PARAGON_BUTTON = 3  # ... and the paragon boards
 OLD_BUTTON = ("Your Gheed's Gear browser button is out of date, so the build's notes, "
               "talisman and mercenaries weren't copied. Click Get the browser button, "
               "drag the new one onto your bookmarks bar and paste again.")
+
+
+PARAGON_MISSING = ("The paragon boards weren't on the Mobalytics page when you clicked the "
+                   "button, so the Paragon tab only has the path. Scroll down to the Paragon "
+                   "section, click the button again and paste again to add the boards.")
+OLD_PARAGON = ("Your browser button is out of date, so the paragon boards weren't copied. "
+               "Click Get the browser button, drag the new one onto your bookmarks bar "
+               "(replacing the old one) and paste again.")
 
 
 def convert(document, link="", extras=True):
@@ -345,7 +355,8 @@ def convert(document, link="", extras=True):
                 versions[-1].update(
                     notes=text, sections=version_sections(sections),
                     talisman=read_talisman(value, _section_notes(sections, "talisman")),
-                    mercenary=read_mercenary(value, _section_notes(sections, "mercenary")))
+                    mercenary=read_mercenary(value, _section_notes(sections, "mercenary")),
+                    paragon=gear_paragon.read_version(value))
     if not versions:
         raise ImportFailed("That build has no gear filled in.")
     name = (document["data"].get("name") or "Imported build").strip()
@@ -384,6 +395,13 @@ def from_paste(text):
     plan, notes = convert(document, link, fresh)
     if not fresh:
         notes.insert(0, OLD_BUTTON)
+    page = gear_paragon.read_page(data.get("paragon"))
+    if page:
+        plan["paragon_page"] = page
+    elif data.get("button", 1) < PARAGON_BUTTON:
+        notes.append(OLD_PARAGON)
+    elif any(v.get("paragon") for v in plan["versions"]):
+        notes.append(PARAGON_MISSING)
     if wanted and any(v["id"] == wanted.group(1) for v in plan["versions"]):
         plan["active"] = wanted.group(1)
     return plan, notes

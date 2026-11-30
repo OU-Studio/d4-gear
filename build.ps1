@@ -11,6 +11,7 @@ python -m PyInstaller --noconfirm --clean --windowed --name GheedsGear `
     --add-data "icons;icons" `
     --add-data "assets\gheeds-gear.ico;assets" `
     --add-data "assets\slot-icons.png;assets" `
+    --add-data "assets\paragon-icons.png;assets" `
     --add-data "assets\gheed.png;assets" `
     --add-data "dance_of_knives_starter.json;." `
     --add-data "example_build.json;." `

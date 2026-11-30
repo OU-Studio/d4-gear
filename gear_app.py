@@ -47,6 +47,22 @@ class App:
         if self.panel:
             self.panel.refresh()
 
+    def toggle_paragon_order(self):
+        """The Paragon tab's Levelling order button."""
+        self.library.set_paragon_order(not self.library.paragon_order)
+        if self.panel:
+            self.panel.paragon_order_changed()
+
+    def tick_paragon(self, point):
+        self.library.set_ticked(self.library.ticked("paragon") ^ {point}, "paragon")
+        if self.panel:
+            self.panel.refresh()
+
+    def untick_paragon(self):
+        self.library.set_ticked(set(), "paragon")
+        if self.panel:
+            self.panel.refresh()
+
     def untick_skills(self):
         self.library.set_ticked(set())
         if self.panel:

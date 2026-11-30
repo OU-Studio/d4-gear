@@ -60,7 +60,7 @@ PAGE_LINK = LINK.split("?")[0]
 
 def pasted(link=PAGE_LINK, document=DOCUMENT):
     """What the browser button copies for that build."""
-    return json.dumps({"d4gear": 1, "button": importer.BUTTON, "link": link,
+    return json.dumps({"d4gear": 1, "button": importer.PARAGON_BUTTON, "link": link,
                        "document": document})
 
 

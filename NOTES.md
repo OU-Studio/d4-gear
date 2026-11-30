@@ -1,4 +1,6 @@
-- Skills tab: "Human", "Versatile", "Werewolf" and "Werebear" are now shown as free modifiers beside the skill's name, not as picks under it. They cost no skill point, so they're left out of the point count and the levelling order
-- Under each skill, the Major Upgrade (◆) comes first, then the two Minor Upgrades (◇), each labelled
-- Levelling order labels each upgrade point as major or minor
-- If you ticked points in levelling order on a Druid build, the numbers may have moved: use Untick all and tick again
+- New Paragon tab in the build panel: the guide's paragon boards drawn square by square, turned the way the guide sets them, with a small map of every board. Pick a board from the list or the map
+- Hover any square to see what it is. Rare squares show their real name, their stats and their bonus, and whether you meet the bonus's attribute needs at that point of the guide
+- Key nodes (rares and legendaries) are listed under the boards
+- "Levelling order" lists every paragon point in the order the guide buys them. Click a line, or the square on the board, to tick it off; the next point to buy is ringed in green. Ticks are saved per build version
+- The browser button is new: remove the old bookmark and add it again (Import build > Get the browser button). It now scrolls to the Paragon section by itself and reads the boards, with a dark screen and a progress bar for a few seconds while it works. Leave the page alone until it says "Build copied"
+- Builds imported before this version have no paragon boards: import them again with the new button and tick "Replace my saved copy"

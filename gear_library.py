@@ -143,6 +143,7 @@ class Library:
                           for k, v in folded.items() if isinstance(v, list)} \
             if isinstance(folded, dict) else {}
         self.skill_order = bool(saved.get("skill_order", False))
+        self.paragon_order = bool(saved.get("paragon_order", False))
         ticks = saved.get("ticked")
         self.ticks = {k: sorted({n for n in v if isinstance(n, int)})
                       for k, v in ticks.items() if isinstance(v, list)} \
@@ -170,6 +171,7 @@ class Library:
         self._write(self.state, {"build": self.current, "levelling": self.levelling,
                                  "collapsed": {k: v for k, v in self.collapsed.items() if v},
                                  "skill_order": self.skill_order,
+                                 "paragon_order": self.paragon_order,
                                  "ticked": {k: v for k, v in self.ticks.items() if v}})
 
     def set_levelling(self, on):
@@ -190,16 +192,22 @@ class Library:
         self.skill_order = bool(on)
         self._remember()
 
-    def _tick_key(self):
-        return f"{self.current}/{self.plan.get('active', '')}"
+    def set_paragon_order(self, on):
+        """The Paragon tab lists every point in levelling order."""
+        self.paragon_order = bool(on)
+        self._remember()
 
-    def ticked(self):
-        """Skill points (numbered from 1) ticked off on the Skills tab, for the build and
-        version in use."""
-        return set(self.ticks.get(self._tick_key(), []))
+    def _tick_key(self, kind):
+        key = f"{self.current}/{self.plan.get('active', '')}"
+        return key if kind == "skills" else f"{key}/{kind}"
 
-    def set_ticked(self, points):
-        self.ticks[self._tick_key()] = sorted(points)
+    def ticked(self, kind="skills"):
+        """Points (numbered from 1) ticked off in levelling order on the Skills or Paragon
+        tab ("skills" or "paragon"), for the build and version in use."""
+        return set(self.ticks.get(self._tick_key(kind), []))
+
+    def set_ticked(self, points, kind="skills"):
+        self.ticks[self._tick_key(kind)] = sorted(points)
         self._remember()
 
     def core_stat(self):
