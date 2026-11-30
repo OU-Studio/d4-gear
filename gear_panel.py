@@ -249,9 +249,11 @@ def sheet(plan, view, opened=None):
                               f"{WHAT[view]}."), ("gap",),
                     ("text", "To see them: Import build > Get the browser button, drag the new "
                              "button onto your bookmarks bar (replacing the old one), open this "
-                             "build on Mobalytics, click the button, then Paste from browser "
+                             "build on Mobalytics or InfinityBuilds, click the button, then Paste "
+                             "from browser "
                              "and tick Replace my saved copy.")]
-        return [("muted", f"Import a build from Mobalytics to see its {WHAT[view]} here.")]
+        return [("muted", f"Import a build from Mobalytics or InfinityBuilds to see its "
+                          f"{WHAT[view]} here.")]
     rows = []
     if view == "notes":
         parts = note_parts(plan)
@@ -300,8 +302,8 @@ def skill_rows(skills, order=False, ticked=()):
     plan = gear_skills.SkillPlan(skills)
     if not plan.steps:
         return [("muted", "This version has no skill points."), ("gap",),
-                ("text", "Import the build again from Mobalytics (Import build > Paste from "
-                         "browser) to add the guide's skill tree.")]
+                ("text", "Import the build again (Import build > Paste from browser) to add "
+                         "the guide's skill tree.")]
     if not order:
         rows = [("bar", f"{len(plan.order())} skill points, in the order the guide takes them")]
         for group in plan.groups():
@@ -859,13 +861,17 @@ class Panel:
         self.showing = showing
         if not par or not par.boards:
             plan = lib.plan
-            self._sheet([("muted", "This version has no paragon boards yet."), ("gap",),
+            infinity = "infinitybuilds" in (plan.get("source") or "")
+            self._sheet([("muted", "This version of the guide has no paragon boards.")]
+                        if infinity else
+                        [("muted", "This version has no paragon boards yet."), ("gap",),
                          ("text", "Import the build again with the new browser button: Import "
                                   "build > Get the browser button, drag it onto your bookmarks "
                                   "bar (replacing the old one), click it on the Mobalytics build, "
                                   "then Paste from browser and tick Replace my saved copy.")]
                         if plan.get("source") else
-                        [("muted", "Import a build from Mobalytics to see its paragon here.")])
+                        [("muted", "Import a build from Mobalytics or InfinityBuilds to see "
+                                   "its paragon here.")])
             return
         self.par_board = min(self.par_board, len(par.boards) - 1)
         top, left = HEAD_H + 6, GAP

@@ -229,6 +229,7 @@ class ImportDialog(Dialog):
     """Get a build with the browser button, check what was found, save it."""
 
     BUILDS = "https://mobalytics.gg/diablo-4/builds"
+    INFINITY = "https://infinitybuilds.gg/en/builds"
 
     def __init__(self, app):
         super().__init__(app, "Import a build")
@@ -237,8 +238,9 @@ class ImportDialog(Dialog):
         self.found = None
         steps = (("1", "Once only: get the Gheed's Gear button and drag it onto your browser's "
                        "bookmarks bar.", "Get the browser button", self.setup),
-                 ("2", "Open the build on Mobalytics and click Gheed's Gear in your bookmarks "
-                       "bar. It copies the build.", "Open Mobalytics", self.mobalytics),
+                 ("2", "Open the build on Mobalytics or InfinityBuilds and click Gheed's Gear "
+                       "in your bookmarks bar. It copies the build.",
+                  ("Open Mobalytics", "Open InfinityBuilds"), (self.mobalytics, self.infinity)),
                  ("3", "Come back here and paste it in.", "Paste from browser", self.paste))
         for number, text, action, command in steps:
             row = tk.Frame(self.win, bg=BG)
@@ -249,8 +251,13 @@ class ImportDialog(Dialog):
             words = tk.Frame(row, bg=BG)
             words.pack(side="left", fill="x", expand=True)
             self.label(words, text, TEXT, 13, wrap=500).pack(anchor="w")
-            button = self.button(words, action, command, GOLD if number == "3" else TEXT)
-            button.pack(anchor="w", pady=(px(4), 0))
+            buttons = tk.Frame(words, bg=BG)
+            buttons.pack(anchor="w", pady=(px(4), 0))
+            actions = action if isinstance(action, tuple) else (action,)
+            commands = command if isinstance(command, tuple) else (command,)
+            for n, (text, run) in enumerate(zip(actions, commands)):
+                button = self.button(buttons, text, run, GOLD if number == "3" else TEXT)
+                button.pack(side="left", padx=(0 if n == 0 else px(8), 0))
         self.go = button
         bar = tk.Frame(self.win, bg=BG)
         bar.pack(fill="x")
@@ -275,6 +282,10 @@ class ImportDialog(Dialog):
     def mobalytics(self):
         import webbrowser
         webbrowser.open(self.BUILDS)
+
+    def infinity(self):
+        import webbrowser
+        webbrowser.open(self.INFINITY)
 
     def setup(self):
         import webbrowser

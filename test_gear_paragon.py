@@ -134,7 +134,8 @@ class ButtonTest(unittest.TestCase):
         import make_button
         built = (Path(__file__).parent / "browser_button.js").read_text(encoding="utf-8")
         self.assertEqual(built.strip(), make_button.build())
-        self.assertIn("button:3", built.replace(" ", ""))
+        self.assertIn("button:4", built.replace(" ", ""))
+        self.assertIn("GG_ib", built)  # the InfinityBuilds reader
 
 
 if __name__ == "__main__":

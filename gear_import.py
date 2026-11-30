@@ -1,4 +1,5 @@
 """Turn what the browser button copied from a Mobalytics build into a saved build.
+(InfinityBuilds builds go through gear_infinity.py, which makes the same plan.)
 
 The button (browser_button.js) is the only way in: Mobalytics won't serve its
 pages to the app, so the app never downloads anything itself.
@@ -7,6 +8,7 @@ import json
 import re
 import urllib.parse
 
+import gear_infinity
 import gear_library as library
 import gear_paragon
 
@@ -282,6 +284,7 @@ def read_mercenary(value, notes=""):
 
 BUTTON = 2  # the browser button that also copies notes, talisman and mercenaries
 PARAGON_BUTTON = 3  # ... and the paragon boards
+INFINITY_BUTTON = 4  # ... and reads InfinityBuilds builds too
 OLD_BUTTON = ("Your Gheed's Gear browser button is out of date, so the build's notes, "
               "talisman and mercenaries weren't copied. Click Get the browser button, "
               "drag the new one onto your bookmarks bar and paste again.")
@@ -385,7 +388,10 @@ def from_paste(text):
         data = None
     if not isinstance(data, dict) or data.get("d4gear") != 1:
         raise ImportFailed("Nothing from the browser button is copied yet. Open the build "
-                           "on Mobalytics and click the Gheed's Gear button in your bookmarks bar.")
+                           "on Mobalytics or InfinityBuilds and click the Gheed's Gear button "
+                           "in your bookmarks bar.")
+    if gear_infinity.is_paste(data):
+        return gear_infinity.convert(data)
     link = data.get("link", "")
     wanted = re.search(r"activeVariantId,([\w-]+)", urllib.parse.unquote(link))
     document = data.get("document") or {}
@@ -422,9 +428,9 @@ def button_page(script, path):
 <p>2. Drag this button onto the bookmarks bar:</p>
 <p><a href="{href}" style="display:inline-block;padding:10px 18px;background:#d4ad66;color:#0d0a09;
 border-radius:4px;text-decoration:none;font-weight:bold">Gheed's Gear</a></p>
-<p>3. Open any Mobalytics Diablo 4 build, click <b>Gheed's Gear</b> in the bookmarks bar, then
+<p>3. Open any Diablo 4 build on Mobalytics or InfinityBuilds, click <b>Gheed's Gear</b> in the bookmarks bar, then
 click <b>Paste from browser</b> in the app.</p>
-<p style="color:#8c7f73">It only copies the build's gear list from the page you are looking at.
+<p style="color:#8c7f73">It only copies the build on the page you are looking at.
 If it says no build was found, press F5 on the build page and click it again.</p>
 """, encoding="utf-8")
     return path

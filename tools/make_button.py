@@ -3,7 +3,8 @@
     python tools/make_button.py
 
 tools/browser_button_core.js is the build reader; tools/browser_button_paragon.js
-is the paragon reader and the scanning screen. Both are written so their lines can be
+is the paragon reader and the scanning screen; tools/browser_button_ib.js reads a
+build on InfinityBuilds. Both are written so their lines can be
 joined: no // comments, and every statement ends with a semicolon.
 """
 import re
@@ -21,7 +22,8 @@ def squash(text):
 def build():
     core = (HERE / "browser_button_core.js").read_text(encoding="utf-8").strip()
     paragon = squash((HERE / "browser_button_paragon.js").read_text(encoding="utf-8"))
-    script = core.replace("/*PARAGON*/", paragon)
+    infinity = squash((HERE / "browser_button_ib.js").read_text(encoding="utf-8"))
+    script = core.replace("/*PARAGON*/", paragon + " " + infinity)
     assert "/*" not in script and "//" not in script.replace("://", "")
     return script
 

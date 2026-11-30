@@ -30,10 +30,12 @@ PAGES = [
         "hovering any item.",
     ]),
     ("2.  Import your build", [
-        "Builds come from Mobalytics with a button in your browser's bookmarks bar.",
+        "Builds come from Mobalytics or InfinityBuilds with a button in your browser's "
+        "bookmarks bar.",
         "•  Press {key} for the panel, then Import build.",
         "•  Once only: Get the browser button and drag it onto your bookmarks bar.",
-        "•  Open the build on Mobalytics and click Gheed's Gear in your bookmarks. "
+        "•  Open the build on Mobalytics or InfinityBuilds and click Gheed's Gear in your "
+        "bookmarks. "
         "It copies the build.",
         "•  Back in the app, Paste from browser, check it, and save.",
         "Every version of the guide comes with it (Starter, Midgame, Endgame...). The tabs on "
