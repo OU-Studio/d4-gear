@@ -19,6 +19,7 @@ TEMPERS = re.compile(r"Tempers: (\d+)/(\d+)")
 SLOTS = {"Helm": "helm", "Chest Armor": "chest", "Gloves": "gloves", "Pants": "pants",
          "Boots": "boots", "Amulet": "amulet", "Ring": "ring"}
 KIND = re.compile(r"^[A-Z][A-Za-z'-]*(?: [A-Za-z'-]+){0,2}(?: \([A-Za-z]+\))?$")  # "Pants", "Chest Armor"
+SKIPPED = re.compile(r"(?:^|\s)(?:Charm|Horadric Seal)$")  # "Set Charm", "Legendary Horadric Seal"
 MAX_BASE_AFFIXES = 4  # later lines are treated as temper / transfigure / socket
 
 
@@ -79,6 +80,12 @@ def _action(lines, start):
     return None
 
 
+def skipped(lines):
+    """True if this text is a charm or Horadric Seal tooltip (no gear in it)."""
+    return any(SKIPPED.search(lines[i]) and re.match(r"^[\d,]+ Item Power", lines[i + 1])
+               for i in range(len(lines) - 1))
+
+
 def parse(lines):
     items = []
     for i in range(1, len(lines) - 1):
@@ -87,6 +94,8 @@ def parse(lines):
         if not head:
             continue
         ancestral, rarity, kind = head
+        if SKIPPED.search(lines[i]):
+            continue  # charms and seals: not gear the app rates
         name = re.sub(r"^\[[^\]]+\]\.\s*", "", lines[i - 1]).strip()
         affixes, tempers, started, blank, open_block = [], 0, False, False, True
         dps, modifiable, armor, values, bound = 0.0, True, 0.0, {}, False

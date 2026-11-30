@@ -2,9 +2,10 @@ import unittest
 from pathlib import Path
 
 import gear_engine as engine
-from gear_parser import parse, read_lines
+from gear_parser import parse, read_lines, skipped
 
 STARTER_LOG = Path(__file__).parent / "test_data" / "starter_gear_log.txt"
+CHARMS_LOG = Path(__file__).parent / "test_data" / "charms_seals_log.txt"
 
 
 def block(*body):
@@ -80,6 +81,19 @@ class Parser(unittest.TestCase):
 
     def test_title_lines_are_not_white_items(self):
         self.assertEqual(parse(["Legs", "EQUIPPED", "Some Heading", "10 Item Power"]), [])
+
+    def test_charms_and_seals_are_not_gear(self):
+        lines = read_lines(CHARMS_LOG)  # set, unique and worn charms, a seal; comparison on
+        self.assertEqual(parse(lines), [])
+        self.assertTrue(skipped(lines))
+        for kind in ("Set Charm", "Unique Charm", "Ancestral Unique Charm", "Legendary Horadric Seal"):
+            self.assertEqual(parse(["SOME CHARM", kind, "850 Item Power", "",
+                                    "+50% Gold Drop Rate +[50 - 100]%", "Sell Value: 1 Gold"]), [])
+
+    def test_charm_slot_lines_do_not_hide_gear(self):
+        lines = ["Charm", "EQUIPPED"] + block("+225 Dexterity")
+        self.assertFalse(skipped(lines))
+        self.assertEqual(len(parse(lines)), 1)
 
 
 if __name__ == "__main__":

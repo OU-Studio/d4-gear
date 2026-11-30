@@ -1,0 +1,140 @@
+[2026-11-30 09:20:24.951] [speech] EQUIPPED
+[2026-11-30 09:20:24.951] [speech] BERÚ OF SPELLBOUND STEEL 
+[2026-11-30 09:20:24.952] [speech] Set Charm
+[2026-11-30 09:20:24.952] [speech] MLOR OF THE BLURRING BLADE 
+[2026-11-30 09:20:24.952] [speech] Set Charm
+[2026-11-30 09:20:24.952] [speech] 850 Item Power
+[2026-11-30 09:20:24.953] [speech] 
+[2026-11-30 09:20:24.953] [speech] +5.7% Crafting Material Drop Rate [4.8 - 9.0]% (+5.7%)
+[2026-11-30 09:20:24.953] [speech] 
+[2026-11-30 09:20:24.954] [speech] +2 to Grenade Skills [2 - 3] (+2)
+[2026-11-30 09:20:24.954] [speech] Properties lost when equipped:
+[2026-11-30 09:20:24.954] [speech] 
+[2026-11-30 09:20:24.955] [speech] Lucky Hit: Up to a +4.0% Chance to Stun for 2 Seconds
+[2026-11-30 09:20:24.955] [speech] 
+[2026-11-30 09:20:24.955] [speech] +3 to Imbuement Skills
+[2026-11-30 09:20:24.955] [speech] Way of the Blurring Blade
+[2026-11-30 09:20:24.956] [speech] 
+[2026-11-30 09:20:24.956] [speech] Phoba of the Blurring Blade 
+[2026-11-30 09:20:24.956] [speech] 
+[2026-11-30 09:20:24.957] [speech] Fer of the Blurring Blade 
+[2026-11-30 09:20:24.957] [speech] 
+[2026-11-30 09:20:24.957] [speech] Mlor of the Blurring Blade 
+[2026-11-30 09:20:24.957] [speech] 
+[2026-11-30 09:20:24.958] [speech] Linta of the Blurring Blade 
+[2026-11-30 09:20:24.958] [speech] 
+[2026-11-30 09:20:24.958] [speech] Berú of the Blurring Blade 
+[2026-11-30 09:20:24.959] [speech] Way of the Blurring Blade (0/5). (2) Set:. Cutthroat Skills deal 60%[x] increased damage. . Stabbing an enemy in the back with a Cutthroat Skill deals 10%[x] increased Critical Strike Damage.. (3) Set:. Casting an Agility Skill grants you 30% Damage Reduction for 8 seconds and Slows Nearby enemy Small Missiles by 80% for 4 seconds.. (5) Set:. After stabbing an enemy in the back or Critically Striking an enemy, your senses heighten, allowing all your hits to count as backstabs and granting 40%[x] increased Cast Speed and 250%[x] increased damage for 4 seconds. . Cutthroat Skill backstabs have a 10% chance to make your next Agility Skill free to Cast, up to a maximum of 3.
+[2026-11-30 09:20:24.959] [speech] &quot;Show an enemy your steel, and they might knock it aside. Far better to make them doubt its existence.&quot; -Iben Fahd, Martial Tactics of the Ammuit
+[2026-11-30 09:20:24.959] [speech] Requires Level 70Rogue. Only. Unique Equipped. Lord of Hatred Item 
+[2026-11-30 09:20:24.960] [speech] Sell Value: 1,338,083 Gold
+[2026-11-30 09:20:24.960] [speech] Right mouse button
+[2026-11-30 09:20:24.960] [speech] Equip
+[2026-11-30 09:20:24.960] [speech] Shift key
+[2026-11-30 09:20:24.960] [speech] Left mouse button
+[2026-11-30 09:20:24.960] [speech] Link
+[2026-11-30 09:20:24.961] [speech] Control key
+[2026-11-30 09:20:24.961] [speech] Left mouse button
+[2026-11-30 09:20:24.961] [speech] Drop
+[2026-11-30 09:20:24.961] [speech] Shift key
+[2026-11-30 09:20:24.962] [speech] Hide Comparison
+[2026-11-30 09:20:24.962] [speech] Spacebar
+[2026-11-30 09:20:24.962] [speech] Mark as Junk
+[2026-11-30 09:20:26.250] [speech] EQUIPPED
+[2026-11-30 09:20:26.251] [speech] KEEN HORADRIC SEAL OF INFUSION
+[2026-11-30 09:20:26.251] [speech] RESISTANT HORADRIC SEAL OF SHARPSHOOTERS
+[2026-11-30 09:20:26.251] [speech] Legendary Horadric Seal
+[2026-11-30 09:20:26.251] [speech] 850 Item Power
+[2026-11-30 09:20:26.251] [speech] 
+[2026-11-30 09:20:26.252] [speech] Unlocks 5 Charm Slots
+[2026-11-30 09:20:26.252] [speech] 
+[2026-11-30 09:20:26.252] [speech] +9.5% Resistance to All Elements [7.5 - 10.0]% (+9.5%)
+[2026-11-30 09:20:26.252] [speech] 
+[2026-11-30 09:20:26.253] [speech] Nilfur&apos;s Narrow Eye:. +9%[x] [7 - 10]% Marksman Skill Damage
+[2026-11-30 09:20:26.253] [speech] 
+[2026-11-30 09:20:26.253] [speech] Legacy of the Sightless:. +2 [2 - 3] Maximum Overpower Stacks
+[2026-11-30 09:20:26.254] [speech] Properties lost when equipped:
+[2026-11-30 09:20:26.254] [speech] 
+[2026-11-30 09:20:26.254] [speech] +5.3% Attack Speed
+[2026-11-30 09:20:26.254] [speech] 
+[2026-11-30 09:20:26.255] [speech] Seal Power
+[2026-11-30 09:20:26.255] [speech] 
+[2026-11-30 09:20:26.255] [speech] Seal Power
+[2026-11-30 09:20:26.256] [speech] Requires Level 50. Lord of Hatred Item 
+[2026-11-30 09:20:26.256] [speech] Sell Value: 13,380,834 Gold
+[2026-11-30 09:20:26.256] [speech] Right mouse button
+[2026-11-30 09:20:26.256] [speech] Equip
+[2026-11-30 09:20:26.256] [speech] Shift key
+[2026-11-30 09:20:26.257] [speech] Left mouse button
+[2026-11-30 09:20:26.257] [speech] Link
+[2026-11-30 09:20:26.257] [speech] Control key
+[2026-11-30 09:20:26.257] [speech] Left mouse button
+[2026-11-30 09:20:26.257] [speech] Drop
+[2026-11-30 09:20:26.257] [speech] Shift key
+[2026-11-30 09:20:26.258] [speech] Hide Comparison
+[2026-11-30 09:20:26.258] [speech] Spacebar
+[2026-11-30 09:20:26.258] [speech] Mark as Junk
+[2026-11-30 09:20:28.427] [speech] EQUIPPED
+[2026-11-30 09:20:28.427] [speech] BERÚ OF SPELLBOUND STEEL 
+[2026-11-30 09:20:28.427] [speech] [FAVORITED ITEM]. CONDEMNATION
+[2026-11-30 09:20:28.428] [speech] Ancestral Unique Charm
+[2026-11-30 09:20:28.428] [speech] 900 Item Power
+[2026-11-30 09:20:28.428] [speech] 
+[2026-11-30 09:20:28.428] [speech] +2 to Subterfuge Skills [2 - 3] (+2)
+[2026-11-30 09:20:28.429] [speech] 
+[2026-11-30 09:20:28.429] [speech] +67% Gold Drop Rate +[50 - 100]% (+67%)
+[2026-11-30 09:20:28.429] [speech] 
+[2026-11-30 09:20:28.429] [speech] Your Core Skills deal 51%[x] [45 - 60]% increased damage for 5 seconds when Consuming 3 Combo Points. Casting Basic Skills always generates 3 Combo Points.. Generating Combo Points allows you to generate the same amount of Combo Points for 1.5 seconds when you spend them.
+[2026-11-30 09:20:28.430] [speech] Properties lost when equipped:
+[2026-11-30 09:20:28.430] [speech] 
+[2026-11-30 09:20:28.430] [speech] Lucky Hit: Up to a +4.0% Chance to Stun for 2 Seconds
+[2026-11-30 09:20:28.430] [speech] 
+[2026-11-30 09:20:28.431] [speech] +3 to Imbuement Skills
+[2026-11-30 09:20:28.431] [speech] &quot;I&apos;ve never seen such ruthless butchery. He deserves to be shipped off to die in the swamps with the rest of the godless murderers.&quot;. - Witness to the murder of Sergeant Walcot
+[2026-11-30 09:20:28.431] [speech] Requires Level 70Rogue. Only. Unique Equipped. Lord of Hatred Item 
+[2026-11-30 09:20:28.432] [speech] Sell Value: 8,873,106 Gold
+[2026-11-30 09:20:28.432] [speech] Right mouse button
+[2026-11-30 09:20:28.432] [speech] Equip
+[2026-11-30 09:20:28.432] [speech] Shift key
+[2026-11-30 09:20:28.432] [speech] Left mouse button
+[2026-11-30 09:20:28.433] [speech] Link
+[2026-11-30 09:20:28.433] [speech] Control key
+[2026-11-30 09:20:28.433] [speech] Left mouse button
+[2026-11-30 09:20:28.433] [speech] Drop
+[2026-11-30 09:20:28.433] [speech] Shift key
+[2026-11-30 09:20:28.433] [speech] Hide Comparison
+[2026-11-30 09:20:28.434] [speech] Spacebar
+[2026-11-30 09:20:28.434] [speech] Unmark Item
+[2026-11-30 09:20:31.396] [speech] Charm
+[2026-11-30 09:20:31.396] [speech] EQUIPPED
+[2026-11-30 09:20:31.396] [speech] PHOBA OF SPELLBOUND STEEL 
+[2026-11-30 09:20:31.397] [speech] Set Charm
+[2026-11-30 09:20:31.397] [speech] 850 Item Power
+[2026-11-30 09:20:31.397] [speech] 
+[2026-11-30 09:20:31.397] [speech] Lucky Hit: Up to a 40% Chance to Deal +950 Physical Damage [550 - 1,000]
+[2026-11-30 09:20:31.398] [speech] 
+[2026-11-30 09:20:31.398] [speech] +50% Gold Drop Rate +[50 - 100]%
+[2026-11-30 09:20:31.398] [speech] Spellbound Steel
+[2026-11-30 09:20:31.398] [speech] 
+[2026-11-30 09:20:31.398] [speech] Phoba of Spellbound Steel 
+[2026-11-30 09:20:31.398] [speech] 
+[2026-11-30 09:20:31.398] [speech] Fer of Spellbound Steel 
+[2026-11-30 09:20:31.398] [speech] 
+[2026-11-30 09:20:31.400] [speech] Mlor of Spellbound Steel 
+[2026-11-30 09:20:31.400] [speech] 
+[2026-11-30 09:20:31.400] [speech] Linta of Spellbound Steel 
+[2026-11-30 09:20:31.400] [speech] 
+[2026-11-30 09:20:31.401] [speech] Berú of Spellbound Steel 
+[2026-11-30 09:20:31.401] [speech] Spellbound Steel (5/5). (2) Set:. Lucky Hit: Imbued Skills have up to a 50% chance to activate Inner Sight. . While Inner Sight is active, Imbueable Skills are Shadow Imbued by default.. Imbued Skills deal 60% increased damage.. (3) Set:. Automatically drink a free Healing Potion every 4 seconds. . Drinking a Healing Potion increases your Maximum Life by 30% for 8 seconds.. (5) Set:. Your Imbuements gain all Upgrades for free, their potency is increased by 200%[x], and grant 50%[+] Lucky Hit Chance while active. . While Inner Sight is active, your Imbueable Skills apply all Imbuements.
+[2026-11-30 09:20:31.401] [speech] &quot;Following the disastrous war of the mage clans in -203, much of their knowledge was forced underground—often into the open arms of criminal enterprise.&quot; -Jered Cain
+[2026-11-30 09:20:31.401] [speech] Requires Level 18Rogue. Only. Unique Equipped. Lord of Hatred Item 
+[2026-11-30 09:20:31.401] [speech] Sell Value: 1,340,759 Gold
+[2026-11-30 09:20:31.402] [speech] Mousewheel scroll down
+[2026-11-30 09:20:31.402] [speech] Scroll Down
+[2026-11-30 09:20:31.402] [speech] Right mouse button
+[2026-11-30 09:20:31.402] [speech] Unequip
+[2026-11-30 09:20:31.403] [speech] Shift key
+[2026-11-30 09:20:31.403] [speech] Left mouse button
+[2026-11-30 09:20:31.403] [speech] Link
+[2026-11-30 09:20:31.403] [speech] Spacebar
+[2026-11-30 09:20:31.403] [speech] Mark as Favorite

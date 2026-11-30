@@ -711,6 +711,9 @@ def run_app(tracker, tail, settings, memory, store=None):
                 scanner.handle(scans, tail.cursor, time.monotonic())
                 if app:
                     app.last_item = gear_panel.title_case(scans[-1].item.name)
+            elif tail.text and parser.skipped(tail.text):
+                shown.clear()
+                hover.show(None, None)  # charm or seal: no tooltip
             elif tail.text:
                 advice = skills.advise(tail.text)
                 if advice:

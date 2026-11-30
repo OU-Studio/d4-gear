@@ -50,6 +50,18 @@ class Live(unittest.TestCase):
             self.assertIn("Bag Crown", title)
             self.assertEqual(tracker.worn["helm"].name, "TEST CROWN")
 
+    def test_charms_and_seals_never_count_as_worn(self):
+        charms = (Path(__file__).parent / "test_data" / "charms_seals_log.txt").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "log.txt"
+            path.write_text(charms, encoding="utf-8")
+            tracker, tail = start("dance_of_knives_starter.json", path, mark=Path(d) / "c.json")
+            self.assertEqual(tracker.worn, {})
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(charms)
+            self.assertEqual(tail.poll(now=5.0), [])  # nothing for the tooltip
+            self.assertEqual(tracker.worn, {})
+
     def test_clear_worn_gear_stays_cleared_after_restart(self):
         with tempfile.TemporaryDirectory() as d:
             path, mark = Path(d) / "log.txt", Path(d) / "c.json"

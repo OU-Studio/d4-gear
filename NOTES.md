@@ -1,5 +1,2 @@
-- New look for the mouse tooltip, matching the build panel: a warm dark card with a thin border and a coloured strip in the verdict's colour, and Segoe UI throughout instead of the old typewriter font
-- The verdict (EQUIP, CRAFT, KEEP, TRASH…) sits at the top with the score on the right, then a small line with the item type, rarity and item power, then the panel's score bar
-- Numbers line up on the right: your worn item's score, the DPS change (green for more, red for less) and the craft chance
-- Gheed's price sits in its own gold row at the bottom, with the send key next to it
-- The skill tree hints use the same colours
+- Charms (Set, Unique and Ancestral Unique) and Horadric Seals no longer get a mouse tooltip: hovering one shows nothing, with comparison on or off
+- Charms and seals also never count as worn gear, so a worn charm can no longer take a weapon slot in the build panel
