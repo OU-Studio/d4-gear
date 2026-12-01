@@ -1,4 +1,5 @@
-- Builds can now come from Maxroll too, as well as Mobalytics and InfinityBuilds. Open a build guide on maxroll.gg (or a build in Maxroll's planner), click the Gheed's Gear button in your bookmarks bar, then Paste from browser in the app
-- Everything in the guide comes across: every version the guide shows (Starter, Midgame, Endgame, Push...), each slot's aspect or unique and its stats in the guide's order, the skill bar and the full levelling order, paragon boards with every square, glyphs and the rare and legendary details, talisman, mercenaries, and all the notes (overview, summary, changelog and each section's tips)
-- Import build has a new "Open Maxroll" button
-- The browser button is new: remove the old bookmark and add it again (Import build > Get the browser button). It still works on Mobalytics and InfinityBuilds as before
+- New War Plans tab on the panel. It shows all nine War Plans the guide picks (War Plan Tactics, Whispers, Nightmare Dungeons, Helltides, Undercity, Lair Bosses, Infernal Hordes, Pits and Tyrael's Boons), each with its picks in the guide's order, their rank and what they do. Click a War Plan's name to fold it away
+- Builds can now come from d4builds.gg too, as well as Mobalytics, InfinityBuilds and Maxroll. Open a build on d4builds, click the Gheed's Gear button in your bookmarks bar, then Paste from browser in the app
+- From d4builds you get every version of the build, each slot's aspect or unique and its stats, the skill bar and skill points, talisman, mercenaries, the build notes and the War Plans. Paragon boards aren't copied from d4builds yet
+- Import build has a new "Open d4builds" button
+- The browser button is new: remove the old bookmark and add it again (Import build > Get the browser button). It still works on Mobalytics, InfinityBuilds and Maxroll as before

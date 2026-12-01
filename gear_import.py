@@ -1,6 +1,6 @@
 """Turn what the browser button copied from a Mobalytics build into a saved build.
-(InfinityBuilds and Maxroll builds go through gear_infinity.py and gear_maxroll.py,
-which make the same plan.)
+(InfinityBuilds, Maxroll and d4builds builds go through gear_infinity.py,
+gear_maxroll.py and gear_d4builds.py, which make the same plan.)
 
 The button (browser_button.js) is the only way in: Mobalytics won't serve its
 pages to the app, so the app never downloads anything itself.
@@ -9,6 +9,7 @@ import json
 import re
 import urllib.parse
 
+import gear_d4builds
 import gear_infinity
 import gear_maxroll
 import gear_library as library
@@ -290,6 +291,7 @@ BUTTON = 2  # the browser button that also copies notes, talisman and mercenarie
 PARAGON_BUTTON = 3  # ... and the paragon boards
 INFINITY_BUTTON = 4  # ... and reads InfinityBuilds builds too
 MAXROLL_BUTTON = 5  # ... and Maxroll guides
+D4BUILDS_BUTTON = 6  # ... and d4builds builds, with their War Plans
 OLD_BUTTON = ("Your Gheed's Gear browser button is out of date, so the build's notes, "
               "talisman and mercenaries weren't copied. Click Get the browser button, "
               "drag the new one onto your bookmarks bar and paste again.")
@@ -393,12 +395,14 @@ def from_paste(text):
         data = None
     if not isinstance(data, dict) or data.get("d4gear") != 1:
         raise ImportFailed("Nothing from the browser button is copied yet. Open the build "
-                           "on Mobalytics, InfinityBuilds or Maxroll and click the Gheed's Gear button "
+                           "on Mobalytics, InfinityBuilds, Maxroll or d4builds and click the Gheed's Gear button "
                            "in your bookmarks bar.")
     if gear_infinity.is_paste(data):
         return gear_infinity.convert(data)
     if gear_maxroll.is_paste(data):
         return gear_maxroll.convert(data)
+    if gear_d4builds.is_paste(data):
+        return gear_d4builds.convert(data)
     link = data.get("link", "")
     wanted = re.search(r"activeVariantId,([\w-]+)", urllib.parse.unquote(link))
     document = data.get("document") or {}
@@ -435,7 +439,7 @@ def button_page(script, path):
 <p>2. Drag this button onto the bookmarks bar:</p>
 <p><a href="{href}" style="display:inline-block;padding:10px 18px;background:#d4ad66;color:#0d0a09;
 border-radius:4px;text-decoration:none;font-weight:bold">Gheed's Gear</a></p>
-<p>3. Open any Diablo 4 build on Mobalytics, InfinityBuilds or Maxroll, click <b>Gheed's Gear</b> in the bookmarks bar, then
+<p>3. Open any Diablo 4 build on Mobalytics, InfinityBuilds, Maxroll or d4builds, click <b>Gheed's Gear</b> in the bookmarks bar, then
 click <b>Paste from browser</b> in the app.</p>
 <p style="color:#8c7f73">It only copies the build on the page you are looking at.
 If it says no build was found, press F5 on the build page and click it again.</p>

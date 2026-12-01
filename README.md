@@ -25,7 +25,7 @@ From the code instead: `run_live.bat` (installs what it needs the first time). F
 3. GitHub builds the installer and publishes the release (`.github/workflows/build.yml`).
    Everyone's app offers the update the next time it opens.
 
-- **Builds**: import a Mobalytics, InfinityBuilds or Maxroll build with the browser button (F6 → Import build → Get the
+- **Builds**: import a Mobalytics, InfinityBuilds, Maxroll or d4builds build with the browser button (F6 → Import build → Get the
   browser button), with all its versions (Starter, Midgame, Endgame…). Click a slot to edit it.
   The panel's Notes, Talisman and Mercenaries tabs show those parts of the guide.
 - **Gear**: a tooltip follows the mouse with Equip / Craft / Keep / Trash and why. "★" lines
@@ -51,7 +51,7 @@ Saved builds live in `Documents\Gheed's Gear` (it was `Documents\D4Gear` before 
 | `gear_parser.py` | Turns the log text into items |
 | `gear_icons.py` | Reads Greater Affix / enchant / temper icons from the screen |
 | `gear_panel.py`, `gear_dialogs.py`, `gear_app.py` | The F6 panel and its editing windows |
-| `gear_import.py`, `gear_infinity.py`, `gear_maxroll.py`, `browser_button.js` | Mobalytics, InfinityBuilds and Maxroll import (the button is built from `tools/browser_button_*.js` by `tools/make_button.py`) |
+| `gear_import.py`, `gear_infinity.py`, `gear_maxroll.py`, `gear_d4builds.py`, `browser_button.js` | Mobalytics, InfinityBuilds, Maxroll and d4builds import (the button is built from `tools/browser_button_*.js` by `tools/make_button.py`) |
 | `gear_paragon.py` | The build's paragon boards for the Paragon tab |
 | `gear_library.py` | Saved builds and versions |
 | `gear_skills.py` | The build's skill points for the Skills tab |

@@ -137,6 +137,7 @@ class ButtonTest(unittest.TestCase):
         self.assertIn("button:4", built.replace(" ", ""))
         self.assertIn("GG_ib", built)  # the InfinityBuilds reader
         self.assertIn("GG_mx", built)  # the Maxroll reader
+        self.assertIn("GG_d4b", built)  # the d4builds reader
 
 
 if __name__ == "__main__":

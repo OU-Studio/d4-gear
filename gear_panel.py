@@ -25,8 +25,8 @@ RARITY = {"unique": "#cf9f5f", "mythic": "#bd85ee", "legendary": "#f08a35",
           "rare": "#e8d455", "magic": "#8494ff", "common": TEXT}
 RARITY_NAME = {"unique": "Unique", "mythic": "Mythic", "legendary": "Legendary"}
 SERIF, SANS = "Palatino Linotype", "Segoe UI"
-WIDTH, CARD_W, GAP, HEAD_H = 640, 300, 12, 174
-TAB_Y = 140    # the Gear / Skills / Notes / Talisman / Mercenaries tabs
+WIDTH, CARD_W, GAP, HEAD_H = 730, 300, 12, 174
+TAB_Y = 140    # the Gear / Skills / Paragon / Notes / Talisman / Mercenaries / War Plans tabs
 TILE, ROW, ROWS = 76, 98, 5   # a slot: its square, the step to the next, slots down a side
 SIDE = 16                     # the slot columns' distance from the window's edges
 ASSETS = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent)) / "assets"
@@ -51,8 +51,9 @@ CLASS_WEAPONS = {"barbarian": ("axe", "sword", "mace", "sword"),
                  "paladin": ("sword", "shield")}
 VIEWS = [("gear", "Gear", 58), ("skills", "Skills", 60), ("paragon", "Paragon", 70),
          ("notes", "Notes", 62), ("talisman", "Talisman", 76),
-         ("mercenary", "Mercenaries", 100)]
-WHAT = {"notes": "notes", "talisman": "talisman", "mercenary": "mercenaries"}
+         ("mercenary", "Mercenaries", 100), ("warplans", "War Plans", 82)]
+WHAT = {"notes": "notes", "talisman": "talisman", "mercenary": "mercenaries",
+        "warplans": "War Plans"}
 
 
 def title_case(name):
@@ -236,25 +237,66 @@ def note_parts(plan):
     return parts
 
 
-def sheet(plan, view, opened=None):
-    """What the Notes, Talisman and Mercenaries tabs show, as rows to draw:
+def warplan_rows(chosen, shut=()):
+    """The War Plans tab: for each War Plan the version spends points in, a header that
+    opens and closes it ("fold"), then each pick in the guide's order ("wpick", number,
+    name, rank, max rank) with its effect under it ("effect", line).
+    shut: the War Plans closed (all open to start with)."""
+    plans = chosen.get("warplans") or []
+    if not plans:
+        return [("muted", "The guide doesn't pick War Plans for this version.")]
+    rows = []
+    for war in plans:
+        key = f"wp:{war['name']}"
+        points = war["points"]
+        rows.append(("fold", f"{war['name']}  ·  {points} point{'s' * (points != 1)}", key,
+                     key not in shut))
+        if key in shut:
+            continue
+        for n, pick in enumerate(war["picks"], 1):
+            rows.append(("wpick", n, pick["name"], pick["rank"], pick["max"]))
+            rows += [("effect", line) for line in (pick.get("text") or "").split("\n")
+                     if line.strip()]
+        rows.append(("gap",))
+    return rows
+
+
+def sheet(plan, view, opened=None, shut=()):
+    """What the Notes, Talisman, Mercenaries and War Plans tabs show, as rows to draw:
     ("head", text), ("row", label, value, colour), ("text", line), ("muted", text), ("gap",),
     ("fold", title, key, open): a Notes section's header, clicked to open or close it.
-    A "text" line starting "# " is a heading.
-    opened: keys of the open Notes sections (None: just the first)."""
+    A "text" line starting "# " is a heading. War Plans: see warplan_rows.
+    opened: keys of the open Notes sections (None: just the first).
+    shut: the closed War Plans."""
     chosen = library.version(plan)
+    if view == "warplans" and view not in chosen:
+        if "d4builds.gg" in (plan.get("source") or ""):
+            return [("muted", "This build was imported before Gheed's Gear kept War Plans."),
+                    ("gap",),
+                    ("text", "To see them: Import build > Get the browser button, drag the new "
+                             "button onto your bookmarks bar (replacing the old one), open this "
+                             "build on d4builds, click the button, then Paste from browser and "
+                             "tick Replace my saved copy.")]
+        return [("muted", "War Plans come with builds imported from d4builds.gg."), ("gap",),
+                ("text", "Open the build on d4builds, click the Gheed's Gear button in your "
+                         "bookmarks bar, then Import build > Paste from browser.")]
     if view not in chosen:  # saved before the import kept these
         if plan.get("source"):
             return [("muted", f"This build was imported before Gheed's Gear kept the guide's "
                               f"{WHAT[view]}."), ("gap",),
                     ("text", "To see them: Import build > Get the browser button, drag the new "
                              "button onto your bookmarks bar (replacing the old one), open this "
-                             "build on Mobalytics, InfinityBuilds or Maxroll, click the button, then "
+                             "build on Mobalytics, InfinityBuilds, Maxroll or d4builds, click the button, then "
                              "Paste "
                              "from browser "
                              "and tick Replace my saved copy.")]
-        return [("muted", f"Import a build from Mobalytics, InfinityBuilds or Maxroll to see its "
+        return [("muted", f"Import a build from Mobalytics, InfinityBuilds, Maxroll or d4builds to see its "
                           f"{WHAT[view]} here.")]
+    if view == "warplans":
+        rows = warplan_rows(chosen, shut)
+        while rows and rows[-1] == ("gap",):
+            rows.pop()
+        return rows
     rows = []
     if view == "notes":
         parts = note_parts(plan)
@@ -362,6 +404,7 @@ class Panel:
         self.more = 0               # how far the text tab can still scroll
         self.showing = None         # (build, version) the text tab was scrolled on
         self.opened = None          # open Notes sections (None: just the first)
+        self.shut = set()           # closed War Plans (all open to start with)
         self.par_art = None         # the paragon icon sheet, or False
         self.par_board = 0          # which paragon board is shown
         self.par_squares = []       # the paragon squares drawn: (x, y, size, id, stat, kind)
@@ -602,7 +645,7 @@ class Panel:
                 if self.showing and showing != self.showing:
                     self.scroll = 0  # another build or version: back to the top
                 self.showing = showing
-                self._sheet(sheet(plan, self.view, self.opened))
+                self._sheet(sheet(plan, self.view, self.opened, self.shut))
                 return
         self._figure(level, total)
         columns = panel_model(build, worn, self._slots(), core, self._character())
@@ -747,6 +790,12 @@ class Panel:
                 lines.append((22, lambda x, y, r=row: self._skill_pick(x, y, w - 48, *r[1:])))
             elif kind == "step":
                 lines.append((26, lambda x, y, r=row: self._skill_step(x, y, w - 48, *r[1:])))
+            elif kind == "wpick":
+                lines.append((26, lambda x, y, r=row: self._war_pick(x, y, w - 48, *r[1:])))
+            elif kind == "effect":
+                for part in self._wrap(row[1], self._font(12), text_w - 34):
+                    lines.append((19, lambda x, y, p=part: self._text(x + 34, y - 2, p, MUTED,
+                                                                      12)))
             elif kind == "row":
                 font = self._font(14)
                 for n, part in enumerate(self._wrap(row[2], font, text_w - 150)):
@@ -787,6 +836,10 @@ class Panel:
         self.hits.append((x - 8, y - 6, x + w + 8, y + 24, lambda: self._fold_note(key)))
 
     def _fold_note(self, key):
+        if key.startswith("wp:"):  # a War Plan
+            self.shut ^= {key}
+            self.refresh()
+            return
         if self.opened is None:  # first click: start from what is shown
             parts = note_parts(self.app.library.plan)
             self.opened = {parts[0][0]} if parts else set()
@@ -871,7 +924,7 @@ class Panel:
                                   "bar (replacing the old one), click it on the Mobalytics build, "
                                   "then Paste from browser and tick Replace my saved copy.")]
                         if plan.get("source") else
-                        [("muted", "Import a build from Mobalytics, InfinityBuilds or Maxroll to see "
+                        [("muted", "Import a build from Mobalytics, InfinityBuilds, Maxroll or d4builds to see "
                                    "its paragon here.")])
             return
         self.par_board = min(self.par_board, len(par.boards) - 1)
@@ -1132,6 +1185,15 @@ class Panel:
         self._text(x + w, y, tag, dim if done else MUTED, 11, anchor="e")
         self.hits.append((x - 8, top, x + w + 8, top + h,
                           lambda n=point["n"]: self.app.tick_skill(n)))
+
+    # The War Plans tab -----------------------------------------------------
+    def _war_pick(self, x, y, w, number, name, rank, most):
+        """A War Plan pick: its place in the guide's order, its name, and its rank."""
+        self._text(x + 22, y, str(number), GOLD, 12, True, anchor="e")
+        self._text(x + 34, y, name, TEXT, 14, True, width=w - 110)
+        if most:
+            self._text(x + w, y, f"{rank}/{most}", GOLD if rank >= most else MUTED, 12, True,
+                       anchor="e")
 
     def _row(self, x, y, label, value, colour):
         if label:

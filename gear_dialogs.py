@@ -231,6 +231,7 @@ class ImportDialog(Dialog):
     BUILDS = "https://mobalytics.gg/diablo-4/builds"
     INFINITY = "https://infinitybuilds.gg/en/builds"
     MAXROLL = "https://maxroll.gg/d4/build-guides"
+    D4BUILDS = "https://d4builds.gg/"
 
     def __init__(self, app):
         super().__init__(app, "Import a build")
@@ -239,10 +240,10 @@ class ImportDialog(Dialog):
         self.found = None
         steps = (("1", "Once only: get the Gheed's Gear button and drag it onto your browser's "
                        "bookmarks bar.", "Get the browser button", self.setup),
-                 ("2", "Open the build on Mobalytics, InfinityBuilds or Maxroll and click Gheed's Gear "
+                 ("2", "Open the build on Mobalytics, InfinityBuilds, Maxroll or d4builds and click Gheed's Gear "
                        "in your bookmarks bar. It copies the build.",
-                  ("Open Mobalytics", "Open InfinityBuilds", "Open Maxroll"),
-                  (self.mobalytics, self.infinity, self.maxroll)),
+                  ("Open Mobalytics", "Open InfinityBuilds", "Open Maxroll", "Open d4builds"),
+                  (self.mobalytics, self.infinity, self.maxroll, self.d4builds)),
                  ("3", "Come back here and paste it in.", "Paste from browser", self.paste))
         for number, text, action, command in steps:
             row = tk.Frame(self.win, bg=BG)
@@ -292,6 +293,10 @@ class ImportDialog(Dialog):
     def maxroll(self):
         import webbrowser
         webbrowser.open(self.MAXROLL)
+
+    def d4builds(self):
+        import webbrowser
+        webbrowser.open(self.D4BUILDS)
 
     def setup(self):
         import webbrowser
