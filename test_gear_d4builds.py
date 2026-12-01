@@ -5,6 +5,7 @@ from pathlib import Path
 import gear_d4builds as d4builds
 import gear_import as importer
 import gear_skills
+import gear_warplans
 from gear_panel import sheet, warplan_rows
 
 DATA = Path(__file__).parent / "test_data"
@@ -53,29 +54,13 @@ class Sorcerer(unittest.TestCase):
         self.assertEqual(skills.want["ball-lightning-orbital"], 1)
         self.assertEqual(skills.name("ball-lightning-orbital"), "Orbital")
 
-    def test_war_plans(self):
-        plans = self.endgame["warplans"]
-        self.assertEqual([(p["name"], p["points"]) for p in plans], [
-            ("War Plan Tactics", 12), ("Whispers", 7), ("Nightmare Dungeons", 7),
-            ("Helltides", 7), ("Undercity", 7), ("Lair Bosses", 7), ("Infernal Hordes", 7),
-            ("Pits", 7), ("Tyrael's Boons", 132)])
-        whispers = plans[1]["picks"]
-        self.assertEqual([p["name"] for p in whispers], [  # the guide's levelling order
-            "Tree of Plenty", "Fortune or Famine", "Wisdom of Whispers", "Chaotic Favor",
-            "Resplendent Favor", "Grim Retribution", "Colossal Foe"])
-        tactics = plans[0]["picks"]
-        self.assertEqual(tactics[0], {
-            "name": "Helltide", "rank": 3, "max": 3,
-            "text": "Increases the chance that Helltide activity nodes can appear by 600%."})
-        hellmouth = plans[3]["picks"][0]["text"].split("\n")
-        self.assertEqual(hellmouth[0], "When a Hellwyrm emerges, it unleashes one of the "
-                                       "following:")
-        self.assertTrue(hellmouth[1].startswith("• A Chaos Rift"))
-        boons = {p["name"]: p for p in plans[-1]["picks"]}
-        self.assertEqual(boons["Lessons in Victory"]["rank"], 25)
-        self.assertIn("100%", boons["Lessons in Victory"]["text"])
-        self.assertEqual(sum(len(p["picks"]) for p in self.plan["versions"][1]["warplans"]) > 0,
-                         True)
+    def test_war_plans_are_not_imported(self):
+        self.assertNotIn("warplans", self.endgame)  # every build shows gear_warplans
+
+    def test_reading_war_plans(self):  # how gear_warplans was made
+        data = json.loads(load("d4b_sorc_endgame.json"))
+        plans = d4builds.read_warplans(data["build"], data["names"])
+        self.assertEqual(plans, gear_warplans.WAR_PLANS)
 
     def test_talisman_mercenary_and_notes(self):
         items = self.endgame["talisman"]["items"]
@@ -94,14 +79,33 @@ class Sorcerer(unittest.TestCase):
         self.assertNotIn("~", guide["text"])
         self.assertIn("use this Sorc Leveling Build!", guide["text"])  # #[url][label]#
 
-    def test_war_plans_tab(self):
-        rows = sheet(self.plan, "warplans")
-        self.assertEqual(rows[0], ("fold", "War Plan Tactics  ·  12 points", "wp:War Plan Tactics",
-                                   True))
+class WarPlans(unittest.TestCase):
+    def test_built_in(self):
+        plans = gear_warplans.WAR_PLANS
+        self.assertEqual([(p["name"], p["points"]) for p in plans], [
+            ("War Plan Tactics", 12), ("Whispers", 7), ("Nightmare Dungeons", 7),
+            ("Helltides", 7), ("Undercity", 7), ("Lair Bosses", 7), ("Infernal Hordes", 7),
+            ("Pits", 7), ("Tyrael's Boons", 132)])
+        self.assertEqual([p["name"] for p in plans[1]["picks"]], [
+            "Tree of Plenty", "Fortune or Famine", "Wisdom of Whispers", "Chaotic Favor",
+            "Resplendent Favor", "Grim Retribution", "Colossal Foe"])
+        self.assertEqual(plans[0]["picks"][0], {
+            "name": "Helltide", "rank": 3, "max": 3,
+            "text": "Increases the chance that Helltide activity nodes can appear by 600%."})
+        for plan in plans:
+            self.assertEqual(plan["points"], sum(p["rank"] for p in plan["picks"]))
+
+    def test_tab_for_every_build(self):
+        plan = {"name": "x", "source": "https://mobalytics.gg/x", "active": "a",
+                "versions": [{"id": "a", "name": "A", "slots": {}}]}
+        rows = sheet(plan, "warplans")
+        self.assertEqual(rows[0], ("fold", "War Plan Tactics  ·  12 points",
+                                   "wp:War Plan Tactics", True))
         self.assertEqual(rows[1], ("wpick", 1, "Helltide", 3, 3))
         self.assertEqual(rows[2][0], "effect")
         self.assertEqual(sum(1 for r in rows if r[0] == "fold"), 9)
-        shut = warplan_rows(self.endgame, {"wp:War Plan Tactics"})
+        self.assertEqual(sheet({}, "warplans"), rows)  # no build at all
+        shut = warplan_rows(shut={"wp:War Plan Tactics"})
         self.assertEqual(shut[1][0], "fold")  # closed: straight on to Whispers
 
 
@@ -116,13 +120,6 @@ class Text(unittest.TestCase):
         self.assertEqual(d4builds.rank("01p3", 3), 25)
         self.assertEqual(d4builds.rank("01p3", 9), 0)
         self.assertEqual(d4builds.rank("1010", 2, base_one=False), 1)
-
-    def test_war_plans_only_from_d4builds(self):
-        plan = {"name": "x", "source": "https://mobalytics.gg/x", "active": "a",
-                "versions": [{"id": "a", "name": "A", "slots": {}}]}
-        self.assertIn("d4builds", sheet(plan, "warplans")[0][1])
-        plan["versions"][0]["warplans"] = []
-        self.assertIn("doesn't pick", sheet(plan, "warplans")[0][1])
 
     def test_not_a_d4builds_paste(self):
         self.assertFalse(d4builds.is_paste({"site": "maxroll"}))

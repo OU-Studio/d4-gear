@@ -14,6 +14,7 @@ import gear_library as library
 import gear_overlay as overlay
 import gear_paragon
 import gear_skills
+import gear_warplans
 
 COLUMNS = [("ARMOUR", ["helm", "chest", "gloves", "pants", "boots"]),
            ("JEWELLERY", ["amulet", "ring1", "ring2"]),
@@ -237,14 +238,12 @@ def note_parts(plan):
     return parts
 
 
-def warplan_rows(chosen, shut=()):
-    """The War Plans tab: for each War Plan the version spends points in, a header that
-    opens and closes it ("fold"), then each pick in the guide's order ("wpick", number,
+def warplan_rows(plans=None, shut=()):
+    """The War Plans tab, the same for every build (gear_warplans): for each War Plan a
+    header that opens and closes it ("fold"), then each pick in order ("wpick", number,
     name, rank, max rank) with its effect under it ("effect", line).
     shut: the War Plans closed (all open to start with)."""
-    plans = chosen.get("warplans") or []
-    if not plans:
-        return [("muted", "The guide doesn't pick War Plans for this version.")]
+    plans = gear_warplans.WAR_PLANS if plans is None else plans
     rows = []
     for war in plans:
         key = f"wp:{war['name']}"
@@ -268,18 +267,12 @@ def sheet(plan, view, opened=None, shut=()):
     A "text" line starting "# " is a heading. War Plans: see warplan_rows.
     opened: keys of the open Notes sections (None: just the first).
     shut: the closed War Plans."""
+    if view == "warplans":  # the same for every build: no build needed
+        rows = warplan_rows(shut=shut)
+        while rows and rows[-1] == ("gap",):
+            rows.pop()
+        return rows
     chosen = library.version(plan)
-    if view == "warplans" and view not in chosen:
-        if "d4builds.gg" in (plan.get("source") or ""):
-            return [("muted", "This build was imported before Gheed's Gear kept War Plans."),
-                    ("gap",),
-                    ("text", "To see them: Import build > Get the browser button, drag the new "
-                             "button onto your bookmarks bar (replacing the old one), open this "
-                             "build on d4builds, click the button, then Paste from browser and "
-                             "tick Replace my saved copy.")]
-        return [("muted", "War Plans come with builds imported from d4builds.gg."), ("gap",),
-                ("text", "Open the build on d4builds, click the Gheed's Gear button in your "
-                         "bookmarks bar, then Import build > Paste from browser.")]
     if view not in chosen:  # saved before the import kept these
         if plan.get("source"):
             return [("muted", f"This build was imported before Gheed's Gear kept the guide's "
@@ -292,11 +285,6 @@ def sheet(plan, view, opened=None, shut=()):
                              "and tick Replace my saved copy.")]
         return [("muted", f"Import a build from Mobalytics, InfinityBuilds, Maxroll or d4builds to see its "
                           f"{WHAT[view]} here.")]
-    if view == "warplans":
-        rows = warplan_rows(chosen, shut)
-        while rows and rows[-1] == ("gap",):
-            rows.pop()
-        return rows
     rows = []
     if view == "notes":
         parts = note_parts(plan)

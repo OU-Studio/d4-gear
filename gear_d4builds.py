@@ -3,7 +3,8 @@
 The button (tools/browser_button_d4b.js) copies the build the page holds plus the names
 it uses from the game data the page itself loaded: the class skill tree, the nine War
 Plan trees and their wording, and which gear names are uniques. This makes the same
-plan gear_import.convert makes from Mobalytics, plus each version's War Plans.
+plan gear_import.convert makes from Mobalytics. War Plans aren't imported: every build
+shows the same ones (gear_warplans.py, made once with read_warplans from a d4builds page).
 
 d4builds keeps a skill tree (and each War Plan) as a string with one character per
 node, in base 36: the node with id N has its rank at position N - 1.
@@ -263,8 +264,7 @@ def convert(data):
         versions.append({"id": ident, "name": title, "slots": slots, "skills": skills,
                          "notes": markup(raw.get("notes")) if number else "",
                          "sections": [], "talisman": read_talisman(raw),
-                         "mercenary": read_mercenary(raw, names),
-                         "warplans": read_warplans(raw, names)})
+                         "mercenary": read_mercenary(raw, names)})
     if not versions:
         raise ImportFailed("That build has no gear filled in.")
     link = data.get("link") or ""
