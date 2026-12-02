@@ -1,1 +1,1 @@
-- Levelling mode: hovering a gear slot on the panel now shows ★ GA beside any wanted stat that is a Greater Affix on the item you wear, the same as outside levelling mode. Enchanted stats show their ↻ mark there too
+- Horadric gear (type line "Horadric Legendary Pants") is read properly again. It was read as a white weapon, so hovering Horadric pants in the bag compared them with a weapon and showed wrong numbers such as "ilvl -50" and "DPS 0". They now compare with your worn pants and show Armour

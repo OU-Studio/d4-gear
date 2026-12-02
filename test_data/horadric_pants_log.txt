@@ -1,0 +1,60 @@
+[2026-12-02 00:27:58.718] [speech] Legs
+[2026-12-02 00:27:58.718] [speech] EQUIPPED
+[2026-12-02 00:27:58.718] [speech] SHIFTER&apos;S BONEWEAVE FAULDS
+[2026-12-02 00:27:58.718] [speech] Horadric Legendary Pants
+[2026-12-02 00:27:58.718] [speech] 850 Item Power
+[2026-12-02 00:27:58.719] [speech] 1,594 Armor
+[2026-12-02 00:27:58.719] [speech] 
+[2026-12-02 00:27:58.720] [speech] +85 Willpower +[83 - 99]
+[2026-12-02 00:27:58.720] [speech] 
+[2026-12-02 00:27:58.720] [speech] +2 Potion Capacity [1 - 3]
+[2026-12-02 00:27:58.721] [speech] 
+[2026-12-02 00:27:58.721] [speech] +13.2% Healing Received [11.0 - 15.0]%
+[2026-12-02 00:27:58.721] [speech] 
+[2026-12-02 00:27:58.721] [speech] +1,925 Fire Resistance [1,800 - 2,274]
+[2026-12-02 00:27:58.722] [speech] 
+[2026-12-02 00:27:58.722] [speech] Might of the Den Mother:. +0.2% [0.2 - 0.5]% Damage Reduction per stack of Stoicism
+[2026-12-02 00:27:58.722] [speech] 
+[2026-12-02 00:27:58.722] [speech] Your form bonuses are increased by 60%[x].. Shifting into any form grants you 7.0%[x] Damage Reduction for 5 seconds.
+[2026-12-02 00:27:58.722] [speech] Requires Level 70. Account Bound
+[2026-12-02 00:27:58.723] [speech] Sell Value: 24,085 Gold
+[2026-12-02 00:27:58.723] [speech] Durability: 100/100. Tempers: 3/3
+[2026-12-02 00:27:58.723] [speech] Right mouse button
+[2026-12-02 00:27:58.723] [speech] Unequip
+[2026-12-02 00:27:58.723] [speech] Shift key
+[2026-12-02 00:27:58.723] [speech] Left mouse button
+[2026-12-02 00:27:58.724] [speech] Link
+[2026-12-02 00:27:58.724] [speech] Spacebar
+[2026-12-02 00:27:58.724] [speech] Mark as Favorite
+[2026-12-02 00:28:01.423] [speech] WILDBOLT NOBLE CHITON
+[2026-12-02 00:28:01.423] [speech] Horadric Legendary Pants
+[2026-12-02 00:28:01.424] [speech] 850 Item Power
+[2026-12-02 00:28:01.424] [speech] 1,594 Armor (+36.4% Toughness)
+[2026-12-02 00:28:01.424] [speech] 
+[2026-12-02 00:28:01.424] [speech] +87 Willpower +[83 - 99]
+[2026-12-02 00:28:01.425] [speech] 
+[2026-12-02 00:28:01.425] [speech] +1,067 Maximum Life [1,016 - 1,225]
+[2026-12-02 00:28:01.425] [speech] 
+[2026-12-02 00:28:01.426] [speech] +1,675 Armor [1,561 - 1,962]
+[2026-12-02 00:28:01.426] [speech] 
+[2026-12-02 00:28:01.426] [speech] +2,222 Cold Resistance [1,800 - 2,274]
+[2026-12-02 00:28:01.426] [speech] 
+[2026-12-02 00:28:01.427] [speech] Might of the Den Mother:. +0.4% [0.2 - 0.5]% Damage Reduction per stack of Stoicism
+[2026-12-02 00:28:01.427] [speech] 
+[2026-12-02 00:28:01.427] [speech] Every 3.5 seconds, Distant enemies are Pulled In to you and take 15%[x] increased damage from you for 3 seconds. This effect cannot occur while you are in Stealth.
+[2026-12-02 00:28:01.427] [speech] Requires Level 70
+[2026-12-02 00:28:01.428] [speech] Sell Value: 34,790 Gold
+[2026-12-02 00:28:01.428] [speech] Durability: 100/100. Tempers: 3/3
+[2026-12-02 00:28:01.428] [speech] Right mouse button
+[2026-12-02 00:28:01.429] [speech] Equip
+[2026-12-02 00:28:01.429] [speech] Shift key
+[2026-12-02 00:28:01.429] [speech] Left mouse button
+[2026-12-02 00:28:01.429] [speech] Link
+[2026-12-02 00:28:01.430] [speech] Control key
+[2026-12-02 00:28:01.430] [speech] Left mouse button
+[2026-12-02 00:28:01.430] [speech] Drop
+[2026-12-02 00:28:01.431] [speech] Shift key
+[2026-12-02 00:28:01.431] [speech] Compare
+[2026-12-02 00:28:01.431] [speech] Spacebar
+[2026-12-02 00:28:01.432] [speech] Mark as Junk
+[2026-12-02 00:28:01.432] [speech] Stealthed characters cannot be directly targeted by enemies. Using an attack or taking damage will instantly remove Stealth.

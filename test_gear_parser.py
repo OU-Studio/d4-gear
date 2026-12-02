@@ -90,6 +90,16 @@ class Parser(unittest.TestCase):
             self.assertEqual(parse(["SOME CHARM", kind, "850 Item Power", "",
                                     "+50% Gold Drop Rate +[50 - 100]%", "Sell Value: 1 Gold"]), [])
 
+    def test_horadric_items_keep_rarity_and_slot(self):
+        """"Horadric Legendary Pants": the prefix must not turn them into white weapons."""
+        worn, bag = parse(read_lines(Path(__file__).parent / "test_data" / "horadric_pants_log.txt"))
+        for s in (worn, bag):
+            self.assertEqual((s.item.slot, s.item.rarity, s.item_power, s.item.armor),
+                             ("pants", "legendary", 850, 1594))
+        self.assertEqual((worn.equipped, bag.equipped), (True, False))
+        self.assertEqual([a.name for a in bag.item.affixes],
+                         ["Willpower", "Maximum Life", "Armor", "Cold Resistance"])
+
     def test_charm_slot_lines_do_not_hide_gear(self):
         lines = ["Charm", "EQUIPPED"] + block("+225 Dexterity")
         self.assertFalse(skipped(lines))

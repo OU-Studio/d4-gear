@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from gear_engine import Affix, Item
 
 LINE = re.compile(r"^\[[^\]]+\] \[(?:speech|braille)\] ?(.*)$")
-RARITY = re.compile(r"^(Ancestral )?(Common|Magic|Rare|Legendary|Mythic Unique|Unique|Mythic) (.+)$")
+# "Horadric Legendary Pants": Horadric items put "Horadric" before the rarity.
+RARITY = re.compile(r"^(?:Horadric )?(Ancestral )?(Common|Magic|Rare|Legendary|Mythic Unique|Unique|Mythic) (.+)$")
 AFFIX = re.compile(r"^[+x]?\[?[\d,.]+%?\s+(?:to )?(.+?)(\s+\+?\[[^\]]*\]%?(?:\[[x+]\])?)?$")
 COMPARED = re.compile(r"\s+\([+-][\d,.]+%?\)$")
 TEMPERS = re.compile(r"Tempers: (\d+)/(\d+)")

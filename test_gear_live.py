@@ -269,6 +269,19 @@ class Speed(unittest.TestCase):
                  for c in col}
         self.assertEqual(cards["pants"]["ilvl"], 10)
 
+    def test_horadric_pants_compare_with_worn_pants(self):
+        build = engine.Build("Druid", {"pants": engine.SlotTarget({"Willpower": 1, "Armor": 2}),
+                                       "weapon1": engine.SlotTarget({"Willpower": 1})})
+        log_path = Path(__file__).parent / "test_data" / "horadric_pants_log.txt"
+        with tempfile.TemporaryDirectory() as d:
+            tracker, _ = start(build, log_path, mark=Path(d) / "none.json")
+        self.assertEqual({s: i.name for s, i in tracker.worn.items()},
+                         {"pants": "SHIFTER'S BONEWEAVE FAULDS"})
+        bag = next(s for s in parse_log(log_path) if not s.equipped)
+        tracker.use(build, levelling=True, core="Willpower")
+        tracker.add(bag)
+        self.assertEqual(tracker.summary[1:3], ["ilvl 850 (+0)", "Armour 1,594 (+0)"])
+
     def test_better_white_item_is_an_upgrade(self):
         build = engine.Build("Druid", {"pants": engine.SlotTarget({"Maximum Life": 1})})
         log_path = Path(__file__).parent / "test_data" / "starter_gear_log.txt"
