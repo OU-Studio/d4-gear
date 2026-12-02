@@ -79,12 +79,27 @@ def level_card(card, target, item, core):
         if n.kind != "jewellery":
             parts.append(f"{'DPS' if n.kind == 'weapon' else 'Armour'} {n.main:,.0f}")
         card["footer"], card["footer_colour"] = "   ·   ".join(parts), TEXT
-    names = {target.wanted(a.name) for a in item.affixes} if item and target else set()
-    card["stats"] = [{"priority": p, "name": n, "enchanted": False,
-                      "state": "yes" if n in names else "no"}
-                     for n, p in sorted(target.stats.items(), key=lambda x: x[1])] \
-        if target else []
+    have, enchanted = worn_affixes(item, target) if item and target else ({}, set())
+    card["stats"] = stat_rows(target, have, enchanted) if target else []
     return card
+
+
+def worn_affixes(item, target):
+    """Wanted stats on the item: name -> is a Greater Affix, plus the enchanted ones."""
+    have, enchanted = {}, set()
+    for affix in item.affixes:
+        name = target.wanted(affix.name)
+        have[name] = have.get(name, False) or affix.ga
+        if affix.enchanted:
+            enchanted.add(name)
+    return have, enchanted
+
+
+def stat_rows(target, have, enchanted):
+    """The hover card's stat lines: GA, worn, or missing."""
+    return [{"priority": p, "name": n, "enchanted": n in enchanted,
+             "state": "ga" if have.get(n) else "yes" if n in have else "no"}
+            for n, p in sorted(target.stats.items(), key=lambda x: x[1])]
 
 
 def slot_icon(slot, item=None, character=""):
@@ -142,11 +157,7 @@ def slot_card(slot, target, item, core=None, character=""):
         card["name"] = title_case(item.name)
         card["name_colour"] = RARITY.get(item.rarity, TEXT)
         if not wrong:
-            for affix in item.affixes:
-                name = target.wanted(affix.name)
-                have[name] = have.get(name, False) or affix.ga
-                if affix.enchanted:
-                    enchanted.add(name)
+            have, enchanted = worn_affixes(item, target)
         if wrong:
             card["footer"], card["footer_colour"] = "Replace this item", BAD
         elif craft.rating in ("Perfect", "Complete"):
@@ -162,10 +173,7 @@ def slot_card(slot, target, item, core=None, character=""):
         card["wants"] = f"Build wants {target.unique}"
     elif wrong:
         card["wants"] = "Build wants a legendary here"
-    card["stats"] = [
-        {"priority": p, "name": n, "enchanted": n in enchanted,
-         "state": "ga" if have.get(n) else "yes" if n in have else "no"}
-        for n, p in sorted(target.stats.items(), key=lambda x: x[1])]
+    card["stats"] = stat_rows(target, have, enchanted)
     return card
 
 
